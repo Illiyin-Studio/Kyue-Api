@@ -1,0 +1,39 @@
+stages:
+  - packndeploy
+
+image: faisaladiprayugo/ubuntu:v5
+
+cache:
+  paths:
+    - vendor/
+    - kyue_api.zip
+
+packndeploy_laravel:
+  tags:
+    - cicd
+    - devops
+    - illiyin
+    - umarah
+  stage: packndeploy
+  before_script:
+    - source .${CI_COMMIT_REF_NAME}.env
+    - apt update -y
+    - dpkg-query -W --showformat='${Status}\n' zip | grep "install ok installed" || install zip -y
+    - dpkg-query -W --showformat='${Status}\n' unzip | grep "install ok installed" || install unzip -y
+    - eval $(ssh-agent -s)
+    - ssh-add <(echo "$KYUE_API_INSTANCE_KEY")
+  script:
+    - echo "Creating ZIP file for $ZIP_FILE"
+    - zip -r $ZIP_FILE *
+    - ls -lah
+    - sftp -o StrictHostKeyChecking=no $KYUE_API_INSTANCE_USER@$KYUE_API_INSTANCE_HOST <<< $'put '"$ZIP_FILE"
+    - ssh -o StrictHostKeyChecking=no $KYUE_API_INSTANCE_USER@$KYUE_API_INSTANCE_HOST 'unzip '"$ZIP_FILE"' -d '"$KYUE_API_DEPLOY_TEMP"
+    - ssh -o StrictHostKeyChecking=no $KYUE_API_INSTANCE_USER@$KYUE_API_INSTANCE_HOST 'rsync -av '"$KYUE_API_DEPLOY_TEMP $KYUE_API_DEPLOY_DIR"
+    - ssh -o StrictHostKeyChecking=no $KYUE_API_INSTANCE_USER@$KYUE_API_INSTANCE_HOST 'cd '"$KYUE_API_DEPLOY_DIR"' && $(which php8.1) artisan config:clear'
+    - ssh -o StrictHostKeyChecking=no $KYUE_API_INSTANCE_USER@$KYUE_API_INSTANCE_HOST 'chown -R '"$KYUE_API_INSTANCE_OWNED"' '"$KYUE_API_DEPLOY_DIR"
+    - ssh -o StrictHostKeyChecking=no $KYUE_API_INSTANCE_USER@$KYUE_API_INSTANCE_HOST 'chmod -R 755 '"$KYUE_API_DEPLOY_DIR"
+    - ssh -o StrictHostKeyChecking=no $KYUE_API_INSTANCE_USER@$KYUE_API_INSTANCE_HOST 'rm -rf '"$KYUE_API_DEPLOY_TEMP"
+    - ssh -o StrictHostKeyChecking=no $KYUE_API_INSTANCE_USER@$KYUE_API_INSTANCE_HOST 'rm -f '"$ZIP_FILE"
+    - rm -f $ZIP_FILE
+  only:
+    - staging
