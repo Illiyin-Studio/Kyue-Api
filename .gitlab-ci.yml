@@ -13,7 +13,7 @@ packndeploy_laravel:
     - cicd
     - devops
     - illiyin
-    - umarah
+    - kyue
   stage: packndeploy
   before_script:
     - source .${CI_COMMIT_REF_NAME}.env
