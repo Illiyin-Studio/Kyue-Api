@@ -13,9 +13,9 @@ return new class extends Migration
     {
         Schema::create('customer_category', function (Blueprint $table) {
             $table->increments('id_customer_category');
-            $table->unsignedInteger('id_customer')->nullable();
+            $table->unsignedInteger('id_customer');
             $table->foreign('id_customer')->references('id_customer')->on('customer');
-            $table->unsignedInteger('id_category')->nullable();
+            $table->unsignedInteger('id_category');
             $table->foreign('id_category')->references('id_category')->on('categories');
 
             $table->smallInteger('soft_delete')->default(0);

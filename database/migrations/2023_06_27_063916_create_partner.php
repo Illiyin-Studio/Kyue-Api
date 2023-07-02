@@ -22,6 +22,7 @@ return new class extends Migration
             $table->string('phone');
             $table->string('password');
             $table->double('balance')->default(0);
+            $table->float('star_rating')->default(0);
 
             $table->smallInteger('soft_delete')->default(0);
             $table->timestamps();

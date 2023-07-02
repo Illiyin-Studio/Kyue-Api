@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('partner_hear_about', function (Blueprint $table) {
             $table->increments('id_partner_hear_about');
-            $table->unsignedInteger('id_partner')->nullable();
+            $table->unsignedInteger('id_partner');
             $table->foreign('id_partner')->references('id_partner')->on('partner');
             $table->string('hear_about_kyue');
 

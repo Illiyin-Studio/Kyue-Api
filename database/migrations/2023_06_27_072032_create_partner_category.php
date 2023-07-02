@@ -13,11 +13,11 @@ return new class extends Migration
     {
         Schema::create('partner_category', function (Blueprint $table) {
             $table->increments('id_partner_category');
-            $table->unsignedInteger('id_partner')->nullable();
+            $table->unsignedInteger('id_partner');
             $table->foreign('id_partner')->references('id_partner')->on('partner');
-            $table->unsignedInteger('id_category')->nullable();
+            $table->unsignedInteger('id_category');
             $table->foreign('id_category')->references('id_category')->on('categories');
-            
+            $table->string('color')->nullable();
 
             $table->smallInteger('soft_delete')->default(0);
             $table->timestamps();
