@@ -13,11 +13,11 @@ return new class extends Migration
     {
         Schema::create('customer', function (Blueprint $table) {
             $table->increments('id_customer');
-            $table->string('fullname');
+            $table->string('fullname')->nullable();
             $table->string('email');
-            $table->string('phone');
-            $table->string('password');
-            $table->date('birth');
+            $table->string('phone')->nullable();
+            $table->string('password')->nullable();
+            $table->date('birth')->nullable();
             $table->smallInteger('status')->default(0);
             $table->string('email_code')->nullable();
             $table->string('forgot_password')->nullable();
