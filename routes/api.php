@@ -3,8 +3,11 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+use App\Http\Controllers\HomepageController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CategoriesController;
+use App\Http\Controllers\CountriesCitiesController;
 
 /*
 |--------------------------------------------------------------------------
@@ -25,6 +28,16 @@ Route::post('/customer/email-verification/verify', [CustomerController::class, '
 Route::post('/customer/forgot-password/request', [CustomerController::class, 'forgotPasswordRequest'])->name('customer--forgot-password-request');
 Route::post('/customer/forgot-password/submit', [CustomerController::class, 'forgotPasswordSubmit'])->name('customer--forgot-password-submit');
 
+Route::get('/homepage/list-categories', [HomepageController::class, 'listCategories'])->name('homepage--list-categories');
+Route::post('/homepage/popular-near-you', [HomepageController::class, 'popularNearYou'])->name('homepage--popular-near-you');
+Route::post('/homepage/top-rated', [HomepageController::class, 'topRated'])->name('homepage--top-rated');
+Route::post('/homepage/recently-viewed', [HomepageController::class, 'recentlyViewed'])->name('homepage--recently-viewed');
+
+Route::post('/search', [SearchController::class, 'search'])->name('search');
+Route::post('/search/list', [SearchController::class, 'list'])->name('search--list');
+
+Route::post('/countries-cities/search-country', [CountriesCitiesController::class, 'searchCountry'])->name('countries-cities--search-country');
+Route::post('/countries-cities/search-city', [CountriesCitiesController::class, 'searchCity'])->name('countries-cities--search-city');
 
 
 ///////////////////////////////////////////////////////////////////////////////////////////
@@ -34,6 +47,9 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
 
     Route::post('/categories/store', [CategoriesController::class, 'store'])->name('categories--store');
     Route::post('/categories/show', [CategoriesController::class, 'show'])->name('categories--show');
+
+    Route::get('/countries-cities/retrieve-country-flags', [CountriesCitiesController::class, 'retrieveCountryFlags'])->name('countries-cities--retrieve-country-flags');
+    // Route::get('/countries-cities/retrieve-all-cities', [CountriesCitiesController::class, 'retrieveAllCities'])->name('countries-cities--retrieve-all-cities');
 
 });
 ///////////////////////////////////////////////////////////////////////////////////////////

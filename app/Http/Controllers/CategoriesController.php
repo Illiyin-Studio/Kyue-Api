@@ -160,7 +160,7 @@ class CategoriesController extends Controller
         
         if($id_category){
             $data = Categories::find($id_category);
-            if($data){
+            if($data && $data->icon){
                 $url_icon = Storage::disk('public')->url($data->icon);
                 $data['icon'] = $url_icon;
             }
@@ -170,8 +170,10 @@ class CategoriesController extends Controller
                 ->get();
     
             foreach ($data as $key => $value) {
-                $url_icon = Storage::disk('public')->url($value->icon);
-                $value['icon'] = $url_icon;
+                if($value->icon){
+                    $url_icon = Storage::disk('public')->url($value->icon);
+                    $value['icon'] = $url_icon;
+                }
             }
         }
 

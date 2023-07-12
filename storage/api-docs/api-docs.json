@@ -109,6 +109,151 @@
                 }
             }
         },
+        "/countries-cities/retrieve-country-flags": {
+            "get": {
+                "tags": [
+                    "Countries Cities"
+                ],
+                "summary": "Retrieve country flags",
+                "description": "Returns country flags data",
+                "operationId": "retrieveCountryFlagsCountriesCities",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/countries-cities/retrieve-all-cities": {
+            "get": {
+                "tags": [
+                    "Countries Cities"
+                ],
+                "summary": "Retrieve all cities",
+                "description": "Returns all cities data",
+                "operationId": "retrieveAllCitiesCountriesCities",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/countries-cities/search-country": {
+            "post": {
+                "tags": [
+                    "Countries Cities"
+                ],
+                "summary": "Search country",
+                "description": "Returns country data",
+                "operationId": "searchCountryCountriesCities",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - Default limit: 10",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "search": {
+                                        "type": "string",
+                                        "example": "id"
+                                    },
+                                    "limit": {
+                                        "type": "number",
+                                        "format": "integer",
+                                        "example": "10"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/countries-cities/search-city": {
+            "post": {
+                "tags": [
+                    "Countries Cities"
+                ],
+                "summary": "Search city",
+                "description": "Returns city data",
+                "operationId": "searchCityCountriesCities",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>Remove the object or fill with null value</b> if the filter is not used\n                    <br> - Default limit: 10",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "search": {
+                                        "type": "string",
+                                        "example": "ma"
+                                    },
+                                    "id_country": {
+                                        "type": "number",
+                                        "format": "integer",
+                                        "example": "100"
+                                    },
+                                    "limit": {
+                                        "type": "number",
+                                        "format": "integer",
+                                        "example": "10"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/customer/email-verification/request": {
             "post": {
                 "tags": [
@@ -428,6 +573,313 @@
                                     "password": {
                                         "type": "string",
                                         "example": "solikin"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/homepage/list-categories": {
+            "get": {
+                "tags": [
+                    "Homepage"
+                ],
+                "summary": "Show categories",
+                "description": "Returns categories data",
+                "operationId": "listCategoriesHomepage",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/homepage/popular-near-you": {
+            "post": {
+                "tags": [
+                    "Homepage"
+                ],
+                "summary": "Show popular near you",
+                "description": "Returns popular near you data",
+                "operationId": "popularNearYouHomepage",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>lat</b>(latitude) & <b>lng</b>(longitude) is required.\n                    <br> - Default limit: 8",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "lat": {
+                                        "type": "number",
+                                        "format": "double",
+                                        "example": "-7.997771423622316"
+                                    },
+                                    "lng": {
+                                        "type": "number",
+                                        "format": "double",
+                                        "example": "112.62425664703215"
+                                    },
+                                    "limit": {
+                                        "type": "number",
+                                        "format": "integer",
+                                        "example": "8"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/homepage/top-rated": {
+            "post": {
+                "tags": [
+                    "Homepage"
+                ],
+                "summary": "Show top rated",
+                "description": "Returns top rated data",
+                "operationId": "topRatedHomepage",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>lat</b>(latitude) & <b>lng</b>(longitude) is required.\n                    <br> - Default limit: 6",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "lat": {
+                                        "type": "number",
+                                        "format": "double",
+                                        "example": "-7.997771423622316"
+                                    },
+                                    "lng": {
+                                        "type": "number",
+                                        "format": "double",
+                                        "example": "112.62425664703215"
+                                    },
+                                    "limit": {
+                                        "type": "number",
+                                        "format": "integer",
+                                        "example": "6"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/homepage/recently-viewed": {
+            "post": {
+                "tags": [
+                    "Homepage"
+                ],
+                "summary": "Show recently viewed",
+                "description": "Returns recently viewed data",
+                "operationId": "recentlyViewedHomepage",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>lat</b>(latitude) & <b>lng</b>(longitude) is required.\n                    <br> - id_partner is array type & required",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "lat": {
+                                        "type": "number",
+                                        "format": "double",
+                                        "example": "-7.997771423622316"
+                                    },
+                                    "lng": {
+                                        "type": "number",
+                                        "format": "double",
+                                        "example": "112.62425664703215"
+                                    },
+                                    "id_partner": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "number",
+                                            "format": "integer"
+                                        },
+                                        "example": [
+                                            3,
+                                            1,
+                                            2
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/search": {
+            "post": {
+                "tags": [
+                    "Search"
+                ],
+                "summary": "Show with search",
+                "description": "Returns with search data",
+                "operationId": "search",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>city</b> is required.\n                    <br> - Default limit: 4",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "city": {
+                                        "type": "string",
+                                        "example": "Manchester"
+                                    },
+                                    "search": {
+                                        "type": "string",
+                                        "example": "beauty"
+                                    },
+                                    "limit": {
+                                        "type": "number",
+                                        "format": "integer",
+                                        "example": "4"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/search/list": {
+            "post": {
+                "tags": [
+                    "Search"
+                ],
+                "summary": "Show list search",
+                "description": "Returns list search data",
+                "operationId": "listSearch",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>lat</b>(latitude), <b>lng</b>(longitude) & <b>city</b> is required.\n                    <br> - <b>filter</b> (1: Recommend, 2: Top Rate, 3: Highest Price, 4: Lowest Price, 5: Newest)\n                    <br> - <b>Remove the object or fill with null value</b> if the filter is not used",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "lat": {
+                                        "type": "number",
+                                        "format": "double",
+                                        "example": "-7.997771423622316"
+                                    },
+                                    "lng": {
+                                        "type": "number",
+                                        "format": "double",
+                                        "example": "112.62425664703215"
+                                    },
+                                    "city": {
+                                        "type": "string",
+                                        "example": "Manchester"
+                                    },
+                                    "search": {
+                                        "type": "string",
+                                        "example": "beauty"
+                                    },
+                                    "filter": {
+                                        "type": "number",
+                                        "format": "integer",
+                                        "example": "1"
+                                    },
+                                    "min_price": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": "10"
+                                    },
+                                    "max_price": {
+                                        "type": "number",
+                                        "format": "float",
+                                        "example": "1000"
                                     }
                                 },
                                 "type": "object"

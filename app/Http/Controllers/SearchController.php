@@ -1,0 +1,232 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Helpers\ResultHelpers;
+use Illuminate\Support\Facades\Storage;
+
+use App\Models\Customer;
+use App\Models\Categories;
+use App\Models\Partner;
+use App\Models\PartnerService;
+
+class SearchController extends Controller
+{
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/search",
+     *      operationId="search",
+     *      tags={"Search"},
+     *      summary="Show with search",
+     *      description="Returns with search data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>city</b> is required.
+                    <br> - Default limit: 4",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="city", type="string", example="Manchester"),
+     *              @OA\Property(property="search", type="string", example="beauty"),
+     *              @OA\Property(property="limit", type="number", format="integer", example="4"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function search(Request $request)
+    {
+        $requestData = $request->only([
+            'city',
+            'search',
+            'limit',
+        ]);
+
+        $city = $requestData['city'] ?? null;
+        $search = $requestData['search'] ?? null;
+        $limit = $requestData['limit'] ?? 4;
+        if (!$city) return ResultHelpers::errors('City is required.', 400, false);
+
+        $partner = Partner::where('partner.soft_delete', 0)
+            ->select([
+                'partner.id_partner',
+                'partner.company_name',
+                'partner.address',
+                'partner.star_rating',
+                'partner.profile_icon',
+                'partner.city',
+                'partner.country',
+                'partner.created_at AS registered_date',
+            ])
+            ->leftJoin('partner_category', 'partner.id_partner', '=', 'partner_category.id_partner')
+            ->leftJoin('partner_service', 'partner_category.id_partner_category', '=', 'partner_service.id_partner_category')
+            ->where(function($q) use ($city, $search){
+                $city && $q->where('partner.city', $city);
+                $search && $q->where(function ($q2) use ($search) {
+                    $search && $q2->orWhere('partner.company_name', 'LIKE', "%$search%");
+                    $search && $q2->orWhere('partner_service.name_service', 'LIKE', "%$search%");
+                });
+            })
+            ->groupBy('id_partner')
+            ->limit($limit)
+            ->get();
+
+        foreach ($partner as $key => $value) {
+            if($value->icon){
+                $url_icon = Storage::disk('public')->url($value->icon);
+                $value['icon'] = $url_icon;
+            }
+        }
+
+        $service = PartnerService::where('name_service', 'LIKE', "%$search%")
+            ->select([
+                'name_service'
+            ])
+            ->distinct()
+            ->limit($limit)
+            ->get();
+
+        $data['service'] = $service;
+        $data['partner'] = $partner;
+        
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/search/list",
+     *      operationId="listSearch",
+     *      tags={"Search"},
+     *      summary="Show list search",
+     *      description="Returns list search data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>lat</b>(latitude), <b>lng</b>(longitude) & <b>city</b> is required.
+                    <br> - <b>filter</b> (1: Recommend, 2: Top Rate, 3: Highest Price, 4: Lowest Price, 5: Newest)
+                    <br> - <b>Remove the object or fill with null value</b> if the filter is not used",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="lat", type="number", format="double", example="-7.997771423622316"),
+     *              @OA\Property(property="lng", type="number", format="double", example="112.62425664703215"),
+     *              @OA\Property(property="city", type="string", example="Manchester"),
+     *              @OA\Property(property="search", type="string", example="beauty"),
+     *              @OA\Property(property="filter", type="number", format="integer", example="1"),
+     *              @OA\Property(property="min_price", type="number", format="float", example="10"),
+     *              @OA\Property(property="max_price", type="number", format="float", example="1000"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function list(Request $request)
+    {
+        $requestData = $request->only([
+            'lat',
+            'lng',
+            'city',
+            'search',
+            'filter',
+            'min_price',
+            'max_price',
+        ]);
+
+        $lat = $requestData['lat'] ?? null;
+        $lng = $requestData['lng'] ?? null;
+        $city = $requestData['city'] ?? null;
+        $search = $requestData['search'] ?? null;
+        $filter = $requestData['filter'] ?? null;
+        $min_price = $requestData['min_price'] ?? null;
+        $max_price = $requestData['max_price'] ?? null;
+        if (!$lat || !$lng || !$city) return ResultHelpers::errors('Lat & Long is required.', 400, false);
+
+        $orderBy = "distance";
+        $orderType = "ASC";
+
+        if($filter == 1){
+            $orderBy = "distance";
+            $orderType = "ASC";
+        }else if($filter == 2){
+            $orderBy = "star_rating";
+            $orderType = "DESC";
+        }else if($filter == 3){
+            $orderBy = "start_price";
+            $orderType = "DESC";
+        }else if($filter == 4){
+            $orderBy = "start_price";
+            $orderType = "ASC";
+        }else if($filter == 5){
+            $orderBy = "registered_date";
+            $orderType = "DESC";
+        }
+
+
+        $data = Partner::where('partner.soft_delete', 0)
+            ->select([
+                'partner.id_partner',
+                'partner.company_name',
+                'partner.address',
+                'partner.star_rating',
+                'partner.profile_icon',
+                'partner.city',
+                'partner.country',
+                'partner.created_at AS registered_date',
+            ])
+            ->leftJoin('partner_category', 'partner.id_partner', '=', 'partner_category.id_partner')
+            ->leftJoin('partner_service', 'partner_category.id_partner_category', '=', 'partner_service.id_partner_category')
+            ->selectRaw("( 3959 * acos( cos( radians($lat) ) * cos( radians( latitude ) ) * cos( radians( longitude ) - radians($lng) ) + sin( radians($lat) ) * sin( radians( latitude ) ) ) ) AS distance")
+            ->selectRaw("min(partner_service.price) AS start_price")
+            ->where(function($q) use ($city, $search){
+                $city && $q->where('partner.city', $city);
+                $search && $q->where('partner.company_name', 'LIKE', "%$search%");
+            })
+            ->where(function($q) use ($min_price, $max_price){
+                $min_price && $q->where('partner_service.price', '>=', $min_price);
+                $max_price && $q->where('partner_service.price', '<=', $max_price);
+            })
+            ->orderBy($orderBy, $orderType)
+            ->groupBy('id_partner')
+            ->get();
+
+        foreach ($data as $key => $value) {
+            if($value->icon){
+                $url_icon = Storage::disk('public')->url($value->icon);
+                $value['icon'] = $url_icon;
+            }
+        }
+        
+        return ResultHelpers::success($data, 200, true);
+    }
+}

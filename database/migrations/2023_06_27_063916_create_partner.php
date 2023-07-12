@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('partner', function (Blueprint $table) {
             $table->increments('id_partner');
+            $table->string('email');
             $table->string('company_name');
             $table->string('address');
             $table->string('postcode');
@@ -21,6 +22,9 @@ return new class extends Migration
             $table->string('fullname');
             $table->string('phone');
             $table->string('password');
+            $table->string('profile_icon')->nullable();
+            $table->string('latitude')->nullable();
+            $table->string('longitude')->nullable();
             $table->double('balance')->default(0);
             $table->float('star_rating')->default(0);
 

@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('cities', function (Blueprint $table) {
-            $table->increments('id');
+            $table->increments('id_city');
             $table->string('city');
             $table->unsignedInteger('id_country');
             $table->foreign('id_country')->references('id_country')->on('countries');
