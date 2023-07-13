@@ -5,26 +5,33 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Helpers\ResultHelpers;
 use Illuminate\Support\Facades\Storage;
+use Carbon\Carbon;
+use Illuminate\Support\Str;
 
+use App\Models\Customer;
 use App\Models\Partner;
 use App\Models\PartnerService;
+use App\Models\Staff;
+use App\Models\Booking;
+use App\Models\BookingService;
 
 class BookingController extends Controller
 {
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
-     *      path="/booking/",
-     *      operationId="booking",
+     *      path="/booking/show-service",
+     *      operationId="showServiceBooking",
      *      tags={"Booking"},
-     *      summary="Show detail service search",
-     *      description="Returns detail service search data",
+     *      summary="Show list service by click staff on booking page",
+     *      description="Returns list service data",
      *      @OA\RequestBody(
-     *          description="<b>Note:</b><br> - <b>id_partner</b> is required.",
+     *          description="<b>Note:</b><br> - <b>id_partner</b> & <b>id_staff</b> is required.",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="id_partner", type="number", format="integer", example="1"),
+     *              @OA\Property(property="id_staff", type="number", format="integer", example="1"),
      *          )
      *      ),
      *      @OA\Response(
@@ -45,79 +52,153 @@ class BookingController extends Controller
      *      )
      * )
      */
-    public function detailService(Request $request)
+    public function showService(Request $request)
     {
         $requestData = $request->only([
-            'lat',
-            'lng',
-            'city',
-            'search',
-            'filter',
-            'min_price',
-            'max_price',
+            'id_partner',
+            'id_staff',
         ]);
 
-        $lat = $requestData['lat'] ?? null;
-        $lng = $requestData['lng'] ?? null;
-        $city = $requestData['city'] ?? null;
-        $search = $requestData['search'] ?? null;
-        $filter = $requestData['filter'] ?? null;
-        $min_price = $requestData['min_price'] ?? null;
-        $max_price = $requestData['max_price'] ?? null;
-        if (!$lat || !$lng || !$city) return ResultHelpers::errors('Lat & Long is required.', 400, false);
+        $id_partner = $requestData['id_partner'] ?? null;
+        $id_staff = $requestData['id_staff'] ?? null;
+        if (!$id_partner || !$id_staff) return ResultHelpers::errors('ID Partner & ID Staff is required.', 400, false);
 
-        $orderBy = "distance";
-        $orderType = "ASC";
+        $data = PartnerService::where('partner_service.soft_delete', 0)
+            ->rightJoin('partner_category', 'partner_category.id_partner_category', '=', 'partner_service.id_partner_category')
+            ->rightJoin('partner_service_employee', 'partner_service_employee.id_partner_service', '=', 'partner_service.id_partner_service')
+            ->where('partner_category.id_partner', $id_partner)
+            ->where('partner_service_employee.id_staff', $id_staff)
+            ->select([
+                'partner_service.id_partner_service',
+                'partner_service.name_service',
+                'partner_service.price',
+                'partner_service.duration',
+            ])
+            ->get();
+        
+        return ResultHelpers::success($data, 200, true);
+    }
 
-        if($filter == 1){
-            $orderBy = "distance";
-            $orderType = "ASC";
-        }else if($filter == 2){
-            $orderBy = "star_rating";
-            $orderType = "DESC";
-        }else if($filter == 3){
-            $orderBy = "start_price";
-            $orderType = "DESC";
-        }else if($filter == 4){
-            $orderBy = "start_price";
-            $orderType = "ASC";
-        }else if($filter == 5){
-            $orderBy = "registered_date";
-            $orderType = "DESC";
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/booking/store",
+     *      operationId="storeBooking",
+     *      tags={"Booking"},
+     *      summary="Store booking",
+     *      description="Returns store booking data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>id_booking</b> is for update & remove this object for create new data.
+                    <br> - remove object if you don't want to change the data.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_booking", type="number", format="integer", example="1"),
+     *              @OA\Property(property="id_customer", type="number", format="integer", example="1"),
+     *              @OA\Property(property="id_partner", type="number", format="integer", example="1"),
+     *              @OA\Property(property="id_staff", type="number", format="integer", example="1"),
+     *              @OA\Property(property="datetime", type="string", format="datetime", example="2023-06-20"),
+     *              @OA\Property(property="comment", type="string", example="Hello! I’d like to have a classic bridal makeup."),
+     *              @OA\Property(
+     *                  property="id_partner_service",
+     *                  type="array",
+     *                  example={1, 2},
+     *                  @OA\Items(type="number", format="integer"),
+     *              ),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function store(Request $request)
+    {
+        $requestData = $request->only([
+            'id_booking',
+            'id_customer',
+            'id_partner',
+            'id_staff',
+            'datetime',
+            'comment',
+            'id_partner_service',
+        ]);
+
+        $id_booking = $requestData['id_booking'] ?? null;
+        $id_customer = $requestData['id_customer'] ?? null;
+        $id_partner = $requestData['id_partner'] ?? null;
+        $id_staff = $requestData['id_staff'] ?? null;
+        $datetime = $requestData['datetime'] ?? null;
+        $comment = $requestData['comment'] ?? null;
+        $id_partner_service = $requestData['id_partner_service'] ?? null;
+
+        if($id_booking) $data = Booking::find($id_booking);
+        else $data = new Booking();
+        if(!$data) $data = new Booking();
+
+        $customer = Customer::find($id_customer);
+        $partner = Partner::find($id_partner);
+        $staff = Staff::find($id_staff);
+
+        if(!$customer) return ResultHelpers::errors('Customer not found.', false, 400);
+        if(!$partner) return ResultHelpers::errors('Partner not found.', false, 400);
+        if(!$staff) return ResultHelpers::errors('Staff not found.', false, 400);
+
+        $counted_time = 0;
+        $total_booking = 0;
+        if($id_partner_service){
+            $counted_time = PartnerService::whereIn('id_partner_service', $id_partner_service)
+                ->sum('duration');
+
+            $total_booking = PartnerService::whereIn('id_partner_service', $id_partner_service)
+                ->sum('price');
+
+            $total_booking && $data->total_booking = $total_booking;
         }
 
+        $id_customer && $data->id_customer = $id_customer;
+        $id_partner && $data->id_partner = $id_partner;
+        $id_staff && $data->id_staff = $id_staff;
+        $comment && $data->comment = $comment;
 
-        $data = Partner::where('partner.soft_delete', 0)
-            ->select([
-                'partner.id_partner',
-                'partner.company_name',
-                'partner.address',
-                'partner.star_rating',
-                'partner.profile_icon',
-                'partner.city',
-                'partner.country',
-                'partner.created_at AS registered_date',
-            ])
-            ->leftJoin('partner_category', 'partner.id_partner', '=', 'partner_category.id_partner')
-            ->leftJoin('partner_service', 'partner_category.id_partner_category', '=', 'partner_service.id_partner_category')
-            ->selectRaw("( 3959 * acos( cos( radians($lat) ) * cos( radians( latitude ) ) * cos( radians( longitude ) - radians($lng) ) + sin( radians($lat) ) * sin( radians( latitude ) ) ) ) AS distance")
-            ->selectRaw("min(partner_service.price) AS start_price")
-            ->where(function($q) use ($city, $search){
-                $city && $q->where('partner.city', $city);
-                $search && $q->where('partner.company_name', 'LIKE', "%$search%");
-            })
-            ->where(function($q) use ($min_price, $max_price){
-                $min_price && $q->where('partner_service.price', '>=', $min_price);
-                $max_price && $q->where('partner_service.price', '<=', $max_price);
-            })
-            ->orderBy($orderBy, $orderType)
-            ->groupBy('id_partner')
-            ->get();
+        if($datetime){
+            $start = Carbon::parse($datetime);
+            if(!$start) $start = Carbon::now();
+            $start_format = $start->copy()->format('Y-m-d h:i');
+            if(!$counted_time) $counted_time = 0;
+            $end_datetime = $start->copy()->subMinutes($counted_time)->format('Y-m-d h:i');
 
-        foreach ($data as $key => $value) {
-            if($value->icon){
-                $url_icon = Storage::disk('public')->url($value->icon);
-                $value['icon'] = $url_icon;
+            $start_format && $data->datetime = $start_format;
+            $end_datetime && $data->end_datetime = $end_datetime;
+        }
+
+        !$data->booking_code && $data->booking_code = Str::random(24);
+        $data->save();
+
+        if($id_partner_service){
+            BookingService::where('id_booking', $data->id_booking)
+                ->forceDelete();
+
+            foreach ($id_partner_service as $key => $value) {
+                BookingService::create([
+                    'id_booking' => $data->id_booking,
+                    'id_partner_service' => $value,
+                ]);
             }
         }
         

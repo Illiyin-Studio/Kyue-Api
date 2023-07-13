@@ -27,6 +27,8 @@ return new class extends Migration
             $table->double('total_booking')->default(0);
             $table->double('total_payment')->default(0);
             $table->smallInteger('status')->default(1);
+            $table->string('booking_code')->nullable();
+            $table->string('payment_ref')->nullable();
             
             $table->smallInteger('soft_delete')->default(0);
             $table->timestamps();

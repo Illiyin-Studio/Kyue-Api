@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\HomepageController;
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CategoriesController;
 use App\Http\Controllers\CountriesCitiesController;
@@ -37,6 +38,8 @@ Route::post('/search', [SearchController::class, 'search'])->name('search');
 Route::post('/search/list', [SearchController::class, 'list'])->name('search--list');
 Route::post('/search/detail-service', [SearchController::class, 'detailService'])->name('search--detail-service');
 
+Route::post('/booking/show-service', [BookingController::class, 'showService'])->name('booking--show-service');
+
 Route::post('/countries-cities/search-country', [CountriesCitiesController::class, 'searchCountry'])->name('countries-cities--search-country');
 Route::post('/countries-cities/search-city', [CountriesCitiesController::class, 'searchCity'])->name('countries-cities--search-city');
 
@@ -57,6 +60,8 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/search/delete-history', [SearchController::class, 'deleteHistory'])->name('search--delete-history');
     Route::post('/search/save-service', [SearchController::class, 'saveService'])->name('search--save-service');
     Route::post('/search/show-saved-service', [SearchController::class, 'showSavedService'])->name('search--show-saved-service');
+
+    Route::post('/booking/store', [BookingController::class, 'store'])->name('booking--store');
 
 });
 ///////////////////////////////////////////////////////////////////////////////////////////
