@@ -15,10 +15,7 @@ class Cities extends Model
     public function Country(): HasOne
     {
         return $this->hasOne(Countries::class, 'id_country', 'id_country')->select([
-            'id_country',
-            'country',
-            'phone_code',
-            'icon',
+            'country','phone_code','icon',
         ]);
     }
 }

@@ -20,6 +20,7 @@ return new class extends Migration
             $table->string('position');
             $table->text('description');
             $table->float('star_rating')->default(0);
+            $table->string('profile_icon')->nullable();
 
             $table->smallInteger('soft_delete')->default(0);
             $table->timestamps();

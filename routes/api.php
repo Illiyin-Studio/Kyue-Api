@@ -35,6 +35,7 @@ Route::post('/homepage/recently-viewed', [HomepageController::class, 'recentlyVi
 
 Route::post('/search', [SearchController::class, 'search'])->name('search');
 Route::post('/search/list', [SearchController::class, 'list'])->name('search--list');
+Route::post('/search/detail-service', [SearchController::class, 'detailService'])->name('search--detail-service');
 
 Route::post('/countries-cities/search-country', [CountriesCitiesController::class, 'searchCountry'])->name('countries-cities--search-country');
 Route::post('/countries-cities/search-city', [CountriesCitiesController::class, 'searchCity'])->name('countries-cities--search-city');
@@ -50,6 +51,12 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
 
     Route::get('/countries-cities/retrieve-country-flags', [CountriesCitiesController::class, 'retrieveCountryFlags'])->name('countries-cities--retrieve-country-flags');
     // Route::get('/countries-cities/retrieve-all-cities', [CountriesCitiesController::class, 'retrieveAllCities'])->name('countries-cities--retrieve-all-cities');
+
+    Route::post('/search/save-history', [SearchController::class, 'saveHistory'])->name('search--save-history');
+    Route::post('/search/show-history', [SearchController::class, 'showHistory'])->name('search--show-history');
+    Route::post('/search/delete-history', [SearchController::class, 'deleteHistory'])->name('search--delete-history');
+    Route::post('/search/save-service', [SearchController::class, 'saveService'])->name('search--save-service');
+    Route::post('/search/show-saved-service', [SearchController::class, 'showSavedService'])->name('search--show-saved-service');
 
 });
 ///////////////////////////////////////////////////////////////////////////////////////////

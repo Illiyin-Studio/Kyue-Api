@@ -10,6 +10,10 @@ use App\Models\Customer;
 use App\Models\Categories;
 use App\Models\Partner;
 use App\Models\PartnerService;
+use App\Models\PartnerImages;
+use App\Models\Review;
+use App\Models\SavedService;
+use App\Models\HistorySearch;
 
 class SearchController extends Controller
 {
@@ -226,6 +230,405 @@ class SearchController extends Controller
                 $value['icon'] = $url_icon;
             }
         }
+        
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/search/detail-service",
+     *      operationId="detailServiceSearch",
+     *      tags={"Search"},
+     *      summary="Show detail service search",
+     *      description="Returns detail service search data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>lat</b>(latitude), <b>lng</b>(longitude) & <b>id_partner</b> is required.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="lat", type="number", format="double", example="-7.997771423622316"),
+     *              @OA\Property(property="lng", type="number", format="double", example="112.62425664703215"),
+     *              @OA\Property(property="id_partner", type="number", format="integer", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function detailService(Request $request)
+    {
+        $requestData = $request->only([
+            'lat',
+            'lng',
+            'id_partner',
+        ]);
+
+        $lat = $requestData['lat'] ?? null;
+        $lng = $requestData['lng'] ?? null;
+        $id_partner = $requestData['id_partner'] ?? null;
+        if (!$lat || !$lng || !$id_partner) return ResultHelpers::errors('Lat, Lng & ID Partner is required.', 400, false);
+        
+        $partner = Partner::where('partner.soft_delete', 0)
+            ->select([
+                'partner.id_partner',
+                'partner.company_name',
+                'partner.address',
+                'partner.star_rating',
+                'partner.profile_icon',
+                'partner.city',
+                'partner.country',
+                'partner.created_at AS registered_date',
+            ])
+            ->selectRaw("( 3959 * acos( cos( radians($lat) ) * cos( radians( latitude ) ) * cos( radians( longitude ) - radians($lng) ) + sin( radians($lat) ) * sin( radians( latitude ) ) ) ) AS distance")
+            ->with(['PartnerAvailability', 'Staff', 'PartnerCategory.Categories', 'PartnerCategory.PartnerService'])
+            ->find($id_partner);
+        if (!$id_partner) return ResultHelpers::errors('Partner not found.', 400, false);
+
+        if($partner->profile_icon){
+            $url_icon = Storage::disk('public')->url($partner->profile_icon);
+            $partner['profile_icon'] = $url_icon;
+        }
+
+        $partner_images = PartnerImages::where('soft_delete', 0)
+            ->where('id_partner', $id_partner)
+            ->select([
+                'icon'
+            ])
+            ->get();
+
+        foreach ($partner_images as $key => $value) {
+            if($value->icon){
+                $url_icon = Storage::disk('public')->url($value->icon);
+                $value['icon'] = $url_icon;
+            }
+        }
+
+        $review = Review::where('soft_delete', 0)
+            ->select([
+                'star_rating',
+                'comment',
+            ])
+            ->with(['ReviewAsset', 'Customer'])
+            ->get();
+
+        $partner['partner_images'] = $partner_images;
+        $partner['review'] = $review;
+        
+        return ResultHelpers::success($partner, 200, true);
+    }
+
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/search/save-history",
+     *      operationId="saveHistorySearch",
+     *      tags={"Search"},
+     *      summary="Save history search",
+     *      description="Returns save history search data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>history</b> & <b>id_customer</b> is required.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_customer", type="number", format="integer", example="1"),
+     *              @OA\Property(property="history", type="string", example="beauty"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function saveHistory(Request $request)
+    {
+        $requestData = $request->only([
+            'id_customer',
+            'history',
+        ]);
+
+        $history = $requestData['history'] ?? null;
+        $id_customer = $requestData['id_customer'] ?? null;
+        if (!$history || !$id_customer) return ResultHelpers::errors('ID Customer & History is required.', 400, false);
+        
+        $data = HistorySearch::where('history', $history)
+            ->where('id_customer', $id_customer)
+            ->first();
+
+        if(!$data) $data = new HistorySearch();
+        $data->history = $history;
+        $data->id_customer = $id_customer;
+        $data->soft_delete = 0;
+        $data->save();
+        
+        return ResultHelpers::success('History saved.', 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/search/show-history",
+     *      operationId="showHistorySearch",
+     *      tags={"Search"},
+     *      summary="Show history search",
+     *      description="Returns history search data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>id_customer</b> is required.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_customer", type="number", format="integer", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function showHistory(Request $request)
+    {
+        $requestData = $request->only([
+            'id_customer',
+        ]);
+
+        $id_customer = $requestData['id_customer'] ?? null;
+        $customer = Customer::find($id_customer);
+        if (!$customer) return ResultHelpers::errors('Customer not found.', 400, false);
+        
+        $data = HistorySearch::where('soft_delete', 0)
+            ->where('id_customer', $id_customer)
+            ->select([
+                'id_history_search','id_customer','history'
+            ])
+            ->get();
+        
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/search/delete-history",
+     *      operationId="deleteHistorySearch",
+     *      tags={"Search"},
+     *      summary="Delete history search",
+     *      description="Returns delete history search data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>history</b> & <b>id_customer</b> is required.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_history_search", type="number", format="integer", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function deleteHistory(Request $request)
+    {
+        $requestData = $request->only([
+            'id_history_search',
+        ]);
+
+        $id_history_search = $requestData['id_history_search'] ?? null;
+        if (!$id_history_search) return ResultHelpers::errors('ID History Search is required.', 400, false);
+        
+        $data = HistorySearch::find($id_history_search);
+        if($data) {
+            $data->soft_delete = 1;
+            $data->save();
+        }
+        
+        return ResultHelpers::success('History deleted.', 200, true);
+    }
+
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/search/save-service",
+     *      operationId="saveServiceSearch",
+     *      tags={"Search"},
+     *      summary="Save service search",
+     *      description="Returns save service search data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>id_partner</b> & <b>id_customer</b> is required.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_partner", type="number", format="integer", example="1"),
+     *              @OA\Property(property="id_customer", type="number", format="integer", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function saveService(Request $request)
+    {
+        $requestData = $request->only([
+            'id_partner',
+            'id_customer',
+        ]);
+
+        $id_partner = $requestData['id_partner'] ?? null;
+        $id_customer = $requestData['id_customer'] ?? null;
+        if (!$id_partner || !$id_customer) return ResultHelpers::errors('ID Customer & ID Partner is required.', 400, false);
+        
+        $data = SavedService::where('id_partner', $id_partner)
+            ->where('id_customer', $id_customer)
+            ->first();
+
+        if(!$data) $data = new SavedService();
+        $data->id_partner = $id_partner;
+        $data->id_customer = $id_customer;
+        $data->soft_delete = 0;
+        $data->save();
+        
+        return ResultHelpers::success('Service saved.', 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/search/show-saved-service",
+     *      operationId="showSavedServiceSearch",
+     *      tags={"Search"},
+     *      summary="Show saved service search",
+     *      description="Returns saved service search data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>lat</b>(latitude), <b>lng</b>(longitude) & <b>id_customer</b> is required.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="lat", type="number", format="double", example="-7.997771423622316"),
+     *              @OA\Property(property="lng", type="number", format="double", example="112.62425664703215"),
+     *              @OA\Property(property="id_customer", type="number", format="integer", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function showSavedService(Request $request)
+    {
+        $requestData = $request->only([
+            'lat',
+            'lng',
+            'id_customer',
+        ]);
+
+        $lat = $requestData['lat'] ?? null;
+        $lng = $requestData['lng'] ?? null;
+        $id_customer = $requestData['id_customer'] ?? null;
+        if (!$lat || !$lng) return ResultHelpers::errors('Lat & Long is required.', 400, false);
+
+        $customer = Customer::find($id_customer);
+        if (!$customer) return ResultHelpers::errors('Customer not found.', 400, false);
+        
+        $data = SavedService::where('saved_service.soft_delete', 0)
+            ->where('saved_service.id_customer', $id_customer)
+            ->leftJoin('partner', 'partner.id_partner', '=', 'saved_service.id_partner')
+            ->select([
+                'saved_service.id_saved_service',
+                'saved_service.id_partner',
+                'partner.company_name',
+                'partner.address',
+                'partner.star_rating',
+                'partner.profile_icon',
+            ])
+            ->selectRaw("( 3959 * acos( cos( radians($lat) ) * cos( radians( partner.latitude ) ) * cos( radians( partner.longitude ) - radians($lng) ) + sin( radians($lat) ) * sin( radians( partner.latitude ) ) ) ) AS distance")
+            ->get();
         
         return ResultHelpers::success($data, 200, true);
     }
