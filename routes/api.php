@@ -62,6 +62,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/search/show-saved-service', [SearchController::class, 'showSavedService'])->name('search--show-saved-service');
 
     Route::post('/booking/store', [BookingController::class, 'store'])->name('booking--store');
+    Route::post('/booking/accept-payment', [BookingController::class, 'acceptPayment'])->name('booking--accept-payment');
 
 });
 ///////////////////////////////////////////////////////////////////////////////////////////

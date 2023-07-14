@@ -204,4 +204,64 @@ class BookingController extends Controller
         
         return ResultHelpers::success($data, 200, true);
     }
+
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/booking/accept-payment",
+     *      operationId="acceptPaymentBooking",
+     *      tags={"Booking"},
+     *      summary="Accept payment booking",
+     *      description="Returns accept payment booking data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>id_booking</b> & <b>payment_ref</b> is required.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_booking", type="number", format="integer", example="1"),
+     *              @OA\Property(property="payment_ref", type="string", format="datetime", example="reffcodefrompaymentgateway"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function acceptPayment(Request $request)
+    {
+        $requestData = $request->only([
+            'id_booking',
+            'payment_ref',
+        ]);
+
+        $id_booking = $requestData['id_booking'] ?? null;
+        $payment_ref = $requestData['payment_ref'] ?? null;
+        if(!$id_booking || !$payment_ref) return ResultHelpers::errors('ID Booking & Booking Ref is required.', false, 400);
+
+        $data = Booking::with('BookingService')
+            ->find($id_booking);
+        if(!$data) return ResultHelpers::errors('Booking not found.', false, 400);
+        
+        $data->payment_ref = $payment_ref;
+        $data->status = 2;
+        $data->save();
+        $data->BookingService->makeHidden('laravel_through_key');
+
+        return ResultHelpers::success($data, 200, true);
+    }
 }
