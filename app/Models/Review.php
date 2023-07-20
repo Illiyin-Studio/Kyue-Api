@@ -6,9 +6,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Awobaz\Compoships\Compoships;
 
 class Review extends Model
 {
+    use Compoships;
+
     protected $table = 'review';
     protected $primaryKey = 'id_review';
     protected $fillable = ['id_review','id_customer','id_booking','star_rating','comment','soft_delete'];

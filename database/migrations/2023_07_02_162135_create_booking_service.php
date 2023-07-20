@@ -17,6 +17,7 @@ return new class extends Migration
             $table->foreign('id_booking')->references('id_booking')->on('booking');
             $table->unsignedInteger('id_partner_service');
             $table->foreign('id_partner_service')->references('id_partner_service')->on('partner_service');
+            $table->string('range_time')->nullable();
             
             $table->smallInteger('soft_delete')->default(0);
             $table->timestamps();

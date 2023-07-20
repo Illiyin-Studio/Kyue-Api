@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Helpers\ResultHelpers;
-use Illuminate\Support\Facades\Storage;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
 
@@ -99,7 +98,7 @@ class BookingController extends Controller
      *              @OA\Property(property="id_customer", type="number", format="integer", example="1"),
      *              @OA\Property(property="id_partner", type="number", format="integer", example="1"),
      *              @OA\Property(property="id_staff", type="number", format="integer", example="1"),
-     *              @OA\Property(property="datetime", type="string", format="datetime", example="2023-06-20"),
+     *              @OA\Property(property="datetime", type="string", format="datetime", example="2023-06-20 11:00"),
      *              @OA\Property(property="comment", type="string", example="Hello! I’d like to have a classic bridal makeup."),
      *              @OA\Property(
      *                  property="id_partner_service",
@@ -179,9 +178,9 @@ class BookingController extends Controller
         if($datetime){
             $start = Carbon::parse($datetime);
             if(!$start) $start = Carbon::now();
-            $start_format = $start->copy()->format('Y-m-d h:i');
+            $start_format = $start->copy()->format('Y-m-d H:i');
             if(!$counted_time) $counted_time = 0;
-            $end_datetime = $start->copy()->subMinutes($counted_time)->format('Y-m-d h:i');
+            $end_datetime = $start->copy()->addMinutes($counted_time)->format('Y-m-d H:i');
 
             $start_format && $data->datetime = $start_format;
             $end_datetime && $data->end_datetime = $end_datetime;
@@ -194,14 +193,26 @@ class BookingController extends Controller
             BookingService::where('id_booking', $data->id_booking)
                 ->forceDelete();
 
+            $start_range_time_service = $start->copy();
+            $end_range_time_service = $start_range_time_service->copy();
             foreach ($id_partner_service as $key => $value) {
-                BookingService::create([
-                    'id_booking' => $data->id_booking,
-                    'id_partner_service' => $value,
-                ]);
+                $partner_service = PartnerService::find($value);
+                if($partner_service){
+                    $start_range_time_service = $end_range_time_service->copy();
+                    $end_range_time_service = $start_range_time_service->copy()->addMinutes($partner_service->duration);
+                    $range_time_service = $start_range_time_service->copy()->format('H:i').' - '.$end_range_time_service->copy()->format('H:i');
+
+                    BookingService::create([
+                        'id_booking' => $data->id_booking,
+                        'id_partner_service' => $value,
+                        'range_time' => $range_time_service,
+                    ]);
+                }
             }
         }
         
+        $data->BookingService->makeHidden('laravel_through_key');
+        $data->with('BookingService');
         return ResultHelpers::success($data, 200, true);
     }
 
@@ -216,11 +227,13 @@ class BookingController extends Controller
      *      summary="Accept payment booking",
      *      description="Returns accept payment booking data",
      *      @OA\RequestBody(
-     *          description="<b>Note:</b><br> - <b>id_booking</b> & <b>payment_ref</b> is required.",
+     *          description="<b>Note:</b><br> - <b>id_booking</b> & <b>payment_type</b> is required.
+                    <br> - payment_type (1: credit_card, 2: apple_pay, 3: google_pay, 4: paid_at_venue).",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="id_booking", type="number", format="integer", example="1"),
+     *              @OA\Property(property="payment_type", type="number", format="integer", example="1"),
      *              @OA\Property(property="payment_ref", type="string", format="datetime", example="reffcodefrompaymentgateway"),
      *          )
      *      ),
@@ -246,18 +259,22 @@ class BookingController extends Controller
     {
         $requestData = $request->only([
             'id_booking',
+            'payment_type',
             'payment_ref',
         ]);
 
         $id_booking = $requestData['id_booking'] ?? null;
+        $payment_type = $requestData['payment_type'] ?? null;
         $payment_ref = $requestData['payment_ref'] ?? null;
-        if(!$id_booking || !$payment_ref) return ResultHelpers::errors('ID Booking & Booking Ref is required.', false, 400);
+        if(!$id_booking || !$payment_type) return ResultHelpers::errors('ID Booking & Payment Type is required.', false, 400);
 
+        if($payment_type != 4 && !$payment_ref) return ResultHelpers::errors('Payment Ref is required for this payment type.', false, 400);
         $data = Booking::with('BookingService')
             ->find($id_booking);
         if(!$data) return ResultHelpers::errors('Booking not found.', false, 400);
         
-        $data->payment_ref = $payment_ref;
+        $payment_type && $data->payment_type = $payment_type;
+        $payment_ref && $data->payment_ref = $payment_ref;
         $data->status = 2;
         $data->save();
         $data->BookingService->makeHidden('laravel_through_key');

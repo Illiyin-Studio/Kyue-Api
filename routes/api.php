@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomepageController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\MyBookingController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CategoriesController;
 use App\Http\Controllers\CountriesCitiesController;
@@ -63,6 +64,11 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
 
     Route::post('/booking/store', [BookingController::class, 'store'])->name('booking--store');
     Route::post('/booking/accept-payment', [BookingController::class, 'acceptPayment'])->name('booking--accept-payment');
+
+    Route::post('/my-booking/show', [MyBookingController::class, 'show'])->name('my-booking--show');
+    Route::post('/my-booking/leave-review', [MyBookingController::class, 'leaveReview'])->name('my-booking--leave-review');
+    Route::post('/my-booking/reschedule', [MyBookingController::class, 'reschedule'])->name('my-booking--reschedule');
+    Route::post('/my-booking/cancel', [MyBookingController::class, 'cancel'])->name('my-booking--cancel');
 
 });
 ///////////////////////////////////////////////////////////////////////////////////////////
