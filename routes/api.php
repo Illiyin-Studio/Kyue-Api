@@ -49,6 +49,7 @@ Route::post('/countries-cities/search-city', [CountriesCitiesController::class, 
 // GROUP OF JWT TOKEN
 ///////////////////////////////////////////////////////////////////////////////////////////
 Route::group(['middleware' => 'jwt.authentication'], function () {
+    Route::post('/customer/change-password', [CustomerController::class, 'changePassword'])->name('customer--change-password');
 
     Route::post('/categories/store', [CategoriesController::class, 'store'])->name('categories--store');
     Route::post('/categories/show', [CategoriesController::class, 'show'])->name('categories--show');

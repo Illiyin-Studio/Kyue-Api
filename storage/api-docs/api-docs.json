@@ -772,6 +772,56 @@
                 }
             }
         },
+        "/customer/change-password": {
+            "post": {
+                "tags": [
+                    "Customer"
+                ],
+                "summary": "Change password of customer",
+                "description": "Returns change password customer data",
+                "operationId": "changePasswordCustomer",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_customer <b>required</b>\n                    <br> - current_password is <b>required</b>\n                    <br> - new_password is <b>required</b>",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_customer": {
+                                        "type": "number",
+                                        "format": "integer",
+                                        "example": "1"
+                                    },
+                                    "current_password": {
+                                        "type": "string",
+                                        "example": "current_password"
+                                    },
+                                    "new_password": {
+                                        "type": "string",
+                                        "example": "new_password"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/homepage/list-categories": {
             "get": {
                 "tags": [

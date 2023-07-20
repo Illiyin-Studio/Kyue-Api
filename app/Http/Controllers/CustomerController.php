@@ -583,4 +583,75 @@ class CustomerController extends Controller
         return ResultHelpers::success($data, 200, true);
     }
 
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/customer/change-password",
+     *      operationId="changePasswordCustomer",
+     *      tags={"Customer"},
+     *      summary="Change password of customer",
+     *      description="Returns change password customer data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_customer <b>required</b>
+                    <br> - current_password is <b>required</b>
+                    <br> - new_password is <b>required</b>",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_customer", type="number", format="integer", example="1"),
+     *              @OA\Property(property="current_password", type="string", example="current_password"),
+     *              @OA\Property(property="new_password", type="string", example="new_password"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function changePassword(Request $request)
+    {
+        $requestData = $request->only([
+            'id_customer',
+            'current_password',
+            'new_password',
+        ]);
+
+        $id_customer = $requestData['id_customer'] ?? null;
+        $current_password = $requestData['current_password'] ?? null;
+        $new_password = $requestData['new_password'] ?? null;
+
+        $data = Customer::select([
+                'id_customer',
+                'email',
+                'password',
+                'status',
+            ])
+            ->find($id_customer);
+
+        if (!$data) return ResultHelpers::errors('Data customer not found.', 400, false);
+        $decrypt = Hash::check($current_password, $data->password);
+        if (!$decrypt) return ResultHelpers::errors('Wrong current password.', 400, false);
+        
+        $new_password && $new_password = Hash::make($new_password);
+        $new_password && $data->password = $new_password;
+        $data->save();
+
+        return ResultHelpers::success('Change password successful.', 200, true);
+    }
+
 }
