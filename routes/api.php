@@ -8,6 +8,7 @@ use App\Http\Controllers\SearchController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\MyBookingController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\PartnerController;
 use App\Http\Controllers\CategoriesController;
 use App\Http\Controllers\CountriesCitiesController;
 
@@ -25,10 +26,18 @@ use App\Http\Controllers\CountriesCitiesController;
 Route::post('/customer/store', [CustomerController::class, 'store'])->name('customer--store');
 Route::post('/customer/category-store', [CustomerController::class, 'categoryStore'])->name('customer--category-store');
 Route::post('/customer/login', [CustomerController::class, 'login'])->name('customer--login');
-Route::post('/customer/email-verification/request', [CustomerController::class, 'emailVerificationRequest'])->name('customer--email-verification-request');
 Route::post('/customer/email-verification/verify', [CustomerController::class, 'emailVerificationVerify'])->name('customer--email-verification-verify');
 Route::post('/customer/forgot-password/request', [CustomerController::class, 'forgotPasswordRequest'])->name('customer--forgot-password-request');
 Route::post('/customer/forgot-password/submit', [CustomerController::class, 'forgotPasswordSubmit'])->name('customer--forgot-password-submit');
+
+Route::post('/partner/store', [PartnerController::class, 'store'])->name('partner--store');
+Route::post('/partner/category-store', [PartnerController::class, 'categoryStore'])->name('partner--category-store');
+Route::post('/partner/login', [PartnerController::class, 'login'])->name('partner--login');
+Route::post('/partner/email-verification/request', [PartnerController::class, 'emailVerificationRequest'])->name('partner--email-verification-request');
+Route::post('/partner/email-verification/verify', [PartnerController::class, 'emailVerificationVerify'])->name('partner--email-verification-verify');
+Route::post('/partner/forgot-password/request', [PartnerController::class, 'forgotPasswordRequest'])->name('partner--forgot-password-request');
+Route::post('/partner/forgot-password/submit', [PartnerController::class, 'forgotPasswordSubmit'])->name('partner--forgot-password-submit');
+Route::post('/partner/hear-about/store', [PartnerController::class, 'hearAboutStore'])->name('partner--hear-about-store');
 
 Route::get('/homepage/list-categories', [HomepageController::class, 'listCategories'])->name('homepage--list-categories');
 Route::post('/homepage/popular-near-you', [HomepageController::class, 'popularNearYou'])->name('homepage--popular-near-you');

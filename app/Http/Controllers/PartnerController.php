@@ -1,0 +1,699 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Helpers\ResultHelpers;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Carbon\Carbon;
+
+use PHPMailer\PHPMailer\PHPMailer;  
+use PHPMailer\PHPMailer\Exception;
+
+use App\Models\Partner;
+use App\Models\PartnerCategory;
+use App\Models\PartnerHearAbout;
+use App\Models\Categories;
+use App\Models\AuthenticationToken;
+
+class PartnerController extends Controller
+{
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/partner/email-verification/request",
+     *      operationId="emailVerificationRequestPartner",
+     *      tags={"Partner"},
+     *      summary="Request email verification partner",
+     *      description="Returns partner data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>Email</b> can be filled by email to request email code",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="email", type="string", example="solikin@test.co"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function emailVerificationRequest(Request $request)
+    {
+        $requestData = $request->only([
+            'email',
+        ]);
+
+        $email = $requestData['email'] ?? null;
+        if (!$email) return ResultHelpers::errors('Email must filled.', 400, false);
+
+        $data = Partner::where('email', $email)
+            ->first();
+        if (!$data) {
+            $data = new Partner();
+            $data->email = $email;
+        }
+
+        $email_code = mt_rand(1111, 9999);
+        if(Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5 || $data->updated_at == null){
+            require base_path("vendor/autoload.php");
+            $mail = new PHPMailer(true);     // Passing `true` enables exceptions
+    
+            try {
+                $mail->SMTPDebug = 0;
+                $mail->isSMTP();
+                $mail->Host = env('MAIL_HOST');             
+                $mail->SMTPAuth = true;
+                $mail->Username = env('MAIL_USERNAME');   
+                $mail->Password = env('MAIL_PASSWORD');       
+                $mail->SMTPSecure = env('MAIL_ENCRYPTION');                  
+                $mail->Port = env('MAIL_PORT');                          
+    
+                $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
+                $mail->addAddress($data->email);
+                $mail->addCC($data->email);
+                $mail->addBCC($data->email);
+    
+                $mail->isHTML(true);               
+    
+                $mail->Subject = 'Kyue Mailer';
+                $mail->Body = '  
+                    <body>
+                    <h1>Below is your verification code</h1>
+                    <p>--------------------------------------------------------------</p>
+                    <h3>'.$email_code.'</h3>
+                    </body>
+                ';
+    
+                // $mail->AltBody = plain text version of email body;
+    
+                if( !$mail->send() ) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+                else  {
+                    $data->email_code = $email_code;
+                    $data->save();
+                    return ResultHelpers::success('Email has been sent.', 200, true);
+                }
+    
+            } catch (Exception $e) {
+                return ResultHelpers::errors('Message could not be sent.', 400, false);
+            }
+
+        }else{
+            $timeToWaiting = 5 - (int)Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at));
+            return ResultHelpers::errors('Please wait '.$timeToWaiting.' minutes to resend code verification again.', 400, false);
+        }
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/partner/email-verification/verify",
+     *      operationId="emailVerificationVerifyPartner",
+     *      tags={"Partner"},
+     *      summary="Verify email verification partner",
+     *      description="Returns partner data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>Email</b> and <b>Code</b> is required.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="email", type="string", example="solikin@test.co"),
+     *              @OA\Property(property="code", type="string", example="1234"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function emailVerificationVerify(Request $request)
+    {
+        $requestData = $request->only([
+            'email',
+            'code',
+        ]);
+
+        $email = $requestData['email'] ?? null;
+        $code = $requestData['code'] ?? null;
+        if (!$email) return ResultHelpers::errors('Email must filled.', 400, false);
+        if (!$code) return ResultHelpers::errors('Code must filled.', 400, false);
+
+        $data = Partner::where('email', $email)
+            ->first();
+        if (!$data) return ResultHelpers::errors('Data partner not found, please request OTP first.', 400, false);
+
+        if($data->email_code == $code) {
+            $data->email_code = null;
+            $data->status = 1;
+            $data->save();
+        } else return ResultHelpers::errors('Code was invalid.', 400, false);
+            
+        return ResultHelpers::success('Account has been confirmed.', 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/partner/store",
+     *      operationId="storePartner",
+     *      tags={"Partner"},
+     *      summary="Store new or update partner",
+     *      description="Returns partner data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - Remove the id_partner object for create new data Partner <b>or</b>
+                    <br> - Fill in the id_partner object for update data Partner
+                    <br> - Empty object if you don't want to change data
+                    <br> - soft_delete (0 = active, 1 = deleted)",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_partner", type="int", example="1"),
+     *              @OA\Property(property="email", type="string", example="solikin@test.co"),
+     *              @OA\Property(property="company_name", type="string", example="Nihala Beauty Salon"),
+     *              @OA\Property(property="address", type="string", example="16 Newgate Street, United Kingdom"),
+     *              @OA\Property(property="postcode", type="string", example="1513151"),
+     *              @OA\Property(property="city", type="string", example="Manchester"),
+     *              @OA\Property(property="country", type="string", example="United Kingdom"),
+     *              @OA\Property(property="fullname", type="string", example="Nihala Beauty"),
+     *              @OA\Property(property="phone", type="string", example="+6289687058734"),
+     *              @OA\Property(property="password", type="string", example="solikin"),
+     *              @OA\Property(property="soft_delete", type="int", example="0"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function store(Request $request)
+    {
+        $requestData = $request->only([
+            'id_partner',
+            'email',
+            'company_name',
+            'address',
+            'postcode',
+            'city',
+            'country',
+            'fullname',
+            'phone',
+            'password',
+            'soft_delete',
+        ]);
+
+        $id_partner = $requestData['id_partner'] ?? null;
+        $email = $requestData['email'] ?? null;
+        $company_name = $requestData['company_name'] ?? null;
+        $address = $requestData['address'] ?? null;
+        $postcode = $requestData['postcode'] ?? null;
+        $city = $requestData['city'] ?? null;
+        $country = $requestData['country'] ?? null;
+        $fullname = $requestData['fullname'] ?? null;
+        $phone = $requestData['phone'] ?? null;
+        $password = $requestData['password'] ?? null;
+        $soft_delete = $requestData['soft_delete'] ?? null;
+
+        if($id_partner) $data = Partner::where('soft_delete', 0)->find($id_partner);
+        else $data = Partner::where('email', $email)->first();
+
+        if (!$data) return ResultHelpers::errors('Data partner not found, please request OTP first.', 400, false);
+        if ($data->status < 1) return ResultHelpers::errors('Data partner not verified, please verify email first.', 400, false);
+
+        $email && $data->email = $email;
+        $company_name && $data->company_name = $company_name;
+        $address && $data->address = $address;
+        $postcode && $data->postcode = $postcode;
+        $city && $data->city = $city;
+        $country && $data->country = $country;
+        $fullname && $data->fullname = $fullname;
+        $phone && $data->phone = $phone;
+        $password && $password = Hash::make($password);
+        $password && $data->password = $password;
+        $soft_delete != null && $data->soft_delete = $soft_delete;
+        $data->save();
+
+        if ($data->status <= 1) $data['new_user'] = true;
+        else $data['new_user'] = false;
+        if ($data->status >= 3) $data['fill_hear_about'] = true;
+        else $data['fill_hear_about'] = false;
+        
+        return ResultHelpers::success($data, 200, true);
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/partner/category-store",
+     *      operationId="storeCategoryPartner",
+     *      tags={"Partner"},
+     *      summary="Store new or update partner category",
+     *      description="Returns partner data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - Remove the id_partner_category object for create new data Partner Category <b>or</b>
+                    <br> - Fill in the id_partner_category object for update data Partner Category",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_partner_category", type="int", example="1"),
+     *              @OA\Property(property="id_partner", type="int", example="1"),
+     *              @OA\Property(
+     *                  property="id_category",
+     *                  type="array",
+     *                  example={1, 2, 3},
+     *                  @OA\Items(type="int"),
+     *              ),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function categoryStore(Request $request)
+    {
+        $requestData = $request->only([
+            'id_partner_category',
+            'id_partner',
+            'id_category',
+        ]);
+
+        $id_partner_category = $requestData['id_partner_category'] ?? null;
+        $id_partner = $requestData['id_partner'] ?? null;
+        $id_category = $requestData['id_category'] ?? null;
+
+        $data = Partner::where('soft_delete', 0)
+            ->find($id_partner);
+        if (!$data) return ResultHelpers::errors('Data partner not found, please request OTP and verify email first.', 400, false);
+
+        if($id_category){
+            foreach ($id_category as $key => $value) {
+                $category = Categories::find($value);
+                if(!$category) return ResultHelpers::errors('Data category not found.', 400, false);
+
+                $category_stored = PartnerCategory::where('id_partner', $id_partner)
+                    ->where('id_category', $value)
+                    ->first();
+                if(!$category_stored){
+                    $new_partner_category = new PartnerCategory();
+                    $new_partner_category->id_partner = $id_partner;
+                    $new_partner_category->id_category = $value;
+                    $new_partner_category->color = '66c1ee';
+                    $new_partner_category->save();
+
+                }else{
+                    if(!$category_stored->color) $category_stored->color = '66c1ee'; 
+                    $category_stored->soft_delete = 0;
+                    $category_stored->save();
+                }
+
+            }
+        }
+
+        $data->status = 2;
+        $data->save();
+        return ResultHelpers::success('Partner category saved.', 200, true);
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/partner/forgot-password/request",
+     *      operationId="forgotPasswordRequestPartner",
+     *      tags={"Partner"},
+     *      summary="Request email sent for forgot password partner",
+     *      description="Returns partner data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>Email</b> can be filled by email to resend forgot password code",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="email", type="string", example="solikin@test.co"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function forgotPasswordRequest(Request $request)
+    {
+        $requestData = $request->only([
+            'email',
+        ]);
+
+        $email = $requestData['email'] ?? null;
+        if (!$email) return ResultHelpers::errors('Email must filled.', 400, false);
+
+        $data = Partner::where('email', $email)
+            ->first();
+        if (!$data) return ResultHelpers::errors('Data partner not found, please register first.', 400, false);
+        
+        if(Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5){
+            $forgot_code = Str::random(25);
+            $data->forgot_password = $forgot_code;
+
+            require base_path("vendor/autoload.php");
+            $mail = new PHPMailer(true);     // Passing `true` enables exceptions
+    
+            try {
+                $mail->SMTPDebug = 0;
+                $mail->isSMTP();
+                $mail->Host = env('MAIL_HOST');             
+                $mail->SMTPAuth = true;
+                $mail->Username = env('MAIL_USERNAME');   
+                $mail->Password = env('MAIL_PASSWORD');       
+                $mail->SMTPSecure = env('MAIL_ENCRYPTION');                  
+                $mail->Port = env('MAIL_PORT');                          
+    
+                $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
+                $mail->addAddress($data->email);
+                $mail->addCC($data->email);
+                $mail->addBCC($data->email);
+    
+                $mail->isHTML(true);               
+    
+                $mail->Subject = 'Kyue Mailer';
+                $mail->Body = '  
+                    <body>
+                    <h1>Click link below to change your password account</h1>
+                    <p>--------------------------------------------------------------</p>
+                    <p>'.env("PARTNER_URL").'/forgot-password?u='.$data->email.'&c='.$forgot_code.'</p>
+                    </body>
+                ';
+    
+                // $mail->AltBody = plain text version of email body;
+    
+                if( !$mail->send() ) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+                else  {
+                    $data->save();
+                    return ResultHelpers::success('Email has been sent.', 200, true);
+                }
+    
+            } catch (Exception $e) {
+                return ResultHelpers::errors('Message could not be sent.', 400, false);
+            }
+
+        }else{
+            $timeToWaiting = 5 - (int)Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at));
+            return ResultHelpers::errors('Please wait '.$timeToWaiting.' minutes to resend forgot password email again.', 400, false);
+        }
+    }
+
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/partner/forgot-password/submit",
+     *      operationId="forgotPasswordSubmitPartner",
+     *      tags={"Partner"},
+     *      summary="Submit forgot password with code partner",
+     *      description="Returns partner data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>Email</b>, <b>Code</b>, and <b>Password</b> is required.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="email", type="string", example="solikin@test.co"),
+     *              @OA\Property(property="code", type="string", example="aMsaLz31dsa)31ewq@1sdf^$kjsdnf)(#)"),
+     *              @OA\Property(property="new_password", type="string", example="solikin"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function forgotPasswordSubmit(Request $request)
+    {
+        $requestData = $request->only([
+            'email',
+            'code',
+            'new_password',
+        ]);
+
+        $email = $requestData['email'] ?? null;
+        $code = $requestData['code'] ?? null;
+        $new_password = $requestData['new_password'] ?? null;
+        if (!$email) return ResultHelpers::errors('Email must filled.', 400, false);
+        if (!$code) return ResultHelpers::errors('Code must filled.', 400, false);
+        if (!$new_password) return ResultHelpers::errors('New Password must filled.', 400, false);
+
+        $data = Partner::where('email', $email)
+            ->first();
+        if (!$data) return ResultHelpers::errors('Data partner not found, please register first.', 400, false);
+
+        if($data->forgot_password == $code) {
+            $password = Hash::make($new_password);
+            $data->forgot_password = null;
+            $data->password = $password;
+            $data->save();
+        } else return ResultHelpers::errors('Code was invalid.', 400, false);
+            
+        return ResultHelpers::success('Password has been changed.', 200, true);
+    }
+
+
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/partner/hear-about/store",
+     *      operationId="storeHearAboutPartner",
+     *      tags={"Partner"},
+     *      summary="Store hear about kyue for partner",
+     *      description="Returns partner data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>id_partner</b>, and <b>hear_about_kyue</b> is required.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_partner", type="number", format="integer", example="1"),
+     *              @OA\Property(
+     *                  property="hear_about_kyue",
+     *                  type="array",
+     *                  example={"Recommended by a friend", "Social media"},
+     *                  @OA\Items(type="string"),
+     *              ),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function hearAboutStore(Request $request)
+    {
+        $requestData = $request->only([
+            'id_partner',
+            'hear_about_kyue',
+        ]);
+
+        $id_partner = $requestData['id_partner'] ?? null;
+        $hear_about_kyue = $requestData['hear_about_kyue'] ?? null;
+        if (!$id_partner) return ResultHelpers::errors('ID Partner must filled.', 400, false);
+        if (!$hear_about_kyue) return ResultHelpers::errors('Hear About Kyue must filled.', 400, false);
+
+        $data = Partner::find($id_partner);
+        if (!$data) return ResultHelpers::errors('Data partner not found, please register first.', 400, false);
+
+        if($hear_about_kyue){
+            foreach ($hear_about_kyue as $key => $value) {
+                $hear_about = PartnerHearAbout::where('id_partner', $id_partner)
+                    ->where('hear_about_kyue', 'LIKE', $value)
+                    ->first();
+
+                if($hear_about){
+                    $hear_about->soft_delete = 0;
+                }else{
+                    $hear_about = new PartnerHearAbout();
+                    $hear_about->id_partner = $id_partner;
+                    $hear_about->hear_about_kyue = $value;
+                    $hear_about->save();
+                }
+            }
+        }
+
+        $data->status = 3;
+            
+        return ResultHelpers::success('Hear about kyue has been saved.', 200, true);
+    }
+
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/partner/login",
+     *      operationId="loginPartner",
+     *      tags={"Partner"},
+     *      summary="Login of partner",
+     *      description="Returns partner data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - email is <b>required</b>
+                    <br> - password is <b>required</b>",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="email", type="string", example="solikin@test.co"),
+     *              @OA\Property(property="password", type="string", example="solikin"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function login(Request $request)
+    {
+        $requestData = $request->only([
+            'email',
+            'password',
+        ]);
+
+        $email = $requestData['email'] ?? null;
+        $password = $requestData['password'] ?? null;
+
+        $data = Partner::where('email', $email)
+            ->select([
+                'id_partner',
+                'email',
+                'password',
+                'status',
+            ])
+            ->first();
+
+        if (!$data) return ResultHelpers::errors('Data partner not found, please register first.', 400, false);
+        $decrypt = Hash::check($password, $data->password);
+        if (!$decrypt) return ResultHelpers::errors('Wrong password.', 400, false);
+
+        $str_token = Str::random(100);
+        $expired = Carbon::now()->endOfDay();
+
+        $auth_token = new AuthenticationToken();
+        $auth_token->user_auth = "partner-".$data->id_partner;
+        $auth_token->token = $str_token;
+        $auth_token->expired = $expired;
+        $auth_token->save();
+
+        if ($data->status <= 1) $data['new_user'] = true;
+        else $data['new_user'] = false;
+        if ($data->status >= 3) $data['fill_hear_about'] = true;
+        else $data['fill_hear_about'] = false;
+
+        $data['token'] = $str_token;
+        unset($data['password']);
+        unset($data['status']);
+
+        return ResultHelpers::success($data, 200, true);
+    }
+}

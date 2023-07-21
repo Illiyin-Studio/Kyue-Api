@@ -21,17 +21,26 @@ class CustomerController extends Controller
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
-     *      path="/customer/email-verification/request",
-     *      operationId="emailVerificationRequestCustomer",
+     *      path="/customer/store",
+     *      operationId="storeCustomer",
      *      tags={"Customer"},
-     *      summary="Request email verification customer",
+     *      summary="Store new or update customer",
      *      description="Returns customer data",
      *      @OA\RequestBody(
-     *          description="<b>Note:</b><br> - <b>Email</b> can be filled by email to request email code",
+     *          description="<b>Note:</b><br> - Remove the id_customer object for create new data Customer <b>or</b>
+                    <br> - Fill in the id_customer object for update data Customer
+                    <br> - Empty object if you don't want to change data
+                    <br> - soft_delete (0 = active, 1 = deleted)",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
+     *              @OA\Property(property="id_customer", type="int", example="1"),
+     *              @OA\Property(property="fullname", type="string", example="solikin"),
      *              @OA\Property(property="email", type="string", example="solikin@test.co"),
+     *              @OA\Property(property="phone", type="string", example="+6289687058734"),
+     *              @OA\Property(property="birth", type="string", example="2001-01-01"),
+     *              @OA\Property(property="password", type="string", example="solikin"),
+     *              @OA\Property(property="soft_delete", type="int", example="0"),
      *          )
      *      ),
      *      @OA\Response(
@@ -52,71 +61,101 @@ class CustomerController extends Controller
      *      )
      * )
      */
-    public function emailVerificationRequest(Request $request)
+    public function store(Request $request)
     {
         $requestData = $request->only([
+            'id_customer',
+            'fullname',
             'email',
+            'phone',
+            'birth',
+            'password',
+            'soft_delete',
         ]);
 
+        $id_customer = $requestData['id_customer'] ?? null;
+        $fullname = $requestData['fullname'] ?? null;
         $email = $requestData['email'] ?? null;
-        if (!$email) return ResultHelpers::errors('Email must filled.', 400, false);
+        $phone = $requestData['phone'] ?? null;
+        $birth = $requestData['birth'] ?? null;
+        $password = $requestData['password'] ?? null;
+        $soft_delete = $requestData['soft_delete'] ?? null;
 
-        $data = Customer::where('email', $email)
-            ->first();
-        if (!$data) {
+        if($id_customer) $data = Customer::find($id_customer);
+        else {
+            $data = Customer::where('email', $email)->first();
+            if($data) return ResultHelpers::errors('Customer with the email is already in use.', 400, false);
             $data = new Customer();
-            $data->email = $email;
         }
+
+        $fullname && $data->fullname = $fullname;
+        $email && $data->email = $email;
+        $phone && $data->phone = $phone;
+        $birth && $data->birth = $birth;
+        $password && $password = Hash::make($password);
+        $password && $data->password = $password;
+        $soft_delete != null && $data->soft_delete = $soft_delete;
 
         $email_code = mt_rand(1111, 9999);
-        if(Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5 || $data->updated_at == null){
-            require base_path("vendor/autoload.php");
-            $mail = new PHPMailer(true);     // Passing `true` enables exceptions
-    
-            try {
-                $mail->SMTPDebug = 0;
-                $mail->isSMTP();
-                $mail->Host = env('MAIL_HOST');             
-                $mail->SMTPAuth = true;
-                $mail->Username = env('MAIL_USERNAME');   
-                $mail->Password = env('MAIL_PASSWORD');       
-                $mail->SMTPSecure = env('MAIL_ENCRYPTION');                  
-                $mail->Port = env('MAIL_PORT');                          
-    
-                $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
-                $mail->addAddress($data->email);
-                $mail->addCC($data->email);
-                $mail->addBCC($data->email);
-    
-                $mail->isHTML(true);               
-    
-                $mail->Subject = 'Kyue Mailer';
-                $mail->Body = '  
-                    <body>
-                    <h1>Below is your verification code</h1>
-                    <p>--------------------------------------------------------------</p>
-                    <h3>'.$email_code.'</h3>
-                    </body>
-                ';
-    
-                // $mail->AltBody = plain text version of email body;
-    
-                if( !$mail->send() ) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
-                else  {
-                    $data->email_code = $email_code;
-                    $data->save();
-                    return ResultHelpers::success('Email has been sent.', 200, true);
+        if($data->status < 1 || $data->status == null){
+            if((Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5 || $data->updated_at == null)){
+                
+                require base_path("vendor/autoload.php");
+                $mail = new PHPMailer(true);     // Passing `true` enables exceptions
+        
+                try {
+                    $mail->SMTPDebug = 0;
+                    $mail->isSMTP();
+                    $mail->Host = env('MAIL_HOST');             
+                    $mail->SMTPAuth = true;
+                    $mail->Username = env('MAIL_USERNAME');   
+                    $mail->Password = env('MAIL_PASSWORD');       
+                    $mail->SMTPSecure = env('MAIL_ENCRYPTION');                  
+                    $mail->Port = env('MAIL_PORT');                          
+        
+                    $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
+                    $mail->addAddress($data->email);
+                    $mail->addCC($data->email);
+                    $mail->addBCC($data->email);
+        
+                    $mail->isHTML(true);               
+        
+                    $mail->Subject = 'Kyue Mailer';
+                    $mail->Body = '  
+                        <body>
+                        <h1>Below is your verification code</h1>
+                        <p>--------------------------------------------------------------</p>
+                        <h3>'.$email_code.'</h3>
+                        </body>
+                    ';
+        
+                    // $mail->AltBody = plain text version of email body;
+        
+                    if( !$mail->send() ) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+                    else  {
+                        $data->email_code = $email_code;
+                        $data->save();
+                        return ResultHelpers::success('Email has been sent.', 200, true);
+                    }
+        
+                } catch (Exception $e) {
+                    return ResultHelpers::errors('Message could not be sent.', 400, false);
                 }
-    
-            } catch (Exception $e) {
-                return ResultHelpers::errors('Message could not be sent.', 400, false);
-            }
 
-        }else{
-            $timeToWaiting = 5 - (int)Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at));
-            return ResultHelpers::errors('Please wait '.$timeToWaiting.' minutes to resend code verification again.', 400, false);
+            }else{
+                $timeToWaiting = 5 - (int)Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at));
+                return ResultHelpers::errors('Please wait '.$timeToWaiting.' minutes to resend code verification again.', 400, false);
+            }
         }
+
+        $data->save();
+
+        if ($data->status == 1) $data['new_user'] = true;
+        else $data['new_user'] = false;
+        
+        return ResultHelpers::success($data, 200, true);
     }
+
 
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -180,89 +219,7 @@ class CustomerController extends Controller
     }
 
 
-    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    /**
-     * @OA\Post(
-     *      path="/customer/store",
-     *      operationId="storeCustomer",
-     *      tags={"Customer"},
-     *      summary="Store new or update customer",
-     *      description="Returns customer data",
-     *      @OA\RequestBody(
-     *          description="<b>Note:</b><br> - Remove the id_customer object for create new data Customer <b>or</b>
-                    <br> - Fill in the id_customer object for update data Customer
-                    <br> - Empty object if you don't want to change data
-                    <br> - soft_delete (0 = active, 1 = deleted)",
-     *          required=true,
-     *          @OA\JsonContent(
-     *              type="object",
-     *              @OA\Property(property="id_customer", type="int", example="1"),
-     *              @OA\Property(property="fullname", type="string", example="solikin"),
-     *              @OA\Property(property="email", type="string", example="solikin@test.co"),
-     *              @OA\Property(property="phone", type="string", example="+6289687058734"),
-     *              @OA\Property(property="birth", type="string", example="2001-01-01"),
-     *              @OA\Property(property="password", type="string", example="solikin"),
-     *              @OA\Property(property="soft_delete", type="int", example="0"),
-     *          )
-     *      ),
-     *      @OA\Response(
-     *          response=200,
-     *          description="Successful Operation",
-     *       ),
-     *      @OA\Response(
-     *          response=400,
-     *          description="Bad Request"
-     *      ),
-     *      @OA\Response(
-     *          response=401,
-     *          description="Unauthorized",
-     *      ),
-     *      @OA\Response(
-     *          response=500,
-     *          description="Server Error"
-     *      )
-     * )
-     */
-    public function store(Request $request)
-    {
-        $requestData = $request->only([
-            'id_customer',
-            'fullname',
-            'email',
-            'phone',
-            'birth',
-            'password',
-            'soft_delete',
-        ]);
 
-        $id_customer = $requestData['id_customer'] ?? null;
-        $fullname = $requestData['fullname'] ?? null;
-        $email = $requestData['email'] ?? null;
-        $phone = $requestData['phone'] ?? null;
-        $birth = $requestData['birth'] ?? null;
-        $password = $requestData['password'] ?? null;
-        $soft_delete = $requestData['soft_delete'] ?? null;
-
-        if($id_customer) $data = Customer::where('soft_delete', 0)->find($id_customer);
-        else $data = Customer::where('email', $email)->first();
-
-        if (!$data) return ResultHelpers::errors('Data customer not found, please request OTP first.', 400, false);
-        if ($data->status < 1) return ResultHelpers::errors('Data customer not verified, please verify email first.', 400, false);
-
-        $fullname && $data->fullname = $fullname;
-        $email && $data->email = $email;
-        $phone && $data->phone = $phone;
-        $birth && $data->birth = $birth;
-        $password && $password = Hash::make($password);
-        $password && $data->password = $password;
-        $soft_delete != null && $data->soft_delete = $soft_delete;
-        $data->save();
-
-        if ($data->status == 1) $data['new_user'] = true;
-        else $data['new_user'] = false;
-        
-        return ResultHelpers::success($data, 200, true);
-    }
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
@@ -562,6 +519,7 @@ class CustomerController extends Controller
             ->first();
 
         if (!$data) return ResultHelpers::errors('Data customer not found, please register first.', 400, false);
+        if ($data->status < 1) return ResultHelpers::errors('Please verify email first', 400, false);
         $decrypt = Hash::check($password, $data->password);
         if (!$decrypt) return ResultHelpers::errors('Wrong password.', 400, false);
 

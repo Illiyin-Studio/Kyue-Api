@@ -430,24 +430,48 @@
                 }
             }
         },
-        "/customer/email-verification/request": {
+        "/customer/store": {
             "post": {
                 "tags": [
                     "Customer"
                 ],
-                "summary": "Request email verification customer",
+                "summary": "Store new or update customer",
                 "description": "Returns customer data",
-                "operationId": "emailVerificationRequestCustomer",
+                "operationId": "storeCustomer",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - <b>Email</b> can be filled by email to request email code",
+                    "description": "<b>Note:</b><br> - Remove the id_customer object for create new data Customer <b>or</b>\n                    <br> - Fill in the id_customer object for update data Customer\n                    <br> - Empty object if you don't want to change data\n                    <br> - soft_delete (0 = active, 1 = deleted)",
                     "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "properties": {
+                                    "id_customer": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "fullname": {
+                                        "type": "string",
+                                        "example": "solikin"
+                                    },
                                     "email": {
                                         "type": "string",
                                         "example": "solikin@test.co"
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "+6289687058734"
+                                    },
+                                    "birth": {
+                                        "type": "string",
+                                        "example": "2001-01-01"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "solikin"
+                                    },
+                                    "soft_delete": {
+                                        "type": "integer",
+                                        "example": "0"
                                     }
                                 },
                                 "type": "object"
@@ -493,71 +517,6 @@
                                     "code": {
                                         "type": "string",
                                         "example": "1234"
-                                    }
-                                },
-                                "type": "object"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Successful Operation"
-                    },
-                    "400": {
-                        "description": "Bad Request"
-                    },
-                    "401": {
-                        "description": "Unauthorized"
-                    },
-                    "500": {
-                        "description": "Server Error"
-                    }
-                }
-            }
-        },
-        "/customer/store": {
-            "post": {
-                "tags": [
-                    "Customer"
-                ],
-                "summary": "Store new or update customer",
-                "description": "Returns customer data",
-                "operationId": "storeCustomer",
-                "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_customer object for create new data Customer <b>or</b>\n                    <br> - Fill in the id_customer object for update data Customer\n                    <br> - Empty object if you don't want to change data\n                    <br> - soft_delete (0 = active, 1 = deleted)",
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "properties": {
-                                    "id_customer": {
-                                        "type": "integer",
-                                        "example": "1"
-                                    },
-                                    "fullname": {
-                                        "type": "string",
-                                        "example": "solikin"
-                                    },
-                                    "email": {
-                                        "type": "string",
-                                        "example": "solikin@test.co"
-                                    },
-                                    "phone": {
-                                        "type": "string",
-                                        "example": "+6289687058734"
-                                    },
-                                    "birth": {
-                                        "type": "string",
-                                        "example": "2001-01-01"
-                                    },
-                                    "password": {
-                                        "type": "string",
-                                        "example": "solikin"
-                                    },
-                                    "soft_delete": {
-                                        "type": "integer",
-                                        "example": "0"
                                     }
                                 },
                                 "type": "object"
@@ -1192,6 +1151,416 @@
                                     "comment": {
                                         "type": "string",
                                         "example": "I want to change other service."
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/partner/email-verification/request": {
+            "post": {
+                "tags": [
+                    "Partner"
+                ],
+                "summary": "Request email verification partner",
+                "description": "Returns partner data",
+                "operationId": "emailVerificationRequestPartner",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>Email</b> can be filled by email to request email code",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "example": "solikin@test.co"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/partner/email-verification/verify": {
+            "post": {
+                "tags": [
+                    "Partner"
+                ],
+                "summary": "Verify email verification partner",
+                "description": "Returns partner data",
+                "operationId": "emailVerificationVerifyPartner",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>Email</b> and <b>Code</b> is required.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "example": "solikin@test.co"
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "example": "1234"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/partner/store": {
+            "post": {
+                "tags": [
+                    "Partner"
+                ],
+                "summary": "Store new or update partner",
+                "description": "Returns partner data",
+                "operationId": "storePartner",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - Remove the id_partner object for create new data Partner <b>or</b>\n                    <br> - Fill in the id_partner object for update data Partner\n                    <br> - Empty object if you don't want to change data\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_partner": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "example": "solikin@test.co"
+                                    },
+                                    "company_name": {
+                                        "type": "string",
+                                        "example": "Nihala Beauty Salon"
+                                    },
+                                    "address": {
+                                        "type": "string",
+                                        "example": "16 Newgate Street, United Kingdom"
+                                    },
+                                    "postcode": {
+                                        "type": "string",
+                                        "example": "1513151"
+                                    },
+                                    "city": {
+                                        "type": "string",
+                                        "example": "Manchester"
+                                    },
+                                    "country": {
+                                        "type": "string",
+                                        "example": "United Kingdom"
+                                    },
+                                    "fullname": {
+                                        "type": "string",
+                                        "example": "Nihala Beauty"
+                                    },
+                                    "phone": {
+                                        "type": "string",
+                                        "example": "+6289687058734"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "solikin"
+                                    },
+                                    "soft_delete": {
+                                        "type": "integer",
+                                        "example": "0"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/partner/category-store": {
+            "post": {
+                "tags": [
+                    "Partner"
+                ],
+                "summary": "Store new or update partner category",
+                "description": "Returns partner data",
+                "operationId": "storeCategoryPartner",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - Remove the id_partner_category object for create new data Partner Category <b>or</b>\n                    <br> - Fill in the id_partner_category object for update data Partner Category",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_partner_category": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "id_partner": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "id_category": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "int"
+                                        },
+                                        "example": [
+                                            1,
+                                            2,
+                                            3
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/partner/forgot-password/request": {
+            "post": {
+                "tags": [
+                    "Partner"
+                ],
+                "summary": "Request email sent for forgot password partner",
+                "description": "Returns partner data",
+                "operationId": "forgotPasswordRequestPartner",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>Email</b> can be filled by email to resend forgot password code",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "example": "solikin@test.co"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/partner/forgot-password/submit": {
+            "post": {
+                "tags": [
+                    "Partner"
+                ],
+                "summary": "Submit forgot password with code partner",
+                "description": "Returns partner data",
+                "operationId": "forgotPasswordSubmitPartner",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>Email</b>, <b>Code</b>, and <b>Password</b> is required.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "example": "solikin@test.co"
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "example": "aMsaLz31dsa)31ewq@1sdf^$kjsdnf)(#)"
+                                    },
+                                    "new_password": {
+                                        "type": "string",
+                                        "example": "solikin"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/partner/hear-about/store": {
+            "post": {
+                "tags": [
+                    "Partner"
+                ],
+                "summary": "Store hear about kyue for partner",
+                "description": "Returns partner data",
+                "operationId": "storeHearAboutPartner",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>id_partner</b>, and <b>hear_about_kyue</b> is required.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_partner": {
+                                        "type": "number",
+                                        "format": "integer",
+                                        "example": "1"
+                                    },
+                                    "hear_about_kyue": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        },
+                                        "example": [
+                                            "Recommended by a friend",
+                                            "Social media"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/partner/login": {
+            "post": {
+                "tags": [
+                    "Partner"
+                ],
+                "summary": "Login of partner",
+                "description": "Returns partner data",
+                "operationId": "loginPartner",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - email is <b>required</b>\n                    <br> - password is <b>required</b>",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "example": "solikin@test.co"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "solikin"
                                     }
                                 },
                                 "type": "object"
