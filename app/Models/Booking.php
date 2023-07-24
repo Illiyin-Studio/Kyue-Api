@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Awobaz\Compoships\Compoships;
 
 class Booking extends Model
@@ -28,11 +29,26 @@ class Booking extends Model
             'id_booking',
             'id_booking',
         )->select([
+            'partner_service.id_partner_service',
             'partner_service.name_service',
             'partner_service.price',
             'partner_service.duration',
             'booking_service.range_time',
         ]);
+    }
+
+    public function ManyBookingService(): HasMany
+    {
+        return $this->hasMany(BookingService::class, 'id_booking', 'id_booking')
+        ->select(['id_booking_service', 'id_booking','id_partner_service','range_time']);
+    }
+
+    public function Customer(): HasOne
+    {
+        return $this->hasOne(Customer::class, 'id_customer', 'id_customer')
+        ->select(
+            'id_customer','fullname','email','phone','birth'
+        );
     }
 
     public function MyReview(): HasOne
@@ -41,6 +57,14 @@ class Booking extends Model
             Review::class, ['id_booking','id_customer'], ['id_booking','id_customer']
         )->select(
             'id_review','id_customer','id_booking','star_rating','comment'
+        );
+    }
+
+    public function Staff(): HasOne
+    {
+        return $this->hasOne(Staff::class, 'id_staff', 'id_staff')
+        ->select(
+            'id_staff','name','email','position','description','star_rating','profile_icon'
         );
     }
 }

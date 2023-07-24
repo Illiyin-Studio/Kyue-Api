@@ -160,6 +160,7 @@ class BookingController extends Controller
 
         $counted_time = 0;
         $total_booking = 0;
+        $discount = 0;
         if($id_partner_service){
             $counted_time = PartnerService::whereIn('id_partner_service', $id_partner_service)
                 ->sum('duration');
@@ -168,6 +169,8 @@ class BookingController extends Controller
                 ->sum('price');
 
             $total_booking && $data->total_booking = $total_booking;
+            $total_booking && $total_payment = $total_booking - $discount;
+            $total_payment && $data->total_payment = $total_payment;
         }
 
         $id_customer && $data->id_customer = $id_customer;

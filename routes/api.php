@@ -11,6 +11,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\PartnerController;
 use App\Http\Controllers\CategoriesController;
 use App\Http\Controllers\CountriesCitiesController;
+use App\Http\Controllers\PartnerHomepageController;
 
 /*
 |--------------------------------------------------------------------------
@@ -79,6 +80,11 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/my-booking/leave-review', [MyBookingController::class, 'leaveReview'])->name('my-booking--leave-review');
     Route::post('/my-booking/reschedule', [MyBookingController::class, 'reschedule'])->name('my-booking--reschedule');
     Route::post('/my-booking/cancel', [MyBookingController::class, 'cancel'])->name('my-booking--cancel');
+
+
+    Route::post('/partner-homepage/filters', [PartnerHomepageController::class, 'filters'])->name('partner-homepage--filters');
+    Route::post('/partner-homepage/booking', [PartnerHomepageController::class, 'booking'])->name('partner-homepage--booking');
+
 
 });
 ///////////////////////////////////////////////////////////////////////////////////////////

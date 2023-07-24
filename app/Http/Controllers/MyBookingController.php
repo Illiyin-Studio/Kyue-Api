@@ -97,14 +97,6 @@ class MyBookingController extends Controller
             ])
             ->get();
         
-        foreach ($upcoming as $key => $value) {
-            if($value) $value->BookingService->makeHidden('laravel_through_key');
-        }
-
-        foreach ($previous as $key => $value) {
-            if($value) $value->BookingService->makeHidden('laravel_through_key');
-        }
-
         $data['upcoming'] = $upcoming;
         $data['previous'] = $previous;
         
