@@ -30,6 +30,7 @@ return new class extends Migration
             $table->string('booking_code')->nullable();
             $table->smallInteger('payment_type')->nullable();
             $table->string('payment_ref')->nullable();
+            $table->smallInteger('notification')->default(1);
             
             $table->smallInteger('soft_delete')->default(0);
             $table->timestamps();

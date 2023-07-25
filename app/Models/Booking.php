@@ -17,7 +17,7 @@ class Booking extends Model
     protected $primaryKey = 'id_booking';
     protected $fillable = ['id_booking','id_customer','id_partner','id_staff','datetime','end_datetime',
         'comment','discount_code','total_discount','total_booking','total_payment','status',
-        'booking_code','payment_type','payment_ref','soft_delete'];
+        'booking_code','payment_type','payment_ref','notification','soft_delete'];
 
     public function BookingService(): HasManyThrough
     {
