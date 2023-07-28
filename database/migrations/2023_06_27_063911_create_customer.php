@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('phone');
             $table->string('password');
             $table->date('birth');
+            $table->string('profile_icon')->nullable();
             $table->smallInteger('status')->default(0);
             $table->string('email_code')->nullable();
             $table->string('forgot_password')->nullable();

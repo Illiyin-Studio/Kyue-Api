@@ -1174,6 +1174,95 @@
                 }
             }
         },
+        "/partner-client/list": {
+            "post": {
+                "tags": [
+                    "Partner Client"
+                ],
+                "summary": "Show list of partner client",
+                "description": "Returns list of partner client data",
+                "operationId": "listPartnerClient",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>id_partner</b> is required.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_partner": {
+                                        "type": "number",
+                                        "format": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/partner-client/details": {
+            "post": {
+                "tags": [
+                    "Partner Client"
+                ],
+                "summary": "Show details of partner client",
+                "description": "Returns details of partner client data",
+                "operationId": "detailsPartnerClient",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>id_partner</b> and <b>id_customer</b> is required.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_partner": {
+                                        "type": "number",
+                                        "format": "integer",
+                                        "example": "1"
+                                    },
+                                    "id_customer": {
+                                        "type": "number",
+                                        "format": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/partner/email-verification/request": {
             "post": {
                 "tags": [

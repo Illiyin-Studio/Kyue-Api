@@ -12,6 +12,7 @@ use App\Http\Controllers\PartnerController;
 use App\Http\Controllers\CategoriesController;
 use App\Http\Controllers\CountriesCitiesController;
 use App\Http\Controllers\PartnerHomepageController;
+use App\Http\Controllers\PartnerClientController;
 
 /*
 |--------------------------------------------------------------------------
@@ -88,6 +89,9 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/partner-homepage/cancel', [PartnerHomepageController::class, 'cancel'])->name('partner-homepage--cancel');
     Route::post('/partner-homepage/notification', [PartnerHomepageController::class, 'notification'])->name('partner-homepage--notification');
     Route::post('/partner-homepage/read-notification', [PartnerHomepageController::class, 'readNotification'])->name('partner-homepage--read-notification');
+
+    Route::post('/partner-client/list', [PartnerClientController::class, 'list'])->name('partner-client--list');
+    Route::post('/partner-client/details', [PartnerClientController::class, 'details'])->name('partner-client--details');
 
 
 });

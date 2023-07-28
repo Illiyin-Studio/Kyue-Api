@@ -4,11 +4,20 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Carbon\Carbon;
 
 class Customer extends Model
 {
     protected $table = 'customer';
     protected $primaryKey = 'id_customer';
-    protected $fillable = ['id_customer','fullname','email','phone','password','birth','status',
-        'email_code','forgot_password','soft_delete'];
+    protected $fillable = ['id_customer','fullname','email','phone','password','birth','profile_icon',
+        'status','email_code','forgot_password','soft_delete'];
+
+    protected function age(): Attribute
+    {
+        return Attribute::make(
+            get: fn ($value) => Carbon::parse($this->attributes['birth'])->diff(Carbon::now())->format('%y'),
+        );
+    }
 }
