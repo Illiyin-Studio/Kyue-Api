@@ -13,6 +13,7 @@ use App\Http\Controllers\CategoriesController;
 use App\Http\Controllers\CountriesCitiesController;
 use App\Http\Controllers\PartnerHomepageController;
 use App\Http\Controllers\PartnerClientController;
+use App\Http\Controllers\PartnerServiceController;
 
 /*
 |--------------------------------------------------------------------------
@@ -93,6 +94,9 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/partner-client/list', [PartnerClientController::class, 'list'])->name('partner-client--list');
     Route::post('/partner-client/details', [PartnerClientController::class, 'details'])->name('partner-client--details');
 
+    Route::post('/partner-service/list', [PartnerServiceController::class, 'list'])->name('partner-service--list');
+    Route::post('/partner-service/store-category', [PartnerServiceController::class, 'storeCategory'])->name('partner-service--store-category');
+    Route::post('/partner-service/store-service', [PartnerServiceController::class, 'storeService'])->name('partner-service--store-service');
 
 });
 ///////////////////////////////////////////////////////////////////////////////////////////
