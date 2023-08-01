@@ -14,6 +14,7 @@ use App\Http\Controllers\CountriesCitiesController;
 use App\Http\Controllers\PartnerHomepageController;
 use App\Http\Controllers\PartnerClientController;
 use App\Http\Controllers\PartnerServiceController;
+use App\Http\Controllers\PartnerSettingsController;
 
 /*
 |--------------------------------------------------------------------------
@@ -61,7 +62,9 @@ Route::post('/countries-cities/search-city', [CountriesCitiesController::class, 
 // GROUP OF JWT TOKEN
 ///////////////////////////////////////////////////////////////////////////////////////////
 Route::group(['middleware' => 'jwt.authentication'], function () {
+    Route::post('/customer/show', [CustomerController::class, 'show'])->name('customer--show');
     Route::post('/customer/change-password', [CustomerController::class, 'changePassword'])->name('customer--change-password');
+    Route::post('/customer/change-profile-icon', [CustomerController::class, 'changeProfileIcon'])->name('customer--change-profile-icon');
 
     Route::post('/categories/store', [CategoriesController::class, 'store'])->name('categories--store');
     Route::post('/categories/show', [CategoriesController::class, 'show'])->name('categories--show');
@@ -97,6 +100,16 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/partner-service/list', [PartnerServiceController::class, 'list'])->name('partner-service--list');
     Route::post('/partner-service/store-category', [PartnerServiceController::class, 'storeCategory'])->name('partner-service--store-category');
     Route::post('/partner-service/store-service', [PartnerServiceController::class, 'storeService'])->name('partner-service--store-service');
+
+    Route::post('/partner-settings/show', [PartnerSettingsController::class, 'show'])->name('partner-settings--show');
+    Route::post('/partner-settings/change-profile-icon', [PartnerSettingsController::class, 'changeProfileIcon'])->name('partner-settings--change-profile-icon');
+    Route::post('/partner-settings/store-account', [PartnerSettingsController::class, 'storeAccount'])->name('partner-settings--store-account');
+    Route::post('/partner-settings/store-business', [PartnerSettingsController::class, 'storeBusiness'])->name('partner-settings--store-business');
+    Route::post('/partner-settings/change-password', [PartnerSettingsController::class, 'changePassword'])->name('partner-settings--change-password');
+    Route::post('/partner-settings/store-images', [PartnerSettingsController::class, 'storeImages'])->name('partner-settings--store-images');
+    Route::post('/partner-settings/delete-images', [PartnerSettingsController::class, 'deleteImages'])->name('partner-settings--delete-images');
+    Route::post('/partner-settings/show-availability', [PartnerSettingsController::class, 'showAvailability'])->name('partner-settings--show-availability');
+    Route::post('/partner-settings/update-availability', [PartnerSettingsController::class, 'updateAvailability'])->name('partner-settings--update-availability');
 
 });
 ///////////////////////////////////////////////////////////////////////////////////////////

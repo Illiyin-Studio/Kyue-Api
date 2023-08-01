@@ -8,5 +8,5 @@ class Countries extends Model
 {
     protected $table = 'countries';
     protected $primaryKey = 'id_country';
-    protected $fillable = ['id_country','short','phone_code','icon','soft_delete'];
+    protected $fillable = ['id_country','country','short','phone_code','icon','soft_delete'];
 }

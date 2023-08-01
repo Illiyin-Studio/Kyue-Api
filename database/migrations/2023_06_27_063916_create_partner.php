@@ -21,6 +21,7 @@ return new class extends Migration
             $table->string('country')->nullable();
             $table->string('fullname')->nullable();
             $table->string('phone')->nullable();
+            $table->date('birth')->nullable();
             $table->string('password')->nullable();
             $table->string('profile_icon')->nullable();
             $table->string('latitude')->nullable();
