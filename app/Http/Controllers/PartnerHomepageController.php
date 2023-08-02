@@ -186,6 +186,7 @@ class PartnerHomepageController extends Controller
                 $start_date && $q->whereDate('datetime', '>=', $start_date);
                 $end_date && $q->whereDate('datetime', '<=', $end_date);
             })
+            ->where('id_partner', $id_partner)
             ->whereHas('ManyBookingService', function ($query) use ($id_partner_service) {
                 $id_partner_service && $query->whereIn('booking_service.id_partner_service', $id_partner_service);
             })

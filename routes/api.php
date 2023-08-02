@@ -15,6 +15,7 @@ use App\Http\Controllers\PartnerHomepageController;
 use App\Http\Controllers\PartnerClientController;
 use App\Http\Controllers\PartnerServiceController;
 use App\Http\Controllers\PartnerSettingsController;
+use App\Http\Controllers\PartnerDashboardController;
 
 /*
 |--------------------------------------------------------------------------
@@ -110,6 +111,11 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/partner-settings/delete-images', [PartnerSettingsController::class, 'deleteImages'])->name('partner-settings--delete-images');
     Route::post('/partner-settings/show-availability', [PartnerSettingsController::class, 'showAvailability'])->name('partner-settings--show-availability');
     Route::post('/partner-settings/update-availability', [PartnerSettingsController::class, 'updateAvailability'])->name('partner-settings--update-availability');
+
+    Route::post('/partner-dashboard/cashflow', [PartnerDashboardController::class, 'cashflow'])->name('partner-dashboard--cashflow');
+    Route::post('/partner-dashboard/appointment', [PartnerDashboardController::class, 'appointment'])->name('partner-dashboard--appointment');
+    Route::post('/partner-dashboard/popularity', [PartnerDashboardController::class, 'popularity'])->name('partner-dashboard--popularity');
+    Route::post('/partner-dashboard/booking', [PartnerDashboardController::class, 'booking'])->name('partner-dashboard--booking');
 
 });
 ///////////////////////////////////////////////////////////////////////////////////////////
