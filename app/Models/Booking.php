@@ -46,7 +46,7 @@ class Booking extends Model
     {
         return $this->hasOne(Customer::class, 'id_customer', 'id_customer')
         ->select(
-            'id_customer','fullname','email','phone','birth'
+            'id_customer','fullname','email','phone','birth','profile_icon'
         );
     }
 

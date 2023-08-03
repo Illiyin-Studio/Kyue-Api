@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Support\Facades\Storage;
 use Carbon\Carbon;
 
 class Customer extends Model
@@ -17,6 +18,13 @@ class Customer extends Model
     {
         return Attribute::make(
             get: fn ($value) => Carbon::parse($this->attributes['birth'])->diff(Carbon::now())->format('%y'),
+        );
+    }
+
+    protected function ProfileIcon(): Attribute
+    {
+        return Attribute::make(
+            get: fn ($value) => Storage::disk('public')->url($this->attributes['profile_icon']),
         );
     }
 }

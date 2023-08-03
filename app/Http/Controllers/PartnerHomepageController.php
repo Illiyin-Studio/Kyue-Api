@@ -12,6 +12,7 @@ use App\Models\Partner;
 use App\Models\PartnerService;
 use App\Models\Staff;
 use App\Models\Booking;
+use App\Models\TransactionHistory;
 
 class PartnerHomepageController extends Controller
 {
@@ -291,6 +292,78 @@ class PartnerHomepageController extends Controller
     }
 
 
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/partner-homepage/completed",
+     *      operationId="completedPartnerHomepage",
+     *      tags={"Partner Homepage"},
+     *      summary="Completed booking partner homepage",
+     *      description="Returns completed booking partner homepage data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>id_booking</b> is required.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_booking", type="number", format="integer", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function completed(Request $request)
+    {
+        $requestData = $request->only([
+            'id_booking',
+        ]);
+
+        $id_booking = $requestData['id_booking'] ?? null;
+
+        if (!$id_booking) return ResultHelpers::errors('ID Booking is required.', 400, false);
+
+        $data = Booking::find($id_booking);
+        if(!$data) return ResultHelpers::errors('Booking not found.', 400, false);
+        
+        $data->status = 3;
+        $data->save();
+
+        $transaction_history = TransactionHistory::where('id_booking', $id_booking)
+            ->where('id_partner', $data->id_partner)
+            ->first();
+        
+        if(!$transaction_history) {
+            $transaction_history = new TransactionHistory();
+            $partner = Partner::find($data->id_partner);
+            if($partner) {
+                $partner->balance += $data->total_payment;
+                $partner->save();
+            }
+        }
+        $transaction_history->id_booking = $id_booking;
+        $transaction_history->id_partner = $data->id_partner;
+        $transaction_history->transaction_type = 1;
+        $transaction_history->amount = $data->total_payment;
+        $transaction_history->save();
+
+        return ResultHelpers::success('Completed booking successful.', 200, true);
+    }
+
+
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
@@ -343,6 +416,7 @@ class PartnerHomepageController extends Controller
         if(!$data) return ResultHelpers::errors('Booking not found.', 400, false);
         
         $data->status = 4;
+        $comment && $data->comment = $comment;
         $data->save();
         
         return ResultHelpers::success('Cancel booking successful.', 200, true);
