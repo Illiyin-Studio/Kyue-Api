@@ -89,10 +89,6 @@ class PartnerWalletController extends Controller
             ->orderBy('id_transaction_history', 'DESC')
             ->get();
 
-        foreach ($transaction_history as $key => $value) {
-            $value->Booking->Customer['profile_icon'] = $value->Booking->Customer->ProfileIcon;
-        }
-
         $data['balance'] = $balance;
         $data['prev_balance'] = $prev_balance;
         $data['percentage_profit'] = $percentage_profit;

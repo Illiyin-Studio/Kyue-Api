@@ -17,6 +17,7 @@ use App\Http\Controllers\PartnerServiceController;
 use App\Http\Controllers\PartnerSettingsController;
 use App\Http\Controllers\PartnerDashboardController;
 use App\Http\Controllers\PartnerWalletController;
+use App\Http\Controllers\PartnerStaffController;
 
 /*
 |--------------------------------------------------------------------------
@@ -121,6 +122,10 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
 
     Route::post('/partner-wallet/show', [PartnerWalletController::class, 'show'])->name('partner-wallet--show');
     Route::post('/partner-wallet/cashflow', [PartnerWalletController::class, 'cashflow'])->name('partner-wallet--cashflow');
+
+    Route::post('/partner-staff/store', [PartnerStaffController::class, 'store'])->name('partner-staff--store');
+    Route::post('/partner-staff/list', [PartnerStaffController::class, 'list'])->name('partner-staff--list');
+    Route::post('/partner-staff/details', [PartnerStaffController::class, 'details'])->name('partner-staff--details');
 
 });
 ///////////////////////////////////////////////////////////////////////////////////////////

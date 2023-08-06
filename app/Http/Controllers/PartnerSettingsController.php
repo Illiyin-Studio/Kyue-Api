@@ -685,7 +685,7 @@ class PartnerSettingsController extends Controller
      *      summary="update partner availability settings",
      *      description="Returns partner availability settings data",
      *      @OA\RequestBody(
-     *          description="<b>Note:</b><br> - <b>id_partner</b> is required.
+     *          description="<b>Note:</b><br> - <b>id_partner_availability</b> is required.
                     <br> - status (0: closed, 1: active)",
      *          required=true,
      *          @OA\JsonContent(

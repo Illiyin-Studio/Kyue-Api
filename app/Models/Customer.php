@@ -23,8 +23,12 @@ class Customer extends Model
 
     protected function ProfileIcon(): Attribute
     {
-        return Attribute::make(
-            get: fn ($value) => Storage::disk('public')->url($this->attributes['profile_icon']),
+        if($this->attributes['profile_icon']){
+            return Attribute::make(
+                get: fn ($value) => Storage::disk('public')->url($this->attributes['profile_icon']),
+            );
+        }else return Attribute::make(
+            get: fn ($value) => null,
         );
     }
 }
