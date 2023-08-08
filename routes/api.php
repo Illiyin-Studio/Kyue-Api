@@ -18,6 +18,8 @@ use App\Http\Controllers\PartnerSettingsController;
 use App\Http\Controllers\PartnerDashboardController;
 use App\Http\Controllers\PartnerWalletController;
 use App\Http\Controllers\PartnerStaffController;
+use App\Http\Controllers\MollieController;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -127,7 +129,11 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/partner-staff/list', [PartnerStaffController::class, 'list'])->name('partner-staff--list');
     Route::post('/partner-staff/details', [PartnerStaffController::class, 'details'])->name('partner-staff--details');
 
+
+    Route::post('/mollie/payment', [MollieController::class, 'payment'])->name('mollie--payment');
+    
 });
+Route::get('/mollie/success', [MollieController::class, 'success'])->name('mollie--success');
 ///////////////////////////////////////////////////////////////////////////////////////////
 // END GROUP OF JTW TOKEN
 ///////////////////////////////////////////////////////////////////////////////////////////
