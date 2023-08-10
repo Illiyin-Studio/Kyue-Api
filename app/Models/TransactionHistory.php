@@ -10,7 +10,7 @@ class TransactionHistory extends Model
     protected $table = 'transaction_history';
     protected $primaryKey = 'id_transaction_history';
     protected $fillable = ['id_transaction_history','transaction_type','id_partner','id_booking','amount',
-        'soft_delete'];
+        'profit','soft_delete'];
 
     public function Booking(): HasOne
     {

@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Helpers\ResultHelpers;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
+use Mollie\Laravel\Facades\Mollie;
 
 use App\Models\Customer;
 use App\Models\Partner;
@@ -168,9 +169,15 @@ class BookingController extends Controller
             $total_booking = PartnerService::whereIn('id_partner_service', $id_partner_service)
                 ->sum('price');
 
-            $total_booking && $data->total_booking = $total_booking;
-            $total_booking && $total_payment = $total_booking - $discount;
-            $total_payment && $data->total_payment = $total_payment;
+            if($total_booking){
+                $data->total_booking = $total_booking;
+                $total_payment = $total_booking - $discount;
+                $tax = round(($total_payment * 0.015) + 0.5);
+
+                if($tax < 1) $tax = 1;
+                $total_payment += $tax;
+                $data->total_payment = $total_payment;
+            }
         }
 
         $id_customer && $data->id_customer = $id_customer;
@@ -220,6 +227,96 @@ class BookingController extends Controller
     }
 
 
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/booking/request-payment",
+     *      operationId="requestPaymentBooking",
+     *      tags={"Booking"},
+     *      summary="Request payment booking",
+     *      description="Returns request payment booking data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>id_booking</b> & <b>payment_type</b> is required.
+                    <br> - payment_type (1: credit_card, 2: apple_pay, 3: google_pay, 4: paid_at_venue).",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_booking", type="number", format="integer", example="1"),
+     *              @OA\Property(property="payment_type", type="number", format="integer", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function requestPayment(Request $request)
+    {
+        $requestData = $request->only([
+            'id_booking',
+            'payment_type',
+        ]);
+
+        $id_booking = $requestData['id_booking'] ?? null;
+        $payment_type = $requestData['payment_type'] ?? null;
+        if(!$id_booking || !$payment_type) return ResultHelpers::errors('ID Booking & Payment Type is required.', false, 400);
+        $booking = Booking::find($id_booking);
+        if(!$booking) return ResultHelpers::errors('Booking not found.', false, 400);
+        $payment_type && $booking->payment_type = $payment_type;
+        $booking->save();
+        $booking->BookingService->makeHidden('laravel_through_key');
+
+        if($payment_type <= 3) {
+            try {
+                if(!$booking->payment_ref){
+                    $payment = Mollie::api()->payments()->create([
+                        'amount' => [
+                            'currency' => 'GBP', // Type of currency you want to send
+                            'value' => number_format((float)$booking->total_payment, 2, '.', ''), // You must send the correct number of decimals, thus we enforce the use of strings
+                        ],
+                        'description' => 'Payment Booking Service', 
+                        'redirectUrl' => route('mollie--success'), // after the payment completion where you to redirect
+                    ]);
+                    
+                    $result_payment = Mollie::api()->payments()->get($payment->id);
+                    $booking->payment_ref = $payment->id;
+                    $booking->save();
+                } else $result_payment = Mollie::api()->payments()->get($booking->payment_ref);
+    
+                $data['status'] = $result_payment->status;
+                $data['paid'] = $result_payment->isPaid();
+                $data['expired'] = $result_payment->expiredAt;
+                $data['url_payment'] = $result_payment->getCheckoutUrl();
+            } catch (\Throwable $th) {
+                throw $th;
+                $data['error'] = true;
+                $data['detail'] = $th;
+            }
+
+        }else{
+            $data['status'] = "closed";
+            $data['paid'] = true;
+            $data['expired'] = null;
+            $data['url_payment'] = null;
+        }
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
@@ -230,14 +327,11 @@ class BookingController extends Controller
      *      summary="Accept payment booking",
      *      description="Returns accept payment booking data",
      *      @OA\RequestBody(
-     *          description="<b>Note:</b><br> - <b>id_booking</b> & <b>payment_type</b> is required.
-                    <br> - payment_type (1: credit_card, 2: apple_pay, 3: google_pay, 4: paid_at_venue).",
+     *          description="<b>Note:</b><br> - <b>id_booking</b> is required.",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="id_booking", type="number", format="integer", example="1"),
-     *              @OA\Property(property="payment_type", type="number", format="integer", example="1"),
-     *              @OA\Property(property="payment_ref", type="string", format="datetime", example="reffcodefrompaymentgateway"),
      *          )
      *      ),
      *      @OA\Response(
@@ -262,26 +356,29 @@ class BookingController extends Controller
     {
         $requestData = $request->only([
             'id_booking',
-            'payment_type',
-            'payment_ref',
         ]);
 
         $id_booking = $requestData['id_booking'] ?? null;
-        $payment_type = $requestData['payment_type'] ?? null;
         $payment_ref = $requestData['payment_ref'] ?? null;
-        if(!$id_booking || !$payment_type) return ResultHelpers::errors('ID Booking & Payment Type is required.', false, 400);
-
-        if($payment_type != 4 && !$payment_ref) return ResultHelpers::errors('Payment Ref is required for this payment type.', false, 400);
         $data = Booking::with('BookingService')
             ->find($id_booking);
         if(!$data) return ResultHelpers::errors('Booking not found.', false, 400);
-        
-        $payment_type && $data->payment_type = $payment_type;
-        $payment_ref && $data->payment_ref = $payment_ref;
-        $data->status = 2;
-        $data->save();
-        $data->BookingService->makeHidden('laravel_through_key');
+        if(!$data->payment_type) return ResultHelpers::errors('Payment has not been selected, please select the payment first.', false, 400);
+        if($data->status < 2) {
+            if($data->payment_type != 4){
+                try {
+                    $result_payment = Mollie::api()->payments()->get($data->payment_ref);
+                    if(!$result_payment->isPaid()) return ResultHelpers::errors('Payment has not been completed, please complete the payment first.', false, 400);
+                } catch (\Throwable $th) {
+                    // throw $th;
+                }
+            }
 
+            $data->status = 2;
+            $data->save();
+        }
+        
+        $data->BookingService->makeHidden('laravel_through_key');
         return ResultHelpers::success($data, 200, true);
     }
 }

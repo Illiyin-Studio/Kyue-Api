@@ -19,6 +19,7 @@ return new class extends Migration
             $table->unsignedInteger('id_booking')->nullable();
             $table->foreign('id_booking')->references('id_booking')->on('booking');
             $table->double('amount');
+            $table->double('profit')->default(0);
             
             $table->smallInteger('soft_delete')->default(0);
             $table->timestamps();

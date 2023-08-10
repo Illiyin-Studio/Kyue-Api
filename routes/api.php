@@ -84,6 +84,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/search/show-saved-service', [SearchController::class, 'showSavedService'])->name('search--show-saved-service');
 
     Route::post('/booking/store', [BookingController::class, 'store'])->name('booking--store');
+    Route::post('/booking/request-payment', [BookingController::class, 'requestPayment'])->name('booking--request-payment');
     Route::post('/booking/accept-payment', [BookingController::class, 'acceptPayment'])->name('booking--accept-payment');
 
     Route::post('/my-booking/show', [MyBookingController::class, 'show'])->name('my-booking--show');
@@ -124,6 +125,9 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
 
     Route::post('/partner-wallet/show', [PartnerWalletController::class, 'show'])->name('partner-wallet--show');
     Route::post('/partner-wallet/cashflow', [PartnerWalletController::class, 'cashflow'])->name('partner-wallet--cashflow');
+    Route::post('/partner-wallet/request-withdraw', [PartnerWalletController::class, 'requestWithdraw'])->name('partner-wallet--request-withdraw');
+    Route::post('/partner-wallet/approve-withdraw', [PartnerWalletController::class, 'approveWithdraw'])->name('partner-wallet--approve-withdraw');
+    Route::post('/partner-wallet/reject-withdraw', [PartnerWalletController::class, 'rejectWithdraw'])->name('partner-wallet--reject-withdraw');
 
     Route::post('/partner-staff/store', [PartnerStaffController::class, 'store'])->name('partner-staff--store');
     Route::post('/partner-staff/list', [PartnerStaffController::class, 'list'])->name('partner-staff--list');

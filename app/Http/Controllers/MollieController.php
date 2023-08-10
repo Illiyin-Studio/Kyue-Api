@@ -66,7 +66,9 @@ class MollieController extends Controller
             throw $th;
         }
         
-        return ResultHelpers::success($data->getCheckoutUrl(), 303, true);
+        // if($data)
+        return ResultHelpers::success($data, 200, true);
+        return ResultHelpers::success($data->getCheckoutUrl(), 200, true);
     }
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

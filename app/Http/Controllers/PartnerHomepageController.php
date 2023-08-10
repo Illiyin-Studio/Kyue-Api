@@ -346,18 +346,28 @@ class PartnerHomepageController extends Controller
             ->where('id_partner', $data->id_partner)
             ->first();
         
+        $total_amount = 0;
+        $total_profit = 0;
+
         if(!$transaction_history) {
             $transaction_history = new TransactionHistory();
             $partner = Partner::find($data->id_partner);
             if($partner) {
-                $partner->balance += $data->total_payment;
+                $total_amount = $data->total_booking;
+                $total_profit = $data->total_payment - $data->total_booking;
+                $partner->balance += $total_amount;
                 $partner->save();
             }
+        }else{
+            $total_amount = $transaction_history->amount;
+            $total_profit = $transaction_history->profit;
         }
+        
         $transaction_history->id_booking = $id_booking;
         $transaction_history->id_partner = $data->id_partner;
         $transaction_history->transaction_type = 1;
-        $transaction_history->amount = $data->total_payment;
+        $transaction_history->amount = $total_payment;
+        $transaction_history->profit = $total_profit;
         $transaction_history->save();
 
         return ResultHelpers::success('Completed booking successful.', 200, true);
