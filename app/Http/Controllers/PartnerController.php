@@ -113,11 +113,11 @@ class PartnerController extends Controller
                 else  {
                     $data->email_code = $email_code;
                     $data->save();
-                    return ResultHelpers::success('Email has been sent.', 200, true);
+                    return ResultHelpers::success($data, 200, true);
                 }
     
             } catch (Exception $e) {
-                return ResultHelpers::errors('Message could not be sent.', 400, false);
+                return ResultHelpers::errors('Email could not be sent.', 400, false);
             }
 
         }else{
@@ -180,6 +180,7 @@ class PartnerController extends Controller
 
         if($data->email_code == $code) {
             $data->email_code = null;
+            $data->token = null;
             $data->status = 1;
             $data->save();
         } else return ResultHelpers::errors('Code was invalid.', 400, false);

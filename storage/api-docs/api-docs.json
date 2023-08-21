@@ -541,15 +541,15 @@
                 "description": "Returns customer data",
                 "operationId": "emailVerificationVerifyCustomer",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - <b>Email</b> and <b>Code</b> is required.",
+                    "description": "<b>Note:</b><br> - <b>Token</b> and <b>Code</b> is required.",
                     "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "properties": {
-                                    "email": {
+                                    "token": {
                                         "type": "string",
-                                        "example": "solikin@test.co"
+                                        "example": "25digittoken"
                                     },
                                     "code": {
                                         "type": "string",
@@ -1518,15 +1518,15 @@
                 "description": "Returns partner data",
                 "operationId": "emailVerificationVerifyPartner",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - <b>Email</b> and <b>Code</b> is required.",
+                    "description": "<b>Note:</b><br> - <b>Token</b> and <b>Code</b> is required.",
                     "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "properties": {
-                                    "email": {
+                                    "token": {
                                         "type": "string",
-                                        "example": "solikin@test.co"
+                                        "example": "25digittoken"
                                     },
                                     "code": {
                                         "type": "string",
