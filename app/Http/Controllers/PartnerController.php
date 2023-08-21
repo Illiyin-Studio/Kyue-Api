@@ -69,8 +69,12 @@ class PartnerController extends Controller
             $data->email = $email;
         }
 
+        $token = Str::random(25);
+
         $email_code = mt_rand(1111, 9999);
         if(Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5 || $data->updated_at == null){
+            
+            $token && $data->token = $token;
             require base_path("vendor/autoload.php");
             $mail = new PHPMailer(true);     // Passing `true` enables exceptions
     
@@ -97,6 +101,9 @@ class PartnerController extends Controller
                     <h1>Below is your verification code</h1>
                     <p>--------------------------------------------------------------</p>
                     <h3>'.$email_code.'</h3>
+                    <br>
+                    <h2>Or click this link</h2>
+                    <h3>/verify?token="'.$token.'"&code='.$email_code.'</h3>
                     </body>
                 ';
     
@@ -129,11 +136,11 @@ class PartnerController extends Controller
      *      summary="Verify email verification partner",
      *      description="Returns partner data",
      *      @OA\RequestBody(
-     *          description="<b>Note:</b><br> - <b>Email</b> and <b>Code</b> is required.",
+     *          description="<b>Note:</b><br> - <b>Token</b> and <b>Code</b> is required.",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
-     *              @OA\Property(property="email", type="string", example="solikin@test.co"),
+     *              @OA\Property(property="token", type="string", example="25digittoken"),
      *              @OA\Property(property="code", type="string", example="1234"),
      *          )
      *      ),
@@ -158,16 +165,16 @@ class PartnerController extends Controller
     public function emailVerificationVerify(Request $request)
     {
         $requestData = $request->only([
-            'email',
+            'token',
             'code',
         ]);
 
-        $email = $requestData['email'] ?? null;
+        $token = $requestData['token'] ?? null;
         $code = $requestData['code'] ?? null;
-        if (!$email) return ResultHelpers::errors('Email must filled.', 400, false);
+        if (!$token) return ResultHelpers::errors('Token must filled.', 400, false);
         if (!$code) return ResultHelpers::errors('Code must filled.', 400, false);
 
-        $data = Partner::where('email', $email)
+        $data = Partner::where('token', $token)
             ->first();
         if (!$data) return ResultHelpers::errors('Data partner not found, please request OTP first.', 400, false);
 

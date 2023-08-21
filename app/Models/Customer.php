@@ -12,7 +12,7 @@ class Customer extends Model
     protected $table = 'customer';
     protected $primaryKey = 'id_customer';
     protected $fillable = ['id_customer','fullname','email','phone','password','birth','profile_icon',
-        'status','email_code','forgot_password','soft_delete'];
+        'status','email_code','forgot_password','token','soft_delete'];
 
     protected function age(): Attribute
     {

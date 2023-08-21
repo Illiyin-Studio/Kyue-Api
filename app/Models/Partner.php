@@ -11,7 +11,7 @@ class Partner extends Model
     protected $primaryKey = 'id_partner';
     protected $fillable = ['id_partner','email','company_name','address','postcode','city','country','fullname',
         'phone','birth','password','latitude','longitude','balance','star_rating','status','email_code',
-        'forgot_password','soft_delete'];
+        'forgot_password','token','soft_delete'];
 
     public function PartnerAvailability(): HasMany
     {
