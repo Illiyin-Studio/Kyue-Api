@@ -16,9 +16,13 @@ class Staff extends Model
 
     protected function ProfileIcon(): Attribute
     {
-        if($this->attributes['profile_icon']){
-            return Attribute::make(
-                get: fn ($value) => Storage::disk('public')->url($this->attributes['profile_icon']),
+        if(property_exists((object)$this->attributes, 'profile_icon')){
+            if($this->attributes['profile_icon']){
+                return Attribute::make(
+                    get: fn ($value) => Storage::disk('public')->url($this->attributes['profile_icon']),
+                );
+            }else return Attribute::make(
+                get: fn ($value) => null,
             );
         }else return Attribute::make(
             get: fn ($value) => null,
