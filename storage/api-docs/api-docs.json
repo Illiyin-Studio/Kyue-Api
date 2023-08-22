@@ -532,6 +532,47 @@
                 }
             }
         },
+        "/customer/check-token": {
+            "post": {
+                "tags": [
+                    "Customer"
+                ],
+                "summary": "Check token customer",
+                "description": "Returns customer data",
+                "operationId": "checkTokenCustomer",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - token is required",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "token": {
+                                        "type": "string",
+                                        "example": "25digittoken"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/customer/email-verification/verify": {
             "post": {
                 "tags": [
@@ -1486,6 +1527,47 @@
                                     "email": {
                                         "type": "string",
                                         "example": "solikin@test.co"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/partner/check-token": {
+            "post": {
+                "tags": [
+                    "Partner"
+                ],
+                "summary": "Check token partner",
+                "description": "Returns partner data",
+                "operationId": "checkTokenPartner",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - token is required",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "token": {
+                                        "type": "string",
+                                        "example": "25digittoken"
                                     }
                                 },
                                 "type": "object"

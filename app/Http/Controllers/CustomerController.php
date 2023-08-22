@@ -168,6 +168,56 @@ class CustomerController extends Controller
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
+     *      path="/customer/check-token",
+     *      operationId="checkTokenCustomer",
+     *      tags={"Customer"},
+     *      summary="Check token customer",
+     *      description="Returns customer data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - token is required",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="token", type="string", example="25digittoken"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function checkToken(Request $request)
+    {
+        $requestData = $request->only([
+            'token',
+        ]);
+
+        $token = $requestData['token'] ?? null;
+
+        $data = Customer::where('token', $token)->first();
+        if(!$data) return ResultHelpers::errors('Customer with that token is not found.', 400, false);
+        
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
      *      path="/customer/email-verification/verify",
      *      operationId="emailVerificationVerifyCustomer",
      *      tags={"Customer"},

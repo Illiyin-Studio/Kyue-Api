@@ -130,6 +130,55 @@ class PartnerController extends Controller
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
+     *      path="/partner/check-token",
+     *      operationId="checkTokenPartner",
+     *      tags={"Partner"},
+     *      summary="Check token partner",
+     *      description="Returns partner data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - token is required",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="token", type="string", example="25digittoken"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function checkToken(Request $request)
+    {
+        $requestData = $request->only([
+            'token',
+        ]);
+
+        $token = $requestData['token'] ?? null;
+
+        $data = Partner::where('token', $token)->first();
+        if(!$data) return ResultHelpers::errors('Partner with that token is not found.', 400, false);
+        
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
      *      path="/partner/email-verification/verify",
      *      operationId="emailVerificationVerifyPartner",
      *      tags={"Partner"},

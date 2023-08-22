@@ -33,6 +33,7 @@ use App\Http\Controllers\MollieController;
 */
 
 Route::post('/customer/store', [CustomerController::class, 'store'])->name('customer--store');
+Route::post('/customer/check-token', [CustomerController::class, 'checkToken'])->name('customer--check-token');
 Route::post('/customer/category-store', [CustomerController::class, 'categoryStore'])->name('customer--category-store');
 Route::post('/customer/login', [CustomerController::class, 'login'])->name('customer--login');
 Route::post('/customer/email-verification/verify', [CustomerController::class, 'emailVerificationVerify'])->name('customer--email-verification-verify');
@@ -40,6 +41,7 @@ Route::post('/customer/forgot-password/request', [CustomerController::class, 'fo
 Route::post('/customer/forgot-password/submit', [CustomerController::class, 'forgotPasswordSubmit'])->name('customer--forgot-password-submit');
 
 Route::post('/partner/store', [PartnerController::class, 'store'])->name('partner--store');
+Route::post('/partner/check-token', [PartnerController::class, 'checkToken'])->name('partner--check-token');
 Route::post('/partner/category-store', [PartnerController::class, 'categoryStore'])->name('partner--category-store');
 Route::post('/partner/login', [PartnerController::class, 'login'])->name('partner--login');
 Route::post('/partner/email-verification/request', [PartnerController::class, 'emailVerificationRequest'])->name('partner--email-verification-request');
