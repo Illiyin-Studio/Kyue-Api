@@ -214,6 +214,110 @@ class CustomerController extends Controller
     }
 
 
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/customer/email-verification/resend",
+     *      operationId="emailVerificationResendCustomer",
+     *      tags={"Customer"},
+     *      summary="Resend email verification customer",
+     *      description="Returns email customer data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>Email</b> can be filled by email to resend email code",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="email", type="string", example="solikin@test.co"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function emailVerificationResend(Request $request)
+    {
+        $requestData = $request->only([
+            'email',
+        ]);
+
+        $email = $requestData['email'] ?? null;
+        if (!$email) return ResultHelpers::errors('Email must filled.', 400, false);
+
+        $data = Customer::where('email', $email)
+            ->first();
+        if (!$data) return ResultHelpers::errors('Data customer not found.', 400, false);
+
+        $token = Str::random(25);
+
+        $email_code = mt_rand(1111, 9999);
+        if(Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5 || $data->updated_at == null){
+            
+            $token && $data->token = $token;
+            require base_path("vendor/autoload.php");
+            $mail = new PHPMailer(true);     // Passing `true` enables exceptions
+    
+            try {
+                $mail->SMTPDebug = 0;
+                $mail->isSMTP();
+                $mail->Host = env('MAIL_HOST');             
+                $mail->SMTPAuth = true;
+                $mail->Username = env('MAIL_USERNAME');   
+                $mail->Password = env('MAIL_PASSWORD');       
+                $mail->SMTPSecure = env('MAIL_ENCRYPTION');                  
+                $mail->Port = env('MAIL_PORT');                          
+    
+                $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
+                $mail->addAddress($data->email);
+                $mail->addCC($data->email);
+                $mail->addBCC($data->email);
+    
+                $mail->isHTML(true);               
+    
+                $mail->Subject = 'Kyue Mailer';
+                $mail->Body = '  
+                    <body>
+                    <h1>Below is your verification code</h1>
+                    <p>--------------------------------------------------------------</p>
+                    <h3>'.$email_code.'</h3>
+                    <br>
+                    <h2>Or click this link</h2>
+                    <h3>/verify?token="'.$token.'"&code='.$email_code.'</h3>
+                    </body>
+                ';
+    
+                // $mail->AltBody = plain text version of email body;
+    
+                if( !$mail->send() ) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+                else  {
+                    $data->email_code = $email_code;
+                    $data->save();
+                    return ResultHelpers::success($data, 200, true);
+                }
+    
+            } catch (Exception $e) {
+                return ResultHelpers::errors('Email could not be sent.', 400, false);
+            }
+
+        }else{
+            $timeToWaiting = 5 - (int)Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at));
+            return ResultHelpers::errors('Please wait '.$timeToWaiting.' minutes to resend code verification again.', 400, false);
+        }
+    }
+
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
@@ -271,9 +375,23 @@ class CustomerController extends Controller
             $data->token = null;
             $data->status = 1;
             $data->save();
+
+            $str_token = Str::random(100);
+            $expired = Carbon::now()->endOfDay();
+
+            $auth_token = new AuthenticationToken();
+            $auth_token->user_auth = "customer-".$data->id_customer;
+            $auth_token->token = $str_token;
+            $auth_token->expired = $expired;
+            $auth_token->save();
+
+            if ($data->status == 1) $data['new_user'] = true;
+            else $data['new_user'] = false;
+            $data['token'] = $str_token;
+            
         } else return ResultHelpers::errors('Code was invalid.', 400, false);
             
-        return ResultHelpers::success('Account has been confirmed.', 200, true);
+        return ResultHelpers::success($data, 200, true);
     }
 
 

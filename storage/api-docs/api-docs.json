@@ -573,6 +573,47 @@
                 }
             }
         },
+        "/customer/email-verification/resend": {
+            "post": {
+                "tags": [
+                    "Customer"
+                ],
+                "summary": "Resend email verification customer",
+                "description": "Returns email customer data",
+                "operationId": "emailVerificationResendCustomer",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>Email</b> can be filled by email to resend email code",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "example": "solikin@test.co"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/customer/email-verification/verify": {
             "post": {
                 "tags": [
