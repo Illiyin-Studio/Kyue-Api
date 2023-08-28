@@ -9,7 +9,7 @@ class Partner extends Model
 {
     protected $table = 'partner';
     protected $primaryKey = 'id_partner';
-    protected $fillable = ['id_partner','email','company_name','address','postcode','city','country','fullname',
+    protected $fillable = ['id_partner','uuid','email','company_name','address','postcode','city','country','fullname',
         'phone','birth','password','latitude','longitude','balance','star_rating','status','email_code',
         'forgot_password','token','soft_delete'];
 

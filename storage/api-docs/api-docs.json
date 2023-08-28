@@ -15,6 +15,132 @@
         }
     ],
     "paths": {
+        "/administrator/store": {
+            "post": {
+                "tags": [
+                    "Administrator"
+                ],
+                "summary": "Store new or update administrator",
+                "description": "Returns administrator data",
+                "operationId": "storeAdministrator",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - Remove the id_admin object for create new data Administrator <b>or</b>\n                    <br> - Fill in the id_admin object for update data Administrator\n                    <br> - Empty object if you don't want to change data\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_admin": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    },
+                                    "email": {
+                                        "type": "email",
+                                        "example": "solikin@test.co"
+                                    },
+                                    "username": {
+                                        "type": "string",
+                                        "example": "solikin"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "solikin"
+                                    },
+                                    "soft_delete": {
+                                        "type": "integer",
+                                        "example": "0"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/administrator/login": {
+            "post": {
+                "tags": [
+                    "Administrator"
+                ],
+                "summary": "Login administrator",
+                "description": "Returns administrator data",
+                "operationId": "loginAdministrator",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>Email</b> can be filled by email or username",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "email": {
+                                        "type": "email",
+                                        "example": "solikin@test.co"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "solikin"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/administrator/show": {
+            "get": {
+                "tags": [
+                    "Administrator"
+                ],
+                "summary": "Show administrator",
+                "description": "Returns administrator data",
+                "operationId": "showAdministrator",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/booking/show-service": {
             "post": {
                 "tags": [

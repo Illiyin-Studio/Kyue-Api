@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
+use App\Http\Controllers\AdministratorController;
 use App\Http\Controllers\HomepageController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\BookingController;
@@ -31,6 +32,8 @@ use App\Http\Controllers\MollieController;
 | be assigned to the "api" middleware group. Make something great!
 |
 */
+
+Route::post('/administrator/login', [AdministratorController::class, 'login'])->name('administrator--login');
 
 Route::post('/customer/store', [CustomerController::class, 'store'])->name('customer--store');
 Route::post('/customer/check-token', [CustomerController::class, 'checkToken'])->name('customer--check-token');
@@ -70,6 +73,9 @@ Route::post('/countries-cities/search-city', [CountriesCitiesController::class, 
 // GROUP OF JWT TOKEN
 ///////////////////////////////////////////////////////////////////////////////////////////
 Route::group(['middleware' => 'jwt.authentication'], function () {
+    Route::post('/administrator/store', [AdministratorController::class, 'store'])->name('administrator--store');
+    Route::get('/administrator/show', [AdministratorController::class, 'show'])->name('administrator--show');
+
     Route::post('/customer/show', [CustomerController::class, 'show'])->name('customer--show');
     Route::post('/customer/change-password', [CustomerController::class, 'changePassword'])->name('customer--change-password');
     Route::post('/customer/change-profile-icon', [CustomerController::class, 'changeProfileIcon'])->name('customer--change-profile-icon');
