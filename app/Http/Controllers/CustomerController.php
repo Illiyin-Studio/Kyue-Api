@@ -570,6 +570,55 @@ class CustomerController extends Controller
     }
 
 
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/customer/forgot-password/check-code",
+     *      operationId="forgotPasswordCheckCodeCustomer",
+     *      tags={"Customer"},
+     *      summary="Check code forgot password customer",
+     *      description="Returns forgot password customer data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - code is required",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="code", type="string", example="codeforgotpassword"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function forgotPasswordCheckCode(Request $request)
+    {
+        $requestData = $request->only([
+            'code',
+        ]);
+
+        $code = $requestData['code'] ?? null;
+
+        $data = Customer::where('forgot_password', $code)->first();
+        if(!$data) return ResultHelpers::errors('Customer with that code forgot password is not found.', 400, false);
+        
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**

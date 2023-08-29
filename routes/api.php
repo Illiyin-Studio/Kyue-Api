@@ -42,6 +42,7 @@ Route::post('/customer/login', [CustomerController::class, 'login'])->name('cust
 Route::post('/customer/email-verification/resend', [CustomerController::class, 'emailVerificationResend'])->name('customer--email-verification-resend');
 Route::post('/customer/email-verification/verify', [CustomerController::class, 'emailVerificationVerify'])->name('customer--email-verification-verify');
 Route::post('/customer/forgot-password/request', [CustomerController::class, 'forgotPasswordRequest'])->name('customer--forgot-password-request');
+Route::post('/customer/forgot-password/check-code', [CustomerController::class, 'forgotPasswordCheckCode'])->name('customer--forgot-password-check-code');
 Route::post('/customer/forgot-password/submit', [CustomerController::class, 'forgotPasswordSubmit'])->name('customer--forgot-password-submit');
 
 Route::post('/partner/store', [PartnerController::class, 'store'])->name('partner--store');
