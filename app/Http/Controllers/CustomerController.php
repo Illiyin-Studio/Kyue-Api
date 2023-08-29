@@ -293,7 +293,7 @@ class CustomerController extends Controller
                     <h3>'.$email_code.'</h3>
                     <br>
                     <h2>Or click this link</h2>
-                    <h3>/verify?token="'.$token.'"&code='.$email_code.'</h3>
+                    <h3>'.env("CUSTOMER_URL").'/verify?token="'.$token.'"&code='.$email_code.'</h3>
                     </body>
                 ';
     
@@ -547,7 +547,7 @@ class CustomerController extends Controller
                     <body>
                     <h1>Click link below to change your password account</h1>
                     <p>--------------------------------------------------------------</p>
-                    <p>'.env("CUSTOMER_URL").'/forgot-password?u='.$data->email.'&c='.$forgot_code.'</p>
+                    <p>'.env("CUSTOMER_URL").'/reset-password/'.$forgot_code.'</p>
                     </body>
                 ';
     
