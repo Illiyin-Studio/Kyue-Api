@@ -112,6 +112,7 @@ class HomepageController extends Controller
         $data = Partner::where('soft_delete', 0)
             ->select([
                 'id_partner',
+                'uuid',
                 'company_name',
                 'address',
                 'star_rating',
@@ -185,6 +186,7 @@ class HomepageController extends Controller
         $data = Partner::where('soft_delete', 0)
             ->select([
                 'id_partner',
+                'uuid',
                 'company_name',
                 'address',
                 'star_rating',
@@ -265,6 +267,7 @@ class HomepageController extends Controller
         $data = Partner::where('soft_delete', 0)
             ->select([
                 'id_partner',
+                'uuid',
                 'company_name',
                 'address',
                 'star_rating',

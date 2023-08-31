@@ -67,9 +67,11 @@ class PartnerController extends Controller
         if (!$data) {
             $data = new Partner();
             $data->email = $email;
+            $data->uuid = Str::uuid()->toString();
         }
 
         $token = Str::random(25);
+        !$data->uuid && $data->uuid = Str::uuid()->toString();
 
         $email_code = mt_rand(1111, 9999);
         if(Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5 || $data->updated_at == null){
@@ -319,6 +321,7 @@ class PartnerController extends Controller
         if (!$data) return ResultHelpers::errors('Data partner not found, please request OTP first.', 400, false);
         if ($data->status < 1) return ResultHelpers::errors('Data partner not verified, please verify email first.', 400, false);
 
+        !$data->uuid && $data->uuid = Str::uuid()->toString();
         $email && $data->email = $email;
         $company_name && $data->company_name = $company_name;
         $address && $data->address = $address;
@@ -723,6 +726,7 @@ class PartnerController extends Controller
         $data = Partner::where('email', $email)
             ->select([
                 'id_partner',
+                'uuid',
                 'email',
                 'password',
                 'status',

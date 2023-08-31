@@ -70,6 +70,7 @@ class SearchController extends Controller
         $partner = Partner::where('partner.soft_delete', 0)
             ->select([
                 'partner.id_partner',
+                'partner.uuid',
                 'partner.company_name',
                 'partner.address',
                 'partner.star_rating',
@@ -200,6 +201,7 @@ class SearchController extends Controller
         $data = Partner::where('partner.soft_delete', 0)
             ->select([
                 'partner.id_partner',
+                'partner.uuid',
                 'partner.company_name',
                 'partner.address',
                 'partner.star_rating',
@@ -244,13 +246,13 @@ class SearchController extends Controller
      *      summary="Show detail service search",
      *      description="Returns detail service search data",
      *      @OA\RequestBody(
-     *          description="<b>Note:</b><br> - <b>lat</b>(latitude), <b>lng</b>(longitude) & <b>id_partner</b> is required.",
+     *          description="<b>Note:</b><br> - <b>lat</b>(latitude), <b>lng</b>(longitude) & <b>uuid</b> is required.",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="lat", type="number", format="double", example="-7.997771423622316"),
      *              @OA\Property(property="lng", type="number", format="double", example="112.62425664703215"),
-     *              @OA\Property(property="id_partner", type="number", format="integer", example="1"),
+     *              @OA\Property(property="uuid", type="string", example="123e4567-e89b-12d3-a456-426655440000"),
      *          )
      *      ),
      *      @OA\Response(
@@ -276,17 +278,18 @@ class SearchController extends Controller
         $requestData = $request->only([
             'lat',
             'lng',
-            'id_partner',
+            'uuid',
         ]);
 
         $lat = $requestData['lat'] ?? null;
         $lng = $requestData['lng'] ?? null;
-        $id_partner = $requestData['id_partner'] ?? null;
-        if (!$lat || !$lng || !$id_partner) return ResultHelpers::errors('Lat, Lng & ID Partner is required.', 400, false);
+        $uuid = $requestData['uuid'] ?? null;
+        if (!$lat || !$lng || !$uuid) return ResultHelpers::errors('Lat, Lng & UUID partner is required.', 400, false);
         
         $partner = Partner::where('partner.soft_delete', 0)
             ->select([
                 'partner.id_partner',
+                'partner.uuid',
                 'partner.company_name',
                 'partner.address',
                 'partner.star_rating',
@@ -297,8 +300,9 @@ class SearchController extends Controller
             ])
             ->selectRaw("( 3959 * acos( cos( radians($lat) ) * cos( radians( latitude ) ) * cos( radians( longitude ) - radians($lng) ) + sin( radians($lat) ) * sin( radians( latitude ) ) ) ) AS distance")
             ->with(['PartnerAvailability', 'Staff', 'PartnerCategory.Categories', 'PartnerCategory.PartnerService'])
-            ->find($id_partner);
-        if (!$id_partner) return ResultHelpers::errors('Partner not found.', 400, false);
+            ->where('partner.uuid', $uuid)
+            ->first();
+        if (!$partner) return ResultHelpers::errors('Partner data not found.', 400, false);
 
         if($partner->profile_icon){
             $url_icon = Storage::disk('public')->url($partner->profile_icon);
@@ -306,7 +310,7 @@ class SearchController extends Controller
         }
 
         $partner_images = PartnerImages::where('soft_delete', 0)
-            ->where('id_partner', $id_partner)
+            ->where('id_partner', $partner->id_partner)
             ->select([
                 'icon'
             ])

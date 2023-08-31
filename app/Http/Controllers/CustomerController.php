@@ -87,10 +87,12 @@ class CustomerController extends Controller
             $data = Customer::where('email', $email)->first();
             if($data) return ResultHelpers::errors('Customer with the email is already in use.', 400, false);
             $data = new Customer();
+            $data->uuid = Str::uuid()->toString();
         }
 
         $token = Str::random(25);
 
+        !$data->uuid && $data->uuid = Str::uuid()->toString();
         $fullname && $data->fullname = $fullname;
         $email && $data->email = $email;
         $phone && $data->phone = $phone;
@@ -735,6 +737,7 @@ class CustomerController extends Controller
         $data = Customer::where('email', $email)
             ->select([
                 'id_customer',
+                'uuid',
                 'fullname',
                 'email',
                 'password',
@@ -928,11 +931,11 @@ class CustomerController extends Controller
      *      summary="Show customer",
      *      description="Returns customer data",
      *      @OA\RequestBody(
-     *          description="<b>Note:</b><br> - <b>id_customer</b> is required.",
+     *          description="<b>Note:</b><br> - <b>uuid</b> is required.",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
-     *              @OA\Property(property="id_customer", type="int", example="1"),
+     *              @OA\Property(property="uuid", type="string", example="123e4567-e89b-12d3-a456-426655440000"),
      *          )
      *      ),
      *      @OA\Response(
@@ -956,10 +959,10 @@ class CustomerController extends Controller
     public function show(Request $request)
     {
         $requestData = $request->only([
-            'id_customer',
+            'uuid',
         ]);
 
-        $id_customer = $requestData['id_customer'] ?? null;
+        $uuid = $requestData['uuid'] ?? null;
 
         $data = Customer::where('soft_delete', 0)
             ->select([
@@ -969,13 +972,9 @@ class CustomerController extends Controller
                 'birth',
                 'profile_icon',
             ])
-            ->find($id_customer);
+            ->where('uuid', $uuid)
+            ->first();
         if(!$data) return ResultHelpers::errors('Customer data not found.', 400, false);
-
-        if($data->profile_icon){
-            $url_icon = Storage::disk('public')->url($data->profile_icon);
-            $data['profile_icon'] = $url_icon;
-        }
 
         return ResultHelpers::success($data, 200, true);
     }

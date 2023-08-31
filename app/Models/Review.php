@@ -24,7 +24,7 @@ class Review extends Model
 
     public function Customer(): HasOne
     {
-        return $this->hasMany(Customer::class, 'id_customer', 'id_customer')->select([
+        return $this->hasOne(Customer::class, 'id_customer', 'id_customer')->select([
             'id_customer','fullname','profile_icon'
         ]);
     }
