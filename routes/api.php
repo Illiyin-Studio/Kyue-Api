@@ -54,6 +54,7 @@ Route::post('/partner/email-verification/verify', [PartnerController::class, 'em
 Route::post('/partner/forgot-password/request', [PartnerController::class, 'forgotPasswordRequest'])->name('partner--forgot-password-request');
 Route::post('/partner/forgot-password/submit', [PartnerController::class, 'forgotPasswordSubmit'])->name('partner--forgot-password-submit');
 Route::post('/partner/hear-about/store', [PartnerController::class, 'hearAboutStore'])->name('partner--hear-about-store');
+Route::post('/partner/check', [PartnerController::class, 'check'])->name('partner--check');
 
 Route::get('/homepage/list-categories', [HomepageController::class, 'listCategories'])->name('homepage--list-categories');
 Route::post('/homepage/popular-near-you', [HomepageController::class, 'popularNearYou'])->name('homepage--popular-near-you');

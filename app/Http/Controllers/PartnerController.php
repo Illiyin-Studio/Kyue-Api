@@ -181,6 +181,55 @@ class PartnerController extends Controller
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
+     *      path="/partner/check",
+     *      operationId="checkPartner",
+     *      tags={"Partner"},
+     *      summary="Check partner",
+     *      description="Returns partner data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - uuid is required",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="uuid", type="string", example="25digittoken"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function check(Request $request)
+    {
+        $requestData = $request->only([
+            'uuid',
+        ]);
+
+        $uuid = $requestData['uuid'] ?? null;
+
+        $data = Partner::where('uuid', $uuid)->first();
+        if(!$data) return ResultHelpers::errors('Partner with that uuid is not found.', 400, false);
+        
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
      *      path="/partner/email-verification/verify",
      *      operationId="emailVerificationVerifyPartner",
      *      tags={"Partner"},
