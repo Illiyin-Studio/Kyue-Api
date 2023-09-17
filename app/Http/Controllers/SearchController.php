@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Helpers\ResultHelpers;
 use Illuminate\Support\Facades\Storage;
+use Carbon\Carbon;
 
 use App\Models\Customer;
 use App\Models\Categories;
@@ -325,11 +326,18 @@ class SearchController extends Controller
 
         $review = Review::where('soft_delete', 0)
             ->select([
+                'id_review',
+                'id_customer',
                 'star_rating',
                 'comment',
+                'created_at as comment_date',
             ])
             ->with(['ReviewAsset', 'Customer'])
             ->get();
+
+        foreach ($review as $key => $value) {
+            $value['comment_date'] = Carbon::parse($value['comment_date'])->diffForHumans();
+        }
 
         $partner['partner_images'] = $partner_images;
         $partner['review'] = $review;

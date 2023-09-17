@@ -1799,6 +1799,47 @@
                 }
             }
         },
+        "/partner/check": {
+            "post": {
+                "tags": [
+                    "Partner"
+                ],
+                "summary": "Check partner",
+                "description": "Returns partner data",
+                "operationId": "checkPartner",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - uuid is required",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "uuid": {
+                                        "type": "string",
+                                        "example": "25digittoken"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/partner/email-verification/verify": {
             "post": {
                 "tags": [
