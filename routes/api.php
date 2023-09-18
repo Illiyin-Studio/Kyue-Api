@@ -50,6 +50,7 @@ Route::post('/partner/check-token', [PartnerController::class, 'checkToken'])->n
 Route::post('/partner/category-store', [PartnerController::class, 'categoryStore'])->name('partner--category-store');
 Route::post('/partner/login', [PartnerController::class, 'login'])->name('partner--login');
 Route::post('/partner/email-verification/request', [PartnerController::class, 'emailVerificationRequest'])->name('partner--email-verification-request');
+Route::post('/partner/email-verification/resend', [PartnerController::class, 'emailVerificationResend'])->name('partner--email-verification-resend');
 Route::post('/partner/email-verification/verify', [PartnerController::class, 'emailVerificationVerify'])->name('partner--email-verification-verify');
 Route::post('/partner/forgot-password/request', [PartnerController::class, 'forgotPasswordRequest'])->name('partner--forgot-password-request');
 Route::post('/partner/forgot-password/submit', [PartnerController::class, 'forgotPasswordSubmit'])->name('partner--forgot-password-submit');

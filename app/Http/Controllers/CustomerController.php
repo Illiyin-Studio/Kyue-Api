@@ -263,10 +263,13 @@ class CustomerController extends Controller
             ->first();
         if (!$data) return ResultHelpers::errors('Data customer not found.', 400, false);
 
-        $token = $data->token;
+        if($data->token) $token = $data->token;
+        else $token = $token = Str::random(25);
         $email_code = mt_rand(1111, 9999);
         if(Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5 || $data->updated_at == null){
             
+            $token && $data->token = $token;
+
             require base_path("vendor/autoload.php");
             $mail = new PHPMailer(true);     // Passing `true` enables exceptions
     
