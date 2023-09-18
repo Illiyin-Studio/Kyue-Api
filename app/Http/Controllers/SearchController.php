@@ -579,6 +579,65 @@ class SearchController extends Controller
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
+     *      path="/search/remove-service",
+     *      operationId="removeServiceSearch",
+     *      tags={"Search"},
+     *      summary="Remove service search",
+     *      description="Returns remove service search data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>id_partner</b> & <b>id_customer</b> is required.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_partner", type="number", format="integer", example="1"),
+     *              @OA\Property(property="id_customer", type="number", format="integer", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function removeService(Request $request)
+    {
+        $requestData = $request->only([
+            'id_partner',
+            'id_customer',
+        ]);
+
+        $id_partner = $requestData['id_partner'] ?? null;
+        $id_customer = $requestData['id_customer'] ?? null;
+        if (!$id_partner || !$id_customer) return ResultHelpers::errors('ID Customer & ID Partner is required.', 400, false);
+        
+        $data = SavedService::where('id_partner', $id_partner)
+            ->where('id_customer', $id_customer)
+            ->first();
+
+        if($data) {
+            $data->soft_delete = 1;
+            $data->save();
+        }
+        
+        return ResultHelpers::success('Service removed.', 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
      *      path="/search/show-saved-service",
      *      operationId="showSavedServiceSearch",
      *      tags={"Search"},

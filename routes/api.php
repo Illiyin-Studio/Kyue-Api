@@ -92,6 +92,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/search/show-history', [SearchController::class, 'showHistory'])->name('search--show-history');
     Route::post('/search/delete-history', [SearchController::class, 'deleteHistory'])->name('search--delete-history');
     Route::post('/search/save-service', [SearchController::class, 'saveService'])->name('search--save-service');
+    Route::post('/search/remove-service', [SearchController::class, 'removeService'])->name('search--remove-service');
     Route::post('/search/show-saved-service', [SearchController::class, 'showSavedService'])->name('search--show-saved-service');
 
     Route::post('/booking/store', [BookingController::class, 'store'])->name('booking--store');
