@@ -72,6 +72,7 @@ class PartnerController extends Controller
 
         $token = Str::random(25);
         !$data->uuid && $data->uuid = Str::uuid()->toString();
+        if($data->status <= 1) $data->status = 0;
 
         $email_code = mt_rand(1111, 9999);
         if(Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5 || $data->updated_at == null){
@@ -178,6 +179,9 @@ class PartnerController extends Controller
 
         if($data->token) $token = $data->token;
         else $token = $token = Str::random(25);
+
+        if($data->status <= 1) $data->status = 0;
+
         $email_code = mt_rand(1111, 9999);
         if(Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5 || $data->updated_at == null){
             
