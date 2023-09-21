@@ -501,6 +501,17 @@ class PartnerController extends Controller
         $data->token = null;
         $data->save();
 
+        $str_token = Str::random(100);
+        $expired = Carbon::now()->endOfDay();
+
+        $auth_token = new AuthenticationToken();
+        $auth_token->user_auth = "partner-".$data->id_partner;
+        $auth_token->token = $str_token;
+        $auth_token->expired = $expired;
+        $auth_token->save();
+
+        $data['token'] = $str_token;
+
         if ($data->status <= 1) $data['new_user'] = true;
         else $data['new_user'] = false;
         if ($data->status >= 3) $data['fill_hear_about'] = true;
