@@ -902,7 +902,7 @@ class PartnerController extends Controller
 
         $data = Partner::where('email', $email)
             ->select([
-                'id_partner',
+                'id_partner AS id',
                 'uuid',
                 'email',
                 'password',

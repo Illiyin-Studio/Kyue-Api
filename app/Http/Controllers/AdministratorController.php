@@ -147,6 +147,7 @@ class AdministratorController extends Controller
         $data = Admin::where('email', $email)
             ->orWhere('username', $email)
             ->select([
+                'id_admin AS id',
                 'username',
                 'email',
                 'password',
