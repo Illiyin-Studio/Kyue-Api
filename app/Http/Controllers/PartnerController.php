@@ -706,6 +706,55 @@ class PartnerController extends Controller
     }
 
 
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/partner/forgot-password/check-code",
+     *      operationId="forgotPasswordCheckCodePartner",
+     *      tags={"Partner"},
+     *      summary="Check code forgot password partner",
+     *      description="Returns forgot password partner data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - code is required",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="code", type="string", example="codeforgotpassword"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function forgotPasswordCheckCode(Request $request)
+    {
+        $requestData = $request->only([
+            'code',
+        ]);
+
+        $code = $requestData['code'] ?? null;
+
+        $data = Partner::where('forgot_password', $code)->first();
+        if(!$data) return ResultHelpers::errors('Partner with that code forgot password is not found.', 400, false);
+        
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**

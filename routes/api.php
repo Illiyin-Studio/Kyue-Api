@@ -53,6 +53,7 @@ Route::post('/partner/email-verification/request', [PartnerController::class, 'e
 Route::post('/partner/email-verification/resend', [PartnerController::class, 'emailVerificationResend'])->name('partner--email-verification-resend');
 Route::post('/partner/email-verification/verify', [PartnerController::class, 'emailVerificationVerify'])->name('partner--email-verification-verify');
 Route::post('/partner/forgot-password/request', [PartnerController::class, 'forgotPasswordRequest'])->name('partner--forgot-password-request');
+Route::post('/partner/forgot-password/check-code', [PartnerController::class, 'forgotPasswordCheckCode'])->name('partner--forgot-password-check-code');
 Route::post('/partner/forgot-password/submit', [PartnerController::class, 'forgotPasswordSubmit'])->name('partner--forgot-password-submit');
 Route::post('/partner/hear-about/store', [PartnerController::class, 'hearAboutStore'])->name('partner--hear-about-store');
 Route::post('/partner/check', [PartnerController::class, 'check'])->name('partner--check');
