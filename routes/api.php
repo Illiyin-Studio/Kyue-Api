@@ -35,6 +35,8 @@ use App\Http\Controllers\MollieController;
 
 Route::post('/administrator/login', [AdministratorController::class, 'login'])->name('administrator--login');
 
+Route::get('/customer/show-all', [CustomerController::class, 'showAll'])->name('customer--show-all');
+Route::post('/customer/update-status', [CustomerController::class, 'UpdateStatus'])->name('customer--update-status');
 Route::post('/customer/store', [CustomerController::class, 'store'])->name('customer--store');
 Route::post('/customer/check-token', [CustomerController::class, 'checkToken'])->name('customer--check-token');
 Route::post('/customer/category-store', [CustomerController::class, 'categoryStore'])->name('customer--category-store');
@@ -149,7 +151,6 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
 
 
     Route::post('/mollie/payment', [MollieController::class, 'payment'])->name('mollie--payment');
-    
 });
 Route::get('/mollie/success', [MollieController::class, 'success'])->name('mollie--success');
 ///////////////////////////////////////////////////////////////////////////////////////////
