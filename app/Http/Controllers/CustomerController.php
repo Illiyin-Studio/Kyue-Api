@@ -252,16 +252,17 @@ class CustomerController extends Controller
         $uuid = $requestData['uuid'] ?? null;
 
         $customer = Customer::where('uuid', $uuid)->first();
+        $message = '';
         if (!$customer) return ResultHelpers::errors('Customer data not found.', 400, false);
         if ($customer->soft_delete == 0) {
             $customer->soft_delete = 1;
-            $customer->save();
-            return ResultHelpers::success('Customer Success Activated.', 200, true);
+            $message = 'Customer Success Activated.';
         } else if ($customer->soft_delete == 1) {
             $customer->soft_delete = 0;
-            $customer->save();
-            return ResultHelpers::success('customer has been deactivated', 200, true);
+            $message = 'customer has been deactivated';
         }
+        $customer->save();
+        return ResultHelpers::success($message, 200, true);
     }
 
 
