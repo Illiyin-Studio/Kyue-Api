@@ -109,6 +109,7 @@ class PartnerHomepageController extends Controller
      *          description="<b>Note:</b><br> - <b>id_partner</b> is required.
                     <br> - Remove start_date & end_date for retrieve today data
                     <br> - Remove object if filter is not used
+                    <br> - Status (1: Need Acc Partner , 2: Accepted , 3: Completed, 4: Cancelled)
                     <br> - Default filter date: today",
      *          required=true,
      *          @OA\JsonContent(
