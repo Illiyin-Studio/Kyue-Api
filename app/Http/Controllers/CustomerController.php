@@ -216,7 +216,7 @@ class CustomerController extends Controller
      *      operationId="updateStatusCustomer",
      *      tags={"Customer"},
      *      summary="Update Status active the customer",
-     *      description="Returns customer data",
+     *      description="Returns message status",
      *      @OA\RequestBody(
      *          description="<b>Note:</b><br> - uuid is required",
      *          required=true,
@@ -243,7 +243,7 @@ class CustomerController extends Controller
      *      )
      * )
      */
-    public function UpdateStatus(Request $request)
+    public function updateStatus(Request $request)
     {
         $requestData = $request->only([
             'uuid',
@@ -256,10 +256,10 @@ class CustomerController extends Controller
         if (!$customer) return ResultHelpers::errors('Customer data not found.', 400, false);
         if ($customer->soft_delete == 0) {
             $customer->soft_delete = 1;
-            $message = 'Customer Success Activated.';
+            $message = 'customer has been deactivated';
         } else if ($customer->soft_delete == 1) {
             $customer->soft_delete = 0;
-            $message = 'customer has been deactivated';
+            $message = 'Customer Success Activated.';
         }
         $customer->save();
         return ResultHelpers::success($message, 200, true);

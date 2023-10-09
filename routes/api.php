@@ -47,7 +47,9 @@ Route::post('/customer/forgot-password/request', [CustomerController::class, 'fo
 Route::post('/customer/forgot-password/check-code', [CustomerController::class, 'forgotPasswordCheckCode'])->name('customer--forgot-password-check-code');
 Route::post('/customer/forgot-password/submit', [CustomerController::class, 'forgotPasswordSubmit'])->name('customer--forgot-password-submit');
 
+Route::get('/partner/show-all', [PartnerController::class, 'showAll'])->name('partner--show-all');
 Route::post('/partner/store', [PartnerController::class, 'store'])->name('partner--store');
+Route::post('/partner/update-status', [PartnerController::class, 'updateStatus'])->name('partner--update-status');
 Route::post('/partner/check-token', [PartnerController::class, 'checkToken'])->name('partner--check-token');
 Route::post('/partner/category-store', [PartnerController::class, 'categoryStore'])->name('partner--category-store');
 Route::post('/partner/login', [PartnerController::class, 'login'])->name('partner--login');
@@ -99,6 +101,8 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/search/remove-service', [SearchController::class, 'removeService'])->name('search--remove-service');
     Route::post('/search/show-saved-service', [SearchController::class, 'showSavedService'])->name('search--show-saved-service');
 
+    Route::get('/booking/show-all', [BookingController::class, 'showAll'])->name('booking--show-all');
+    Route::post('/booking/show', [BookingController::class, 'show'])->name('booking--show');
     Route::post('/booking/store', [BookingController::class, 'store'])->name('booking--store');
     Route::post('/booking/request-payment', [BookingController::class, 'requestPayment'])->name('booking--request-payment');
     Route::post('/booking/accept-payment', [BookingController::class, 'acceptPayment'])->name('booking--accept-payment');

@@ -7,6 +7,7 @@ use App\Helpers\ResultHelpers;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
 use Mollie\Laravel\Facades\Mollie;
+use Illuminate\Validation\ValidationException;
 
 use App\Models\Customer;
 use App\Models\Partner;
@@ -17,6 +18,99 @@ use App\Models\BookingService;
 
 class BookingController extends Controller
 {
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+    /**
+     * @OA\Get(
+     *      path="/booking/show-all",
+     *      operationId="showAllBooking",
+     *      tags={"Booking"},
+     *      summary="Show All Booking",
+     *      description="Returns Booking Data",
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function showAll()
+    {
+        try {
+            $booking = Booking::where('soft_delete', 0)->get();
+            if (count($booking) === 0) {
+                throw ValidationException::withMessages([
+                    'error' => 'Booking data is null',
+                ]);
+            }
+            return ResultHelpers::success($booking, 200, true);
+        } catch (ValidationException $e) {
+            return ResultHelpers::errors($e->getMessage(), 200, true);
+        }
+    }
+
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/booking/show",
+     *      operationId="showBooking",
+     *      tags={"Booking"},
+     *      summary="Show Booking",
+     *      description="Returns booking data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>uuid</b> is required.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="uuid", type="string", example="123e4567-e89b-12d3-a456-426655440000"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function show(Request $request)
+    {
+        $requestData = $request->only([
+            'uuid',
+        ]);
+
+        $uuid = $requestData['uuid'] ?? null;
+
+        $data = Booking::where('soft_delete', 0)->where('uuid', $uuid)->first();
+        if (!$data) return ResultHelpers::errors('Customer data not found.', 400, false);
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
@@ -75,7 +169,7 @@ class BookingController extends Controller
                 'partner_service.duration',
             ])
             ->get();
-        
+
         return ResultHelpers::success($data, 200, true);
     }
 
@@ -147,34 +241,34 @@ class BookingController extends Controller
         $comment = $requestData['comment'] ?? null;
         $id_partner_service = $requestData['id_partner_service'] ?? null;
 
-        if($id_booking) $data = Booking::find($id_booking);
+        if ($id_booking) $data = Booking::find($id_booking);
         else $data = new Booking();
-        if(!$data) $data = new Booking();
+        if (!$data) $data = new Booking();
 
         $customer = Customer::find($id_customer);
         $partner = Partner::find($id_partner);
         $staff = Staff::find($id_staff);
 
-        if(!$customer) return ResultHelpers::errors('Customer not found.', false, 400);
-        if(!$partner) return ResultHelpers::errors('Partner not found.', false, 400);
-        if(!$staff) return ResultHelpers::errors('Staff not found.', false, 400);
+        if (!$customer) return ResultHelpers::errors('Customer not found.', false, 400);
+        if (!$partner) return ResultHelpers::errors('Partner not found.', false, 400);
+        if (!$staff) return ResultHelpers::errors('Staff not found.', false, 400);
 
         $counted_time = 0;
         $total_booking = 0;
         $discount = 0;
-        if($id_partner_service){
+        if ($id_partner_service) {
             $counted_time = PartnerService::whereIn('id_partner_service', $id_partner_service)
                 ->sum('duration');
 
             $total_booking = PartnerService::whereIn('id_partner_service', $id_partner_service)
                 ->sum('price');
 
-            if($total_booking){
+            if ($total_booking) {
                 $data->total_booking = $total_booking;
                 $total_payment = $total_booking - $discount;
                 $tax = round(($total_payment * 0.015) + 0.5);
 
-                if($tax < 1) $tax = 1;
+                if ($tax < 1) $tax = 1;
                 $total_payment += $tax;
                 $data->total_payment = $total_payment;
             }
@@ -185,11 +279,11 @@ class BookingController extends Controller
         $id_staff && $data->id_staff = $id_staff;
         $comment && $data->comment = $comment;
 
-        if($datetime){
+        if ($datetime) {
             $start = Carbon::parse($datetime);
-            if(!$start) $start = Carbon::now();
+            if (!$start) $start = Carbon::now();
             $start_format = $start->copy()->format('Y-m-d H:i');
-            if(!$counted_time) $counted_time = 0;
+            if (!$counted_time) $counted_time = 0;
             $end_datetime = $start->copy()->addMinutes($counted_time)->format('Y-m-d H:i');
 
             $start_format && $data->datetime = $start_format;
@@ -199,7 +293,7 @@ class BookingController extends Controller
         !$data->booking_code && $data->booking_code = Str::random(24);
         $data->save();
 
-        if($id_partner_service){
+        if ($id_partner_service) {
             BookingService::where('id_booking', $data->id_booking)
                 ->forceDelete();
 
@@ -207,10 +301,10 @@ class BookingController extends Controller
             $end_range_time_service = $start_range_time_service->copy();
             foreach ($id_partner_service as $key => $value) {
                 $partner_service = PartnerService::find($value);
-                if($partner_service){
+                if ($partner_service) {
                     $start_range_time_service = $end_range_time_service->copy();
                     $end_range_time_service = $start_range_time_service->copy()->addMinutes($partner_service->duration);
-                    $range_time_service = $start_range_time_service->copy()->format('H:i').' - '.$end_range_time_service->copy()->format('H:i');
+                    $range_time_service = $start_range_time_service->copy()->format('H:i') . ' - ' . $end_range_time_service->copy()->format('H:i');
 
                     BookingService::create([
                         'id_booking' => $data->id_booking,
@@ -220,7 +314,7 @@ class BookingController extends Controller
                 }
             }
         }
-        
+
         $data->BookingService->makeHidden('laravel_through_key');
         $data->with('BookingService');
         return ResultHelpers::success($data, 200, true);
@@ -272,30 +366,30 @@ class BookingController extends Controller
 
         $id_booking = $requestData['id_booking'] ?? null;
         $payment_type = $requestData['payment_type'] ?? null;
-        if(!$id_booking || !$payment_type) return ResultHelpers::errors('ID Booking & Payment Type is required.', false, 400);
+        if (!$id_booking || !$payment_type) return ResultHelpers::errors('ID Booking & Payment Type is required.', false, 400);
         $booking = Booking::find($id_booking);
-        if(!$booking) return ResultHelpers::errors('Booking not found.', false, 400);
+        if (!$booking) return ResultHelpers::errors('Booking not found.', false, 400);
         $payment_type && $booking->payment_type = $payment_type;
         $booking->save();
         $booking->BookingService->makeHidden('laravel_through_key');
 
-        if($payment_type <= 3) {
+        if ($payment_type <= 3) {
             try {
-                if(!$booking->payment_ref){
+                if (!$booking->payment_ref) {
                     $payment = Mollie::api()->payments()->create([
                         'amount' => [
                             'currency' => 'GBP', // Type of currency you want to send
                             'value' => number_format((float)$booking->total_payment, 2, '.', ''), // You must send the correct number of decimals, thus we enforce the use of strings
                         ],
-                        'description' => 'Payment Booking Service', 
+                        'description' => 'Payment Booking Service',
                         'redirectUrl' => route('mollie--success'), // after the payment completion where you to redirect
                     ]);
-                    
+
                     $result_payment = Mollie::api()->payments()->get($payment->id);
                     $booking->payment_ref = $payment->id;
                     $booking->save();
                 } else $result_payment = Mollie::api()->payments()->get($booking->payment_ref);
-    
+
                 $data['status'] = $result_payment->status;
                 $data['paid'] = $result_payment->isPaid();
                 $data['expired'] = $result_payment->expiredAt;
@@ -305,8 +399,7 @@ class BookingController extends Controller
                 $data['error'] = true;
                 $data['detail'] = $th;
             }
-
-        }else{
+        } else {
             $data['status'] = "closed";
             $data['paid'] = true;
             $data['expired'] = null;
@@ -362,13 +455,13 @@ class BookingController extends Controller
         $payment_ref = $requestData['payment_ref'] ?? null;
         $data = Booking::with('BookingService')
             ->find($id_booking);
-        if(!$data) return ResultHelpers::errors('Booking not found.', false, 400);
-        if(!$data->payment_type) return ResultHelpers::errors('Payment has not been selected, please select the payment first.', false, 400);
-        if($data->status < 2) {
-            if($data->payment_type != 4){
+        if (!$data) return ResultHelpers::errors('Booking not found.', false, 400);
+        if (!$data->payment_type) return ResultHelpers::errors('Payment has not been selected, please select the payment first.', false, 400);
+        if ($data->status < 2) {
+            if ($data->payment_type != 4) {
                 try {
                     $result_payment = Mollie::api()->payments()->get($data->payment_ref);
-                    if(!$result_payment->isPaid()) return ResultHelpers::errors('Payment has not been completed, please complete the payment first.', false, 400);
+                    if (!$result_payment->isPaid()) return ResultHelpers::errors('Payment has not been completed, please complete the payment first.', false, 400);
                 } catch (\Throwable $th) {
                     // throw $th;
                 }
@@ -377,7 +470,7 @@ class BookingController extends Controller
             $data->status = 2;
             $data->save();
         }
-        
+
         $data->BookingService->makeHidden('laravel_through_key');
         return ResultHelpers::success($data, 200, true);
     }

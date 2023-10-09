@@ -7,8 +7,9 @@ use App\Helpers\ResultHelpers;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
+use Illuminate\Validation\ValidationException;
 
-use PHPMailer\PHPMailer\PHPMailer;  
+use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
 use App\Models\Partner;
@@ -19,6 +20,51 @@ use App\Models\AuthenticationToken;
 
 class PartnerController extends Controller
 {
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+    /**
+     * @OA\Get(
+     *      path="/partner/show-all",
+     *      operationId="showAllPartner",
+     *      tags={"Partner"},
+     *      summary="Show All Partner",
+     *      description="Returns Partner Data",
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function showAll()
+    {
+        try {
+            $partner = Partner::where('soft_delete', 0)->get();
+
+            if (count($partner) === 0) {
+                throw ValidationException::withMessages([
+                    'error' => 'Partner data is null',
+                ]);
+            }
+            return ResultHelpers::success($partner, 200, true);
+        } catch (ValidationException $e) {
+            return ResultHelpers::errors($e->getMessage(), 200, true);
+        }
+    }
+
+
+
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
@@ -72,60 +118,58 @@ class PartnerController extends Controller
 
         $token = Str::random(25);
         !$data->uuid && $data->uuid = Str::uuid()->toString();
-        if($data->status <= 1) $data->status = 0;
+        if ($data->status <= 1) $data->status = 0;
 
         $email_code = mt_rand(1111, 9999);
-        if(Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5 || $data->updated_at == null){
-            
+        if (Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5 || $data->updated_at == null) {
+
             $token && $data->token = $token;
             require base_path("vendor/autoload.php");
             $mail = new PHPMailer(true);     // Passing `true` enables exceptions
-    
+
             try {
                 $mail->SMTPDebug = 0;
                 $mail->isSMTP();
-                $mail->Host = env('MAIL_HOST');             
+                $mail->Host = env('MAIL_HOST');
                 $mail->SMTPAuth = true;
-                $mail->Username = env('MAIL_USERNAME');   
-                $mail->Password = env('MAIL_PASSWORD');       
-                $mail->SMTPSecure = env('MAIL_ENCRYPTION');                  
-                $mail->Port = env('MAIL_PORT');                          
-    
+                $mail->Username = env('MAIL_USERNAME');
+                $mail->Password = env('MAIL_PASSWORD');
+                $mail->SMTPSecure = env('MAIL_ENCRYPTION');
+                $mail->Port = env('MAIL_PORT');
+
                 $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
                 $mail->addAddress($data->email);
                 $mail->addCC($data->email);
                 $mail->addBCC($data->email);
-    
-                $mail->isHTML(true);               
-    
+
+                $mail->isHTML(true);
+
                 $mail->Subject = 'Kyue Mailer';
                 $mail->Body = '  
                     <body>
                     <h1>Below is your verification code</h1>
                     <p>--------------------------------------------------------------</p>
-                    <h3>'.$email_code.'</h3>
+                    <h3>' . $email_code . '</h3>
                     <br>
                     <h2>Or click this link</h2>
-                    <h3>/verify?token="'.$token.'"&code='.$email_code.'</h3>
+                    <h3>/verify?token="' . $token . '"&code=' . $email_code . '</h3>
                     </body>
                 ';
-    
+
                 // $mail->AltBody = plain text version of email body;
-    
-                if( !$mail->send() ) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
-                else  {
+
+                if (!$mail->send()) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+                else {
                     $data->email_code = $email_code;
                     $data->save();
                     return ResultHelpers::success($data, 200, true);
                 }
-    
             } catch (Exception $e) {
                 return ResultHelpers::errors('Email could not be sent.', 400, false);
             }
-
-        }else{
+        } else {
             $timeToWaiting = 5 - (int)Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at));
-            return ResultHelpers::errors('Please wait '.$timeToWaiting.' minutes to resend code verification again.', 400, false);
+            return ResultHelpers::errors('Please wait ' . $timeToWaiting . ' minutes to resend code verification again.', 400, false);
         }
     }
 
@@ -177,64 +221,62 @@ class PartnerController extends Controller
             ->first();
         if (!$data) return ResultHelpers::errors('Data partner not found.', 400, false);
 
-        if($data->token) $token = $data->token;
+        if ($data->token) $token = $data->token;
         else $token = $token = Str::random(25);
 
-        if($data->status <= 1) $data->status = 0;
+        if ($data->status <= 1) $data->status = 0;
 
         $email_code = mt_rand(1111, 9999);
-        if(Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5 || $data->updated_at == null){
-            
+        if (Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5 || $data->updated_at == null) {
+
             $token && $data->token = $token;
 
             require base_path("vendor/autoload.php");
             $mail = new PHPMailer(true);     // Passing `true` enables exceptions
-    
+
             try {
                 $mail->SMTPDebug = 0;
                 $mail->isSMTP();
-                $mail->Host = env('MAIL_HOST');             
+                $mail->Host = env('MAIL_HOST');
                 $mail->SMTPAuth = true;
-                $mail->Username = env('MAIL_USERNAME');   
-                $mail->Password = env('MAIL_PASSWORD');       
-                $mail->SMTPSecure = env('MAIL_ENCRYPTION');                  
-                $mail->Port = env('MAIL_PORT');                          
-    
+                $mail->Username = env('MAIL_USERNAME');
+                $mail->Password = env('MAIL_PASSWORD');
+                $mail->SMTPSecure = env('MAIL_ENCRYPTION');
+                $mail->Port = env('MAIL_PORT');
+
                 $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
                 $mail->addAddress($data->email);
                 $mail->addCC($data->email);
                 $mail->addBCC($data->email);
-    
-                $mail->isHTML(true);               
-    
+
+                $mail->isHTML(true);
+
                 $mail->Subject = 'Kyue Mailer';
                 $mail->Body = '  
                     <body>
                     <h1>Below is your verification code</h1>
                     <p>--------------------------------------------------------------</p>
-                    <h3>'.$email_code.'</h3>
+                    <h3>' . $email_code . '</h3>
                     <br>
                     <h2>Or click this link</h2>
-                    <h3>/verify?token="'.$token.'"&code='.$email_code.'</h3>
+                    <h3>/verify?token="' . $token . '"&code=' . $email_code . '</h3>
                     </body>
                 ';
-    
+
                 // $mail->AltBody = plain text version of email body;
-    
-                if( !$mail->send() ) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
-                else  {
+
+                if (!$mail->send()) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+                else {
                     $data->email_code = $email_code;
                     $data->save();
                     return ResultHelpers::success($data, 200, true);
                 }
-    
             } catch (Exception $e) {
                 return ResultHelpers::errors('Email could not be sent.', 400, false);
             }
-
-        }else{
+        } else {
             $timeToWaiting = 5 - (int)Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at));
-            return ResultHelpers::errors('Please wait '.$timeToWaiting.' minutes to resend code verification again.', 400, false);
+            return ResultHelpers::errors('Please wait ' . $timeToWaiting . ' minutes to resend code verification again.', 400, false);
         }
     }
 
@@ -285,10 +327,10 @@ class PartnerController extends Controller
         $token = $requestData['token'] ?? null;
         $step = $requestData['step'] ?? 1;
 
-        if($step == 1) $data = Partner::where('token', $token)->where('status', 0)->first();
+        if ($step == 1) $data = Partner::where('token', $token)->where('status', 0)->first();
         else $data = Partner::where('token', $token)->where('status', 1)->first();
-        if(!$data) return ResultHelpers::errors('Partner with that token and step is not found.', 400, false);
-        
+        if (!$data) return ResultHelpers::errors('Partner with that token and step is not found.', 400, false);
+
         return ResultHelpers::success($data, 200, true);
     }
 
@@ -336,8 +378,8 @@ class PartnerController extends Controller
         $uuid = $requestData['uuid'] ?? null;
 
         $data = Partner::where('uuid', $uuid)->first();
-        if(!$data) return ResultHelpers::errors('Partner with that uuid is not found.', 400, false);
-        
+        if (!$data) return ResultHelpers::errors('Partner with that uuid is not found.', 400, false);
+
         return ResultHelpers::success($data, 200, true);
     }
 
@@ -393,14 +435,14 @@ class PartnerController extends Controller
             ->first();
         if (!$data) return ResultHelpers::errors('Data partner not found, please request OTP first.', 400, false);
 
-        if($data->email_code == $code) {
+        if ($data->email_code == $code) {
             $token = Str::random(25);
             $data->email_code = null;
             $data->token = $token;
             $data->status = 1;
             $data->save();
         } else return ResultHelpers::errors('Code was invalid.', 400, false);
-            
+
         return ResultHelpers::success($data, 200, true);
     }
 
@@ -480,7 +522,7 @@ class PartnerController extends Controller
         $password = $requestData['password'] ?? null;
         $soft_delete = $requestData['soft_delete'] ?? null;
 
-        if($id_partner) $data = Partner::where('soft_delete', 0)->find($id_partner);
+        if ($id_partner) $data = Partner::where('soft_delete', 0)->find($id_partner);
         else $data = Partner::where('email', $email)->first();
 
         if (!$data) return ResultHelpers::errors('Data partner not found, please request OTP first.', 400, false);
@@ -505,7 +547,7 @@ class PartnerController extends Controller
         $expired = Carbon::now()->endOfDay();
 
         $auth_token = new AuthenticationToken();
-        $auth_token->user_auth = "partner-".$data->id_partner;
+        $auth_token->user_auth = "partner-" . $data->id_partner;
         $auth_token->token = $str_token;
         $auth_token->expired = $expired;
         $auth_token->save();
@@ -516,9 +558,68 @@ class PartnerController extends Controller
         else $data['new_user'] = false;
         if ($data->status >= 3) $data['fill_hear_about'] = true;
         else $data['fill_hear_about'] = false;
-        
+
         return ResultHelpers::success($data, 200, true);
     }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/partner/update-status",
+     *      operationId="updateStatusPartner",
+     *      tags={"Partner"},
+     *      summary="Update Status active the partner",
+     *      description="Returns message status",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - uuid is required",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_staff", type="int", example="123e4567-e89b-12d3-a456-426655440000")
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function updateStatus(Request $request)
+    {
+        $requestData = $request->only([
+            'uuid',
+        ]);
+
+        $uuid = $requestData['uuid'] ?? null;
+
+        $partner = Partner::where('uuid', $uuid)->first();
+        $message = '';
+        if (!$partner) return ResultHelpers::errors('Partner data not found.', 400, false);
+        if ($partner->soft_delete == 0) {
+            $partner->soft_delete = 1;
+            $message = 'Partner has been deactivated';
+        } else if ($partner->soft_delete == 1) {
+            $partner->soft_delete = 0;
+            $message = 'Partner Success Activated.';
+        }
+        $partner->save();
+        return ResultHelpers::success($message, 200, true);
+    }
+
+
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
@@ -578,27 +679,25 @@ class PartnerController extends Controller
             ->find($id_partner);
         if (!$data) return ResultHelpers::errors('Data partner not found, please request OTP and verify email first.', 400, false);
 
-        if($id_category){
+        if ($id_category) {
             foreach ($id_category as $key => $value) {
                 $category = Categories::find($value);
-                if(!$category) return ResultHelpers::errors('Data category not found.', 400, false);
+                if (!$category) return ResultHelpers::errors('Data category not found.', 400, false);
 
                 $category_stored = PartnerCategory::where('id_partner', $id_partner)
                     ->where('id_category', $value)
                     ->first();
-                if(!$category_stored){
+                if (!$category_stored) {
                     $new_partner_category = new PartnerCategory();
                     $new_partner_category->id_partner = $id_partner;
                     $new_partner_category->id_category = $value;
                     $new_partner_category->color = '66c1ee';
                     $new_partner_category->save();
-
-                }else{
-                    if(!$category_stored->color) $category_stored->color = '66c1ee'; 
+                } else {
+                    if (!$category_stored->color) $category_stored->color = '66c1ee';
                     $category_stored->soft_delete = 0;
                     $category_stored->save();
                 }
-
             }
         }
 
@@ -653,55 +752,53 @@ class PartnerController extends Controller
         $data = Partner::where('email', $email)
             ->first();
         if (!$data) return ResultHelpers::errors('Data partner not found, please register first.', 400, false);
-        
-        if(Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5){
+
+        if (Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5) {
             $forgot_code = Str::random(25);
             $data->forgot_password = $forgot_code;
 
             require base_path("vendor/autoload.php");
             $mail = new PHPMailer(true);     // Passing `true` enables exceptions
-    
+
             try {
                 $mail->SMTPDebug = 0;
                 $mail->isSMTP();
-                $mail->Host = env('MAIL_HOST');             
+                $mail->Host = env('MAIL_HOST');
                 $mail->SMTPAuth = true;
-                $mail->Username = env('MAIL_USERNAME');   
-                $mail->Password = env('MAIL_PASSWORD');       
-                $mail->SMTPSecure = env('MAIL_ENCRYPTION');                  
-                $mail->Port = env('MAIL_PORT');                          
-    
+                $mail->Username = env('MAIL_USERNAME');
+                $mail->Password = env('MAIL_PASSWORD');
+                $mail->SMTPSecure = env('MAIL_ENCRYPTION');
+                $mail->Port = env('MAIL_PORT');
+
                 $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
                 $mail->addAddress($data->email);
                 $mail->addCC($data->email);
                 $mail->addBCC($data->email);
-    
-                $mail->isHTML(true);               
-    
+
+                $mail->isHTML(true);
+
                 $mail->Subject = 'Kyue Mailer';
                 $mail->Body = '  
                     <body>
                     <h1>Click link below to change your password account</h1>
                     <p>--------------------------------------------------------------</p>
-                    <p>'.env("PARTNER_URL").'/forgot-password?u='.$data->email.'&c='.$forgot_code.'</p>
+                    <p>' . env("PARTNER_URL") . '/forgot-password?u=' . $data->email . '&c=' . $forgot_code . '</p>
                     </body>
                 ';
-    
+
                 // $mail->AltBody = plain text version of email body;
-    
-                if( !$mail->send() ) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
-                else  {
+
+                if (!$mail->send()) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+                else {
                     $data->save();
                     return ResultHelpers::success('Email has been sent.', 200, true);
                 }
-    
             } catch (Exception $e) {
                 return ResultHelpers::errors('Message could not be sent.', 400, false);
             }
-
-        }else{
+        } else {
             $timeToWaiting = 5 - (int)Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at));
-            return ResultHelpers::errors('Please wait '.$timeToWaiting.' minutes to resend forgot password email again.', 400, false);
+            return ResultHelpers::errors('Please wait ' . $timeToWaiting . ' minutes to resend forgot password email again.', 400, false);
         }
     }
 
@@ -749,8 +846,8 @@ class PartnerController extends Controller
         $code = $requestData['code'] ?? null;
 
         $data = Partner::where('forgot_password', $code)->first();
-        if(!$data) return ResultHelpers::errors('Partner with that code forgot password is not found.', 400, false);
-        
+        if (!$data) return ResultHelpers::errors('Partner with that code forgot password is not found.', 400, false);
+
         return ResultHelpers::success($data, 200, true);
     }
 
@@ -811,13 +908,13 @@ class PartnerController extends Controller
             ->first();
         if (!$data) return ResultHelpers::errors('Data partner not found, please register first.', 400, false);
 
-        if($data->forgot_password == $code) {
+        if ($data->forgot_password == $code) {
             $password = Hash::make($new_password);
             $data->forgot_password = null;
             $data->password = $password;
             $data->save();
         } else return ResultHelpers::errors('Code was invalid.', 400, false);
-            
+
         return ResultHelpers::success('Password has been changed.', 200, true);
     }
 
@@ -879,15 +976,15 @@ class PartnerController extends Controller
         $data = Partner::find($id_partner);
         if (!$data) return ResultHelpers::errors('Data partner not found, please register first.', 400, false);
 
-        if($hear_about_kyue){
+        if ($hear_about_kyue) {
             foreach ($hear_about_kyue as $key => $value) {
                 $hear_about = PartnerHearAbout::where('id_partner', $id_partner)
                     ->where('hear_about_kyue', 'LIKE', $value)
                     ->first();
 
-                if($hear_about){
+                if ($hear_about) {
                     $hear_about->soft_delete = 0;
-                }else{
+                } else {
                     $hear_about = new PartnerHearAbout();
                     $hear_about->id_partner = $id_partner;
                     $hear_about->hear_about_kyue = $value;
@@ -897,7 +994,7 @@ class PartnerController extends Controller
         }
 
         $data->status = 3;
-            
+
         return ResultHelpers::success('Hear about kyue has been saved.', 200, true);
     }
 
@@ -967,7 +1064,7 @@ class PartnerController extends Controller
         $expired = Carbon::now()->endOfDay();
 
         $auth_token = new AuthenticationToken();
-        $auth_token->user_auth = "partner-".$data->id_partner;
+        $auth_token->user_auth = "partner-" . $data->id_partner;
         $auth_token->token = $str_token;
         $auth_token->expired = $expired;
         $auth_token->save();

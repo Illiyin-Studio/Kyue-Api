@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
+use Illuminate\Validation\ValidationException;
 
 use App\Models\Partner;
 use App\Models\Staff;
@@ -17,7 +18,49 @@ use App\Models\PartnerCategory;
 use App\Models\Review;
 
 class PartnerStaffController extends Controller
-{
+{ /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+    /**
+     * @OA\Get(
+     *      path="/partner-staff/show-all",
+     *      operationId="showAllPartnerStaff",
+     *      tags={"Partner Staff"},
+     *      summary="Show All Partner Staff",
+     *      description="Returns Partner Staff Data",
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function showAll()
+    {
+        try {
+            $staff = Staff::where('soft_delete', 0)->get();
+            if (count($staff) === 0) {
+                throw ValidationException::withMessages([
+                    'error' => 'Staff data is null',
+                ]);
+            }
+            return ResultHelpers::success($staff, 200, true);
+        } catch (ValidationException $e) {
+            return ResultHelpers::errors($e->getMessage(), 200, true);
+        }
+    }
+
+
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
@@ -120,28 +163,28 @@ class PartnerStaffController extends Controller
         $specialization = $requestData['specialization'] ?? null;
 
         $data = Staff::select([
-                'id_staff',
-                'id_partner',
-                'name',
-                'description',
-                'position',
-                'star_rating',
-                'profile_icon',
-            ])
+            'id_staff',
+            'id_partner',
+            'name',
+            'description',
+            'position',
+            'star_rating',
+            'profile_icon',
+        ])
             ->find($id_staff);
-        
-        if(!$data) {
-            if(!$id_partner) return ResultHelpers::errors('ID Partner is required for new data.', 400, false);
-            if(!$name) return ResultHelpers::errors('Name is required for new data.', 400, false);
-            if(!$email) return ResultHelpers::errors('Email is required for new data.', 400, false);
-            if(!$position) return ResultHelpers::errors('Position is required for new data.', 400, false);
-            if(!$description) return ResultHelpers::errors('Description is required for new data.', 400, false);
+
+        if (!$data) {
+            if (!$id_partner) return ResultHelpers::errors('ID Partner is required for new data.', 400, false);
+            if (!$name) return ResultHelpers::errors('Name is required for new data.', 400, false);
+            if (!$email) return ResultHelpers::errors('Email is required for new data.', 400, false);
+            if (!$position) return ResultHelpers::errors('Position is required for new data.', 400, false);
+            if (!$description) return ResultHelpers::errors('Description is required for new data.', 400, false);
 
             $staff_email = Staff::where('email', $email)
                 ->where('id_partner', $id_partner)
                 ->first();
 
-            if($staff_email) return ResultHelpers::errors('Email is already used.', 400, false);
+            if ($staff_email) return ResultHelpers::errors('Email is already used.', 400, false);
             $data = new Staff();
         }
 
@@ -152,31 +195,30 @@ class PartnerStaffController extends Controller
         $description && $data->description = $description;
         $data->save();
 
-        if($profile_icon){
+        if ($profile_icon) {
             try {
-                if($data->profile_icon) Storage::disk('public')->delete($data->icon);
+                if ($data->profile_icon) Storage::disk('public')->delete($data->icon);
                 $image_64 = $profile_icon; //your base64 encoded data
 
                 $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];   // .jpg .png .pdf
 
-                $replace = substr($image_64, 0, strpos($image_64, ',')+1); 
+                $replace = substr($image_64, 0, strpos($image_64, ',') + 1);
 
                 // find substring fro replace here eg: data:image/png;base64,
 
-                $image = str_replace($replace, '', $image_64); 
+                $image = str_replace($replace, '', $image_64);
 
-                $image = str_replace(' ', '+', $image); 
-                $image = str_replace('svg+xml', 'svg', $image); 
+                $image = str_replace(' ', '+', $image);
+                $image = str_replace('svg+xml', 'svg', $image);
 
-                $image_name = Carbon::now()->timestamp.'-'.Str::random(10).'.'.$extension;
-                $image_path = 'staff_profile/'.$image_name;
-                $image_path = str_replace('svg+xml', 'svg', $image_path); 
+                $image_name = Carbon::now()->timestamp . '-' . Str::random(10) . '.' . $extension;
+                $image_path = 'staff_profile/' . $image_name;
+                $image_path = str_replace('svg+xml', 'svg', $image_path);
 
                 Storage::disk('public')->put($image_path, base64_decode($image));
 
                 $data->profile_icon = $image_path;
                 $data->save();
-
             } catch (\Throwable $th) {
                 // throw $th;
             }
@@ -187,12 +229,12 @@ class PartnerStaffController extends Controller
             ->orderBy('number_of_week', 'ASC')
             ->first();
 
-        $day = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-        $short_day = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+        $day = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        $short_day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-        if(!$staff_availability){
-            for($i = 0; $i < 7; $i++){
-                if($i >= 1 && $i <= 6){
+        if (!$staff_availability) {
+            for ($i = 0; $i < 7; $i++) {
+                if ($i >= 1 && $i <= 6) {
                     $status = 0;
                 }
 
@@ -208,13 +250,13 @@ class PartnerStaffController extends Controller
             }
         }
 
-        if($availability_days){
+        if ($availability_days) {
             foreach ($availability_days as $key => $value) {
                 $new_availability = StaffAvailability::where('id_staff', $data->id_staff)
                     ->where('short_day', $value)
                     ->first();
-                
-                if($new_availability){
+
+                if ($new_availability) {
                     $availability_start_time[$key] && $new_availability->start_time = $availability_start_time[$key];
                     $availability_end_time[$key] && $new_availability->end_time = $availability_end_time[$key];
                     $availability_status[$key] && $new_availability->status = $availability_status[$key];
@@ -223,16 +265,16 @@ class PartnerStaffController extends Controller
             }
         }
 
-        if($specialization){
+        if ($specialization) {
             foreach ($specialization as $key => $value) {
                 $partner_category = PartnerCategory::where('partner_category.id_partner', $id_partner)
                     ->find($value);
-                if($partner_category){
+                if ($partner_category) {
                     $new_specialization = StaffSpecialization::where('id_partner_category', $value)
                         ->where('id_staff', $data->id_staff)
                         ->first();
 
-                    if(!$new_specialization) StaffSpecialization::create([
+                    if (!$new_specialization) StaffSpecialization::create([
                         'id_partner_category' => $value,
                         'id_staff' => $data->id_staff,
                     ]);
@@ -243,6 +285,62 @@ class PartnerStaffController extends Controller
         return ResultHelpers::success($data, 200, true);
     }
 
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/partner-staff/update-status",
+     *      operationId="updateStatusPartnerStaff",
+     *      tags={"Partner Staff"},
+     *      summary="Update Status active the partner staff",
+     *      description="Returns message status",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_staff is required",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_staff", type="int", example="1")
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function updateStatus(Request $request)
+    {
+        $requestData = $request->only([
+            'id_staff',
+        ]);
+
+        $id = $requestData['id_staff'] ?? null;
+        $staff = Staff::where('id_staff', $id)->first();
+        $message = '';
+        if (!$staff) return ResultHelpers::errors('Staff data not found.', 400, false);
+        if ($staff->soft_delete == 0) {
+            $staff->soft_delete = 1;
+            $message = 'Staff has been deactivated';
+        } else if ($staff->soft_delete == 1) {
+            $staff->soft_delete = 0;
+            $message = 'Staff Success Activated.';
+        }
+        $staff->save();
+        return ResultHelpers::success($message, 200, true);
+    }
 
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -289,7 +387,7 @@ class PartnerStaffController extends Controller
 
         $partner = Partner::where('soft_delete', 0)
             ->find($id_partner);
-        if(!$partner) return ResultHelpers::errors('Partner data not found.', 400, false);
+        if (!$partner) return ResultHelpers::errors('Partner data not found.', 400, false);
 
         $data = Staff::where('soft_delete', 0)
             ->where('id_partner', $id_partner)
@@ -351,28 +449,28 @@ class PartnerStaffController extends Controller
         $id_staff = $requestData['id_staff'] ?? null;
 
         $data = Staff::select([
-                'id_staff',
-                'id_partner',
-                'name',
-                'description',
-                'position',
-                'star_rating',
-                'profile_icon',
-            ])
+            'id_staff',
+            'id_partner',
+            'name',
+            'description',
+            'position',
+            'star_rating',
+            'profile_icon',
+        ])
             ->find($id_staff);
-        if(!$data) return ResultHelpers::errors('Partner data not found.', 400, false);
+        if (!$data) return ResultHelpers::errors('Partner data not found.', 400, false);
 
         $staff_availability = StaffAvailability::where('soft_delete', 0)
             ->where('id_staff', $id_staff)
             ->orderBy('number_of_week', 'ASC')
             ->first();
 
-        $day = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-        $short_day = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+        $day = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        $short_day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-        if(!$staff_availability){
-            for($i = 0; $i < 7; $i++){
-                if($i >= 1 && $i <= 6){
+        if (!$staff_availability) {
+            for ($i = 0; $i < 7; $i++) {
+                if ($i >= 1 && $i <= 6) {
                     $start_time = '12:00';
                     $end_time = '16:00';
                     $status = 1;
