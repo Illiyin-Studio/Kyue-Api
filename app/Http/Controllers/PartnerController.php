@@ -50,7 +50,7 @@ class PartnerController extends Controller
     public function showAll()
     {
         try {
-            $partner = Partner::where('soft_delete', 0)->get();
+            $partner = Partner::get();
 
             if (count($partner) === 0) {
                 throw ValidationException::withMessages([
@@ -59,7 +59,7 @@ class PartnerController extends Controller
             }
             return ResultHelpers::success($partner, 200, true);
         } catch (ValidationException $e) {
-            return ResultHelpers::errors($e->getMessage(), 200, true);
+            return ResultHelpers::errors($e->getMessage(), 400, false);
         }
     }
 

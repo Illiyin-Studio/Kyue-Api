@@ -48,7 +48,7 @@ class PartnerStaffController extends Controller
     public function showAll()
     {
         try {
-            $staff = Staff::where('soft_delete', 0)->get();
+            $staff = Staff::get();
             if (count($staff) === 0) {
                 throw ValidationException::withMessages([
                     'error' => 'Staff data is null',
@@ -56,7 +56,7 @@ class PartnerStaffController extends Controller
             }
             return ResultHelpers::success($staff, 200, true);
         } catch (ValidationException $e) {
-            return ResultHelpers::errors($e->getMessage(), 200, true);
+            return ResultHelpers::errors($e->getMessage(), 400, false);
         }
     }
 

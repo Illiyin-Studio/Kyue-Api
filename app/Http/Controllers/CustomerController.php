@@ -50,7 +50,7 @@ class CustomerController extends Controller
     public function showAll()
     {
         try {
-            $customers = Customer::where('soft_delete', 0)->get();
+            $customers = Customer::get();
 
             if (count($customers) === 0) {
                 throw ValidationException::withMessages([
@@ -59,7 +59,7 @@ class CustomerController extends Controller
             }
             return ResultHelpers::success($customers, 200, true);
         } catch (ValidationException $e) {
-            return ResultHelpers::errors($e->getMessage(), 200, true);
+            return ResultHelpers::errors($e->getMessage(), 400, false);
         }
     }
 

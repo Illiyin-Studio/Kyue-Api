@@ -48,7 +48,7 @@ class BookingController extends Controller
     public function showAll()
     {
         try {
-            $booking = Booking::where('soft_delete', 0)->get();
+            $booking = Booking::get();
             if (count($booking) === 0) {
                 throw ValidationException::withMessages([
                     'error' => 'Booking data is null',
@@ -56,7 +56,7 @@ class BookingController extends Controller
             }
             return ResultHelpers::success($booking, 200, true);
         } catch (ValidationException $e) {
-            return ResultHelpers::errors($e->getMessage(), 200, true);
+            return ResultHelpers::errors($e->getMessage(), 400, false);
         }
     }
 
