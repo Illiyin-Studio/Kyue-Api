@@ -10,6 +10,8 @@ use Carbon\Carbon;
 
 use App\Models\Admin;
 use App\Models\AuthenticationToken;
+use Exception;
+use PHPMailer\PHPMailer\PHPMailer;
 
 class AdministratorController extends Controller
 {
@@ -70,11 +72,10 @@ class AdministratorController extends Controller
         $password = $requestData['password'] ?? null;
         $soft_delete = $requestData['soft_delete'] ?? null;
 
-        if($id_admin != null){
+        if ($id_admin != null) {
             $data = Admin::find($id_admin);
             if (!$data) return ResultHelpers::errors('Data administrator not found.', 400, false);
-
-        }else{
+        } else {
             if (!$email) return ResultHelpers::errors('Email must filled for new data.', 400, false);
             if (!$username) return ResultHelpers::errors('Username must filled for new data.', 400, false);
             if (!$password) return ResultHelpers::errors('Password must filled for new data', 400, false);
@@ -84,7 +85,7 @@ class AdministratorController extends Controller
                 ->first();
 
             if ($usedData) return ResultHelpers::errors('Email or Username is already in use.', 400, false);
-            
+
             $data = new Admin();
         }
 
@@ -164,7 +165,7 @@ class AdministratorController extends Controller
         $expired = Carbon::now()->endOfDay();
 
         $auth_token = new AuthenticationToken();
-        $auth_token->user_auth = "administrator-".$data->id_admin;
+        $auth_token->user_auth = "administrator-" . $data->id_admin;
         $auth_token->token = $str_token;
         $auth_token->expired = $expired;
         $auth_token->save();
@@ -219,5 +220,214 @@ class AdministratorController extends Controller
             ->get();
 
         return ResultHelpers::success($data, 200, true);
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/administrator/forgot-password/request",
+     *      operationId="forgotPasswordRequestAdmin",
+     *      tags={"Administrator"},
+     *      summary="Request email sent for forgot password Admin",
+     *      description="Returns admin data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>Email</b> can be filled by email to resend forgot password code",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="email", type="string", example="solikin@test.co"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function forgotPasswordRequest(Request $request)
+    {
+        $requestData = $request->only([
+            'email',
+        ]);
+
+        $email = $requestData['email'] ?? null;
+        if (!$email) return ResultHelpers::errors('Email must filled.', 400, false);
+
+        $data = Admin::where('email', $email)
+            ->first();
+        if (!$data) return ResultHelpers::errors('Data Administrator not found, please register first.', 400, false);
+
+        if (Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at)) >= 5) {
+            $forgot_code = Str::random(25);
+            $data->forgot_password = $forgot_code;
+
+            require base_path("vendor/autoload.php");
+            $mail = new PHPMailer(true);     // Passing `true` enables exceptions
+
+            try {
+                $mail->SMTPDebug = 0;
+                $mail->isSMTP();
+                $mail->Host = env('MAIL_HOST');
+                $mail->SMTPAuth = true;
+                $mail->Username = env('MAIL_USERNAME');
+                $mail->Password = env('MAIL_PASSWORD');
+                $mail->SMTPSecure = env('MAIL_ENCRYPTION');
+                $mail->Port = env('MAIL_PORT');
+
+                $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
+                $mail->addAddress($data->email);
+                $mail->addCC($data->email);
+                $mail->addBCC($data->email);
+
+                $mail->isHTML(true);
+
+                $mail->Subject = 'Kyue Mailer';
+                $mail->Body = '  
+                    <body>
+                    <h1>Click link below to change your password account</h1>
+                    <p>--------------------------------------------------------------</p>
+                    <p>' . env("PARTNER_URL") . '/forgot-password?u=' . $data->email . '&c=' . $forgot_code . '</p>
+                    </body>
+                ';
+
+                // $mail->AltBody = plain text version of email body;
+
+                if (!$mail->send()) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+                else {
+                    $data->save();
+                    return ResultHelpers::success('Email has been sent.', 200, true);
+                }
+            } catch (Exception $e) {
+                return ResultHelpers::errors('Message could not be sent.', 400, false);
+            }
+        } else {
+            $timeToWaiting = 5 - (int)Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at));
+            return ResultHelpers::errors('Please wait ' . $timeToWaiting . ' minutes to resend forgot password email again.', 400, false);
+        }
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/administrator/forgot-password/check-code",
+     *      operationId="forgotPasswordCheckCodeAdmin",
+     *      tags={"Administrator"},
+     *      summary="Check code forgot password administrator",
+     *      description="Returns forgot password administrator data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - code is required",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="code", type="string", example="codeforgotpassword"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function forgotPasswordCheckCode(Request $request)
+    {
+        $requestData = $request->only([
+            'code',
+        ]);
+
+        $code = $requestData['code'] ?? null;
+
+        $data = Admin::where('forgot_password', $code)->first();
+        if (!$data) return ResultHelpers::errors('Partner with that code forgot password is not found.', 400, false);
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/administrator/forgot-password/submit",
+     *      operationId="forgotPasswordSubmitAdministrator",
+     *      tags={"Administrator"},
+     *      summary="Submit forgot password with code administrator",
+     *      description="Returns administrator data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>Email</b>, <b>Code</b>, and <b>Password</b> is required.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="email", type="string", example="solikin@test.co"),
+     *              @OA\Property(property="code", type="string", example="aMsaLz31dsa)31ewq@1sdf^$kjsdnf)(#)"),
+     *              @OA\Property(property="new_password", type="string", example="solikin"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function forgotPasswordSubmit(Request $request)
+    {
+        $requestData = $request->only([
+            'email',
+            'code',
+            'new_password',
+        ]);
+
+        $email = $requestData['email'] ?? null;
+        $code = $requestData['code'] ?? null;
+        $new_password = $requestData['new_password'] ?? null;
+        if (!$email) return ResultHelpers::errors('Email must filled.', 400, false);
+        if (!$code) return ResultHelpers::errors('Code must filled.', 400, false);
+        if (!$new_password) return ResultHelpers::errors('New Password must filled.', 400, false);
+
+        $data = Admin::where('email', $email)
+            ->first();
+        if (!$data) return ResultHelpers::errors('Data partner not found, please register first.', 400, false);
+
+        if ($data->forgot_password == $code) {
+            $password = Hash::make($new_password);
+            $data->forgot_password = null;
+            $data->password = $password;
+            $data->save();
+        } else return ResultHelpers::errors('Code was invalid.', 400, false);
+
+        return ResultHelpers::success('Password has been changed.', 200, true);
     }
 }

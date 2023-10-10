@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminDashboardController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -20,7 +21,8 @@ use App\Http\Controllers\PartnerDashboardController;
 use App\Http\Controllers\PartnerWalletController;
 use App\Http\Controllers\PartnerStaffController;
 use App\Http\Controllers\MollieController;
-
+use App\Http\Controllers\RevenueController;
+use App\Http\Controllers\WithdrawController;
 
 /*
 |--------------------------------------------------------------------------
@@ -34,6 +36,9 @@ use App\Http\Controllers\MollieController;
 */
 
 Route::post('/administrator/login', [AdministratorController::class, 'login'])->name('administrator--login');
+Route::post('/administrator/forgot-password/request', [AdministratorController::class, 'forgotPasswordRequest'])->name('administrator--forgot-password-request');
+Route::post('/administrator/forgot-password/check-code', [AdministratorController::class, 'forgotPasswordCheckCode'])->name('administrator--forgot-password-check-code');
+Route::post('/administrator/forgot-password/submit', [AdministratorController::class, 'forgotPasswordSubmit'])->name('administrator--forgot-password-submit');
 
 Route::get('/customer/show-all', [CustomerController::class, 'showAll'])->name('customer--show-all');
 Route::post('/customer/update-status', [CustomerController::class, 'UpdateStatus'])->name('customer--update-status');
@@ -83,6 +88,11 @@ Route::post('/countries-cities/search-city', [CountriesCitiesController::class, 
 Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/administrator/store', [AdministratorController::class, 'store'])->name('administrator--store');
     Route::get('/administrator/show', [AdministratorController::class, 'show'])->name('administrator--show');
+
+    Route::get('/admin-dashboard/summary', [AdminDashboardController::class,  'summary'])->name('admin-dashboard--summary');
+    Route::post('/admin-dashboard/booking-list-month', [AdminDashboardController::class,  'bookingListMonth'])->name('admin-dashboard--booking-list-month');
+    Route::post('/admin-dashboard/revenue-list-month', [AdminDashboardController::class,  'revenueListMonth'])->name('admin-dashboard--revenue-list-month');
+    Route::post('/admin-dashboard/customer-by-status', [AdminDashboardController::class,  'customerByStatus'])->name('admin-dashboard--customer-by-status');
 
     Route::post('/customer/show', [CustomerController::class, 'show'])->name('customer--show');
     Route::post('/customer/change-password', [CustomerController::class, 'changePassword'])->name('customer--change-password');
@@ -149,12 +159,19 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/partner-wallet/approve-withdraw', [PartnerWalletController::class, 'approveWithdraw'])->name('partner-wallet--approve-withdraw');
     Route::post('/partner-wallet/reject-withdraw', [PartnerWalletController::class, 'rejectWithdraw'])->name('partner-wallet--reject-withdraw');
 
+    Route::get('/partner-staff/show-all', [PartnerStaffController::class, 'showAll'])->name('partner-staff--show-all');
     Route::post('/partner-staff/store', [PartnerStaffController::class, 'store'])->name('partner-staff--store');
+    Route::post('/partner-staff/update-status', [PartnerStaffController::class, 'updateStatus'])->name('partner-staff--update-status');
     Route::post('/partner-staff/list', [PartnerStaffController::class, 'list'])->name('partner-staff--list');
     Route::post('/partner-staff/details', [PartnerStaffController::class, 'details'])->name('partner-staff--details');
 
+    Route::get('/revenue/show-all', [RevenueController::class, 'showAll'])->name('revenue--show-all');
+    Route::post('/revenue/show', [RevenueController::class, 'show'])->name('revenue--show');
+    Route::get('/revenue/summary', [RevenueController::class, 'summary'])->name('revenue--summary');
 
     Route::post('/mollie/payment', [MollieController::class, 'payment'])->name('mollie--payment');
+
+    Route::get('/withdraw/show-all', [WithdrawController::class, 'showAll'])->name('withdraw-show-all');
 });
 Route::get('/mollie/success', [MollieController::class, 'success'])->name('mollie--success');
 ///////////////////////////////////////////////////////////////////////////////////////////

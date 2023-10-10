@@ -48,7 +48,7 @@ class BookingController extends Controller
     public function showAll()
     {
         try {
-            $booking = Booking::get();
+            $booking = Booking::orderBy('updated_at', 'desc')->get();;
             if (count($booking) === 0) {
                 throw ValidationException::withMessages([
                     'error' => 'Booking data is null',
@@ -104,8 +104,8 @@ class BookingController extends Controller
 
         $uuid = $requestData['uuid'] ?? null;
 
-        $data = Booking::where('soft_delete', 0)->where('uuid', $uuid)->first();
-        if (!$data) return ResultHelpers::errors('Customer data not found.', 400, false);
+        $data = Booking::where('uuid', $uuid)->first();
+        if (!$data) return ResultHelpers::errors('Booking data not found.', 400, false);
 
         return ResultHelpers::success($data, 200, true);
     }

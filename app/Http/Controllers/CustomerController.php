@@ -50,7 +50,7 @@ class CustomerController extends Controller
     public function showAll()
     {
         try {
-            $customers = Customer::get();
+            $customers = Customer::orderBy('updated_at', 'desc')->get();;
 
             if (count($customers) === 0) {
                 throw ValidationException::withMessages([

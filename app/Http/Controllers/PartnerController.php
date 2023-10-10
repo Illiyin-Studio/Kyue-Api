@@ -50,7 +50,7 @@ class PartnerController extends Controller
     public function showAll()
     {
         try {
-            $partner = Partner::get();
+            $partner = Partner::orderBy('updated_at', 'desc')->get();;
 
             if (count($partner) === 0) {
                 throw ValidationException::withMessages([

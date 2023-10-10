@@ -48,7 +48,7 @@ class PartnerStaffController extends Controller
     public function showAll()
     {
         try {
-            $staff = Staff::get();
+            $staff = Staff::orderBy('updated_at', 'desc')->get();
             if (count($staff) === 0) {
                 throw ValidationException::withMessages([
                     'error' => 'Staff data is null',
