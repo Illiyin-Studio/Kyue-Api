@@ -12,6 +12,7 @@ use App\Models\Partner;
 use App\Models\PartnerService;
 use App\Models\Staff;
 use App\Models\Booking;
+use App\Models\BookingService;
 use App\Models\TransactionHistory;
 
 class PartnerHomepageController extends Controller
@@ -485,7 +486,7 @@ class PartnerHomepageController extends Controller
                 DB::raw('DATE_FORMAT(booking.datetime, "%Y-%m-%d") as formatted_datetime')
             ])
             ->with(['Customer','ManyBookingService.OnePartnerService'])
-            ->orderBy('id_booking', 'DESC')
+            ->orderBy('booking.datetime', 'DESC')
             ->get();
         
         return ResultHelpers::success($data, 200, true);
@@ -506,7 +507,12 @@ class PartnerHomepageController extends Controller
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
-     *              @OA\Property(property="id_booking", type="number", format="integer", example="1"),
+     *              @OA\Property(
+     *                  property="id_booking",
+     *                  type="array",
+     *                  example={1, 2, 3},
+     *                  @OA\Items(type="number", format="integer"),
+     *              ),
      *          )
      *      ),
      *      @OA\Response(
@@ -534,12 +540,68 @@ class PartnerHomepageController extends Controller
         ]);
 
         $id_booking = $requestData['id_booking'] ?? null;
-        $data = Booking::find($id_booking);
-        if (!$data) return ResultHelpers::errors('Booking data not found.', 400, false);
 
-        $data->notification = 2;
-        $data->save();
+        if($id_booking){
+            Booking::whereIn('id_booking', $id_booking)
+                ->update([
+                    'notification' => 2
+                ]);
+        }
         
         return ResultHelpers::success('Booking notification was read successful.', 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/partner-homepage/read-all-notification",
+     *      operationId="readAllNotificationPartnerHomepage",
+     *      tags={"Partner Homepage"},
+     *      summary="Show read all notification partner homepage",
+     *      description="Returns read all notification partner homepage data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>id_partner</b> is required.
+                    <br> - Notification (1: Unread, 2: Already Read)",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_partner", type="number", format="integer", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function readAllNotification(Request $request)
+    {
+        $requestData = $request->only([
+            'id_partner',
+        ]);
+
+        $id_partner = $requestData['id_partner'] ?? null;
+        $partner = Partner::find($id_partner);
+        if (!$partner) return ResultHelpers::errors('Partner data not found.', 400, false);
+
+        Booking::where('id_partner', $id_partner)
+            ->update([
+                'notification' => 2
+            ]);
+        
+        return ResultHelpers::success('All booking notification was read successful.', 200, true);
     }
 }
