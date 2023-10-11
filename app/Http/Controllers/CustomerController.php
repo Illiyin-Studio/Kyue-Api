@@ -1061,16 +1061,7 @@ class CustomerController extends Controller
 
         $uuid = $requestData['uuid'] ?? null;
 
-        $data = Customer::where('soft_delete', 0)
-            ->select([
-                'fullname',
-                'email',
-                'phone',
-                'birth',
-                'profile_icon',
-            ])
-            ->where('uuid', $uuid)
-            ->first();
+        $data = Customer::where('soft_delete', 0)->where('uuid', $uuid)->first();
         if (!$data) return ResultHelpers::errors('Customer data not found.', 400, false);
 
         return ResultHelpers::success($data, 200, true);

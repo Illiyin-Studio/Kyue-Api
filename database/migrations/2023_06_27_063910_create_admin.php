@@ -16,7 +16,6 @@ return new class extends Migration
             $table->string('email');
             $table->string('username');
             $table->string('password');
-            $table->string('forgot_password')->nullable();
 
             $table->smallInteger('soft_delete')->default(0);
             $table->timestamps();
