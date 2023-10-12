@@ -50,6 +50,14 @@ class Booking extends Model
         );
     }
 
+    public function Partner(): HasOne
+    {
+        return $this->hasOne(Partner::class, 'id_partner', 'id_partner')
+        ->select(
+            'id_partner','email','company_name','address','fullname','profile_icon'
+        );
+    }
+
     public function MyReview(): HasOne
     {
         return $this->hasOne(
