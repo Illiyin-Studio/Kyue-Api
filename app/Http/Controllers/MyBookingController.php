@@ -61,13 +61,14 @@ class MyBookingController extends Controller
         if (!$id_customer) return ResultHelpers::errors('ID Partner is required.', 400, false);
 
 
-        $upcoming = Booking::with(['Partner','BookingService','MyReview.ReviewAsset'])
+        $upcoming = Booking::with(['Partner','Staff','BookingService','MyReview.ReviewAsset'])
             ->where('id_customer', $id_customer)
             ->where('status', '<=', 2)
             ->select([
                 'id_booking',
                 'id_customer',
                 'id_partner',
+                'id_staff',
                 'datetime',
                 'end_datetime',
                 'comment',
@@ -79,13 +80,14 @@ class MyBookingController extends Controller
             ])
             ->get();
         
-        $previous = Booking::with(['Partner','BookingService','MyReview.ReviewAsset'])
+        $previous = Booking::with(['Partner','Staff','BookingService','MyReview.ReviewAsset'])
             ->where('id_customer', $id_customer)
             ->where('status', '>', 2)
             ->select([
                 'id_booking',
                 'id_customer',
                 'id_partner',
+                'id_staff',
                 'datetime',
                 'end_datetime',
                 'comment',

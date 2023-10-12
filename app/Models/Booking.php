@@ -26,7 +26,7 @@ class Booking extends Model
             'id_booking',
             'id_partner_service',
             'id_booking',
-            'id_booking',
+            'id_partner_service',
         )->select([
             'partner_service.id_partner_service',
             'partner_service.name_service',
