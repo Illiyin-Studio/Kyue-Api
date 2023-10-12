@@ -64,6 +64,55 @@ class PartnerController extends Controller
     }
 
 
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/partner/show",
+     *      operationId="showPartner",
+     *      tags={"Partner"},
+     *      summary="Show partner",
+     *      description="Returns partner data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>id_partner</b> is required.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_partner", type="string", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function show(Request $request)
+    {
+        $requestData = $request->only([
+            'id_partner',
+        ]);
+
+        $id_partner = $requestData['id_partner'] ?? null;
+
+        $data = Partner::find($id_partner);
+        if (!$data) return ResultHelpers::errors('Partner data not found.', 400, false);
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**

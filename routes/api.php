@@ -53,6 +53,7 @@ Route::post('/customer/forgot-password/check-code', [CustomerController::class, 
 Route::post('/customer/forgot-password/submit', [CustomerController::class, 'forgotPasswordSubmit'])->name('customer--forgot-password-submit');
 
 Route::get('/partner/show-all', [PartnerController::class, 'showAll'])->name('partner--show-all');
+Route::post('/partner/show', [PartnerController::class, 'show'])->name('partner--show');
 Route::post('/partner/store', [PartnerController::class, 'store'])->name('partner--store');
 Route::post('/partner/update-status', [PartnerController::class, 'updateStatus'])->name('partner--update-status');
 Route::post('/partner/check-token', [PartnerController::class, 'checkToken'])->name('partner--check-token');
