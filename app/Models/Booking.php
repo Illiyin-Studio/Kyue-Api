@@ -26,7 +26,7 @@ class Booking extends Model
             'id_booking',
             'id_partner_service',
             'id_booking',
-            'id_booking',
+            'id_partner_service',
         )->select([
             'partner_service.id_partner_service',
             'partner_service.name_service',
@@ -47,6 +47,14 @@ class Booking extends Model
         return $this->hasOne(Customer::class, 'id_customer', 'id_customer')
         ->select(
             'id_customer','fullname','email','phone','birth','profile_icon'
+        );
+    }
+
+    public function Partner(): HasOne
+    {
+        return $this->hasOne(Partner::class, 'id_partner', 'id_partner')
+        ->select(
+            'id_partner','email','company_name','address','fullname','profile_icon'
         );
     }
 

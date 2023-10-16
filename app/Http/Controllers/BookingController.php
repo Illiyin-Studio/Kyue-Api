@@ -274,6 +274,7 @@ class BookingController extends Controller
             }
         }
 
+        !$data->uuid && $data->uuid = Str::uuid()->toString();
         $id_customer && $data->id_customer = $id_customer;
         $id_partner && $data->id_partner = $id_partner;
         $id_staff && $data->id_staff = $id_staff;

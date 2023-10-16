@@ -3,6 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Support\Facades\Storage;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
@@ -12,7 +15,7 @@ class Partner extends Model
     protected $primaryKey = 'id_partner';
     protected $fillable = [
         'id_partner', 'uuid', 'email', 'company_name', 'address', 'postcode', 'city', 'country', 'fullname',
-        'phone', 'birth', 'password', 'latitude', 'longitude', 'balance', 'star_rating', 'status', 'email_code',
+        'phone', 'birth', 'password', 'latitude', 'longitude', 'balance', 'star_rating', 'status', 'email_code', 'profile_icon',
         'forgot_password', 'token', 'soft_delete'
     ];
 
@@ -49,6 +52,20 @@ class Partner extends Model
             'id_booking',   // Foreign key on the related model (Review)
             'id_partner',   // Local key on the current model (Partner)
             'id_booking'    // Local key on the intermediate model (Booking)
+        );
+    }
+    protected function ProfileIcon(): Attribute
+    {
+        if (property_exists((object)$this->attributes, 'profile_icon')) {
+            if ($this->attributes['profile_icon']) {
+                return Attribute::make(
+                    get: fn ($value) => Storage::disk('public')->url($this->attributes['profile_icon']),
+                );
+            } else return Attribute::make(
+                get: fn ($value) => null,
+            );
+        } else return Attribute::make(
+            get: fn ($value) => null,
         );
     }
 }
