@@ -2190,6 +2190,47 @@
                 }
             }
         },
+        "/partner/reviews": {
+            "post": {
+                "tags": [
+                    "Partner"
+                ],
+                "summary": "Show partner Reviews",
+                "description": "Returns partner Reviews data",
+                "operationId": "showPartnerReviews",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>id_partner</b> is required.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_partner": {
+                                        "type": "string",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/partner/email-verification/request": {
             "post": {
                 "tags": [

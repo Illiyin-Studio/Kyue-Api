@@ -17,6 +17,8 @@ use App\Models\PartnerCategory;
 use App\Models\PartnerHearAbout;
 use App\Models\Categories;
 use App\Models\AuthenticationToken;
+use App\Models\Booking;
+use App\Models\Review;
 
 class PartnerController extends Controller
 {
@@ -113,6 +115,57 @@ class PartnerController extends Controller
     }
 
 
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/partner/reviews",
+     *      operationId="showPartnerReviews",
+     *      tags={"Partner"},
+     *      summary="Show partner Reviews",
+     *      description="Returns partner Reviews data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>id_partner</b> is required.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_partner", type="string", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function reviews(Request $request)
+    {
+        $requestData = $request->only([
+            'id_partner'
+        ]);
+
+        $id_partner = $requestData['id_partner'] ?? null;
+        if (!$id_partner) return ResultHelpers::errors('id_partner field required', 400, false);
+
+        $partner = Partner::find($id_partner);
+        if (!$partner) return ResultHelpers::errors('partner not found', 400, false);
+
+        $partnerReviews = $partner->AllReviews;
+        count($partnerReviews) ? $partnerReviews = $partner->AllReviews : $partnerReviews = 'Reviews is empty';
+        return ResultHelpers::success($partnerReviews, 200, true);
+    }
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
