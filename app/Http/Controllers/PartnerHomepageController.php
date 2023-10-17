@@ -178,7 +178,7 @@ class PartnerHomepageController extends Controller
 
         $data = Booking::where('soft_delete', 0)
             ->select([
-                'id_booking','id_customer','id_staff','datetime','end_datetime','comment',
+                'id_booking','uuid','id_customer','id_staff','datetime','end_datetime','comment',
                 'total_payment','status','booking_code','payment_type','payment_ref',
                 DB::raw('DATE_FORMAT(booking.datetime, "%Y-%m-%d") as formatted_datetime')
             ])
