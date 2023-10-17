@@ -60,7 +60,7 @@ class Booking extends Model
 
     public function MyReview(): HasOne
     {
-        return $this->hasOne(Review::class, 'id_booking','id_customer')
+        return $this->hasOne(Review::class, 'id_booking','id_booking')
         ->select(
             'id_review','id_customer','id_booking','star_rating','comment'
         );
