@@ -448,16 +448,8 @@ class PartnerStaffController extends Controller
 
         $id_staff = $requestData['id_staff'] ?? null;
 
-        $data = Staff::select([
-            'id_staff',
-            'id_partner',
-            'name',
-            'description',
-            'position',
-            'star_rating',
-            'profile_icon',
-        ])
-            ->find($id_staff);
+        $data = Staff::find($id_staff);
+        
         if (!$data) return ResultHelpers::errors('Partner data not found.', 400, false);
 
         $staff_availability = StaffAvailability::where('soft_delete', 0)
