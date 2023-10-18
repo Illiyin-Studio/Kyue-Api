@@ -47,8 +47,9 @@ class BookingController extends Controller
      */
     public function showAll()
     {
+
         try {
-            $booking = Booking::orderBy('updated_at', 'desc')->get();;
+            $booking = Booking::with('BookingService')->orderBy('updated_at', 'desc')->get();
             if (count($booking) === 0) {
                 throw ValidationException::withMessages([
                     'error' => 'Booking data is null',
@@ -58,6 +59,56 @@ class BookingController extends Controller
         } catch (ValidationException $e) {
             return ResultHelpers::errors($e->getMessage(), 400, false);
         }
+    }
+
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/booking/show-with-service",
+     *      operationId="showBookingWithService",
+     *      tags={"Booking"},
+     *      summary="Show Booking With Service",
+     *      description="Returns booking with service data data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>id_booking</b> is required.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_booking", type="string", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function showWithService(Request $request)
+    {
+        $requestData = $request->only(['id_booking']);
+        $id_booking = $requestData['id_booking'] ?? null;
+        if (!$id_booking) return ResultHelpers::errors('id_booking is required', 400, false);
+
+        $booking = Booking::with('BookingService')->find($id_booking);
+
+        if (!$booking) return ResultHelpers::errors('booking not found', 400, false);
+
+        return ResultHelpers::success($booking, 200, true);
     }
 
 
@@ -105,7 +156,7 @@ class BookingController extends Controller
         $uuid = $requestData['uuid'] ?? null;
 
         $data = Booking::where('uuid', $uuid)
-            ->with(['Customer','Staff','ManyBookingService.OnePartnerService'])
+            ->with(['Customer', 'Staff', 'ManyBookingService.OnePartnerService'])
             ->first();
         if (!$data) return ResultHelpers::errors('Booking data not found.', 400, false);
 

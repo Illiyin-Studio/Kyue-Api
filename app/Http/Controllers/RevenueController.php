@@ -129,43 +129,33 @@ class RevenueController extends Controller
      *      )
      * )
      */
-    public function summary(Request $request)
+    public function summary()
     {
         $summaryRevenue = [
             'week' => '',
             'month' => '',
-            'year' => ''
+            'year' => '',
+            'total_revenue' => ''
         ];
 
-        //get revenue current week
-        $currentWeekStartDate = Carbon::now()->startOfWeek();
-        $currentWeekEndDate = Carbon::now()->endOfWeek();
-        $weekRevenue = Booking::where('soft_delete', 0)->whereBetween('created_at', [$currentWeekStartDate, $currentWeekEndDate])->pluck('total_payment');
-        $totalWeek = 0;
-        foreach ($weekRevenue as $item) {
-            $totalWeek += $item;
-        }
-        $summaryRevenue['week'] =  $totalWeek;
+        $timePeriods = [
+            'week' => [Carbon::now()->startOfWeek(), Carbon::now()->endOfWeek()],
+            'month' => [Carbon::now()->startOfMonth(), Carbon::now()->endOfMonth()],
+            'year' => [Carbon::now()->startOfYear(), Carbon::now()->endOfYear()]
+        ];
 
+        $totalRevenue = 0;
+        foreach ($timePeriods as $period => $dates) {
+            $revenue = Booking::where('soft_delete', 0)
+                ->whereBetween('created_at', $dates)
+                ->sum('total_payment');
 
-        //get revenue current month
-        $currentMonthStartDate = Carbon::now()->startOfMonth();
-        $currentMonthEndDate = Carbon::now()->endOfMonth();
-        $monthRevenue = Booking::where('soft_delete', 0)->whereBetween('created_at', [$currentMonthStartDate, $currentMonthEndDate])->pluck('total_payment');
-        $totalMont = 0;
-        foreach ($monthRevenue as $item) {
-            $totalMont += $item;
+            $summaryRevenue[$period] = $revenue;
+            $totalRevenue += $revenue;
         }
-        $summaryRevenue['month'] =  $totalMont;
 
-        //get revenue current year
-        $currentYear = Carbon::now()->year;
-        $yearlyRevenue = Booking::where('soft_delete', 0)->whereYear('created_at', $currentYear)->pluck('total_payment');
-        $totalYear = 0;
-        foreach ($yearlyRevenue as $item) {
-            $totalYear += $item;
-        }
-        $summaryRevenue['year'] =  $totalYear;
+        $summaryRevenue['total_revenue'] = $totalRevenue;
+
         return ResultHelpers::success($summaryRevenue, 200, true);
     }
 }
