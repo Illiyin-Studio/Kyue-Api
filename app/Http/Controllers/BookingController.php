@@ -111,6 +111,53 @@ class BookingController extends Controller
         return ResultHelpers::success($booking, 200, true);
     }
 
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/booking/show-with-customer",
+     *      operationId="showBookingWithCustomer",
+     *      tags={"Booking"},
+     *      summary="Show Booking With Customer",
+     *      description="Returns booking with customer data data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>id_booking</b> is required.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_booking", type="string", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function showWithCustomer(Request $request)
+    {
+        $requestData = $request->only(['id_booking']);
+
+        $id_booking = $requestData['id_booking'] ?? null;
+        if (!$id_booking) return ResultHelpers::errors('id_booking required', 400, false);
+
+        $booking = Booking::with('Customer')->find($id_booking);
+        if (!$booking)  return ResultHelpers::errors('booking not found', 400, false);
+        return ResultHelpers::errors($booking, 200, true);
+    }
+
 
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
