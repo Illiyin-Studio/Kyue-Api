@@ -155,7 +155,7 @@ class BookingController extends Controller
 
         $booking = Booking::with('Customer')->find($id_booking);
         if (!$booking)  return ResultHelpers::errors('booking not found', 400, false);
-        return ResultHelpers::errors($booking, 200, true);
+        return ResultHelpers::success($booking, 200, true);
     }
 
 
