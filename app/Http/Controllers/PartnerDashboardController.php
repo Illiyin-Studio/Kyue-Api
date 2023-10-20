@@ -355,7 +355,7 @@ class PartnerDashboardController extends Controller
                 ->count();
 
             $value['total_popularity'] = $total_popularity;
-            $value['percentage'] = round(($total_popularity / $total_service) * 100);
+            $value['percentage'] = $total_popularity !== 0 ? round(($total_popularity / $total_service) * 100) : 0;
         }
         
         $data['total_service'] = $total_service;
