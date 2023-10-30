@@ -201,7 +201,8 @@ class AdminDashboardController extends Controller
 
         foreach ($bookingList as $month => $value) {
             $monthNumber = array_search($month, array_keys($bookingList)) + 1;
-            $totalPayment = Booking::where('soft_delete', 0)->whereYear('created_at', $year)
+            $totalPayment = Booking::where('soft_delete', 0)
+                ->whereYear('created_at', $year)
                 ->whereMonth('created_at', $monthNumber)
                 ->sum('total_payment');
             $bookingList[$month] = $totalPayment;
@@ -216,14 +217,18 @@ class AdminDashboardController extends Controller
      *      path="/admin-dashboard/customer-by-status",
      *      operationId="customerByStatus",
      *      tags={"Admin Dashboard"},
-     *      summary="Show customer data by status",
+     *      summary="Show yearly customer data by status",
      *      description="Returns customer data by status",
      *      @OA\RequestBody(
-     *          description="<b>Note:</b><br> - <b>year</b> is required",
+     *          description="<b>Note:</b><br> - empty the <b>status</b> parameter to show all customer <br>
+                - <b>year</b> is required
+                - status : <b>active</b> = customer active data,<br>
+                <b>nonactive</b> = customer nonactive data",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
-     *              @OA\Property(property="status", type="string", example="active/nonactive"),
+     *              @OA\Property(property="year", type="int", example="2023"),
+     *              @OA\Property(property="status", type="string", example="active"),
      *          )
      *      ),
      *      @OA\Response(
@@ -252,16 +257,43 @@ class AdminDashboardController extends Controller
             'status',
         ]);
         $status = $requestData['status'] ?? null;
-        if (!$status) return ResultHelpers::errors('Status field is required.', 400, false);
-        $status = 0;
-        if ($requestData['status'] == 'active') {
+        $year = $requestData['year'] ?? null;
+
+        if ($status == 'active') {
             $status = 0;
-        } else if ($requestData['status'] == 'nonactive') {
+        } else if ($status == 'nonactive') {
             $status = 1;
-        } else {
-            return ResultHelpers::errors('status value must be active or nonactive', 400, false);
         }
-        $customer = Customer::where('soft_delete', $status)->get();
-        return ResultHelpers::success($customer, 200, true);
+
+        $bookingList = [
+            'January' =>  '',
+            'February' => '',
+            'March' => '',
+            'April' => '',
+            'May' => '',
+            'June' => '',
+            'July' => '',
+            'August' => '',
+            'September' => '',
+            'October' => '',
+            'November' => '',
+            'December' => ''
+        ];
+
+        foreach ($bookingList as $month => $value) {
+            $monthNumber = array_search($month, array_keys($bookingList)) + 1;
+            if (!empty($status)) {
+                $totalPayment = Booking::where('soft_delete', $status)
+                    ->whereYear('created_at', $year)
+                    ->whereMonth('created_at', $monthNumber)
+                    ->sum('total_payment');
+                $bookingList[$month] = $totalPayment;
+            } else {
+                $totalPayment = Booking::whereMonth('created_at', $monthNumber)->sum('total_payment');
+                $bookingList[$month] = $totalPayment;
+            }
+        }
+
+        return ResultHelpers::success($bookingList, 200, true);
     }
 }

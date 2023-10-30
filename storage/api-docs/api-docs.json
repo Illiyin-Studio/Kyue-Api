@@ -126,19 +126,23 @@
                 "tags": [
                     "Admin Dashboard"
                 ],
-                "summary": "Show customer data by status",
+                "summary": "Show yearly customer data by status",
                 "description": "Returns customer data by status",
                 "operationId": "customerByStatus",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - <b>year</b> is required",
+                    "description": "<b>Note:</b><br> - empty the <b>status</b> parameter to show all customer <br>\n                - <b>year</b> is required\n                - status : <b>active</b> = customer active data,<br>\n                <b>nonactive</b> = customer nonactive data",
                     "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
                                 "properties": {
+                                    "year": {
+                                        "type": "integer",
+                                        "example": "2023"
+                                    },
                                     "status": {
                                         "type": "string",
-                                        "example": "active/nonactive"
+                                        "example": "active"
                                     }
                                 },
                                 "type": "object"
