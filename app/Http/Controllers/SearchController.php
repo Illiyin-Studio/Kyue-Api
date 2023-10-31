@@ -27,8 +27,7 @@ class SearchController extends Controller
      *      summary="Show with search",
      *      description="Returns with search data",
      *      @OA\RequestBody(
-     *          description="<b>Note:</b><br> - <b>city</b> is required.
-                    <br> - Default limit: 4",
+     *          description="<b>Note:</b><br> - Default limit: 4",
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
@@ -66,7 +65,6 @@ class SearchController extends Controller
         $city = $requestData['city'] ?? null;
         $search = $requestData['search'] ?? null;
         $limit = $requestData['limit'] ?? 4;
-        if (!$city) return ResultHelpers::errors('City is required.', 400, false);
 
         $partner = Partner::where('partner.soft_delete', 0)
             ->select([
@@ -92,13 +90,6 @@ class SearchController extends Controller
             ->groupBy('id_partner')
             ->limit($limit)
             ->get();
-
-        foreach ($partner as $key => $value) {
-            if($value->icon){
-                $url_icon = Storage::disk('public')->url($value->icon);
-                $value['icon'] = $url_icon;
-            }
-        }
 
         $service = PartnerService::where('name_service', 'LIKE', "%$search%")
             ->select([

@@ -80,11 +80,6 @@ class PartnerSettingsController extends Controller
             ->find($id_partner);
         if(!$data) return ResultHelpers::errors('Partner data not found.', 400, false);
 
-        if($data->profile_icon){
-            $url_icon = Storage::disk('public')->url($data->profile_icon);
-            $data['profile_icon'] = $url_icon;
-        }
-
         $partner_images = PartnerImages::where('soft_delete', 0)
             ->where('id_partner', $id_partner)
             ->select([
