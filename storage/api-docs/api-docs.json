@@ -166,6 +166,30 @@
                 }
             }
         },
+        "/admin-notifications/show-all": {
+            "get": {
+                "tags": [
+                    "Admin Notifications"
+                ],
+                "summary": "Show All admin notifications",
+                "description": "<b>Note:</b><br> - <b>status</b> : 0 = unread, 1 = readed",
+                "operationId": "showAllAdminNotifications",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/administrator/store": {
             "post": {
                 "tags": [
@@ -4790,7 +4814,7 @@
                 "description": "Returns with search data",
                 "operationId": "search",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - <b>city</b> is required.\n                    <br> - Default limit: 4",
+                    "description": "<b>Note:</b><br> - Default limit: 4",
                     "required": true,
                     "content": {
                         "application/json": {

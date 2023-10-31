@@ -5,6 +5,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\AdministratorController;
+use App\Http\Controllers\AdminNotificationsController;
 use App\Http\Controllers\HomepageController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\BookingController;
@@ -23,6 +24,7 @@ use App\Http\Controllers\PartnerStaffController;
 use App\Http\Controllers\MollieController;
 use App\Http\Controllers\RevenueController;
 use App\Http\Controllers\WithdrawController;
+use App\Models\AdminNotifications;
 
 /*
 |--------------------------------------------------------------------------
@@ -96,9 +98,12 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/admin-dashboard/revenue-list-month', [AdminDashboardController::class,  'revenueListMonth'])->name('admin-dashboard--revenue-list-month');
     Route::post('/admin-dashboard/customer-by-status', [AdminDashboardController::class,  'customerByStatus'])->name('admin-dashboard--customer-by-status');
 
+    Route::get('/admin-notifications/show-all', [AdminNotificationsController::class, 'showAll'])->name('admin-notifications--show-all');
+
     Route::post('/customer/show', [CustomerController::class, 'show'])->name('customer--show');
     Route::post('/customer/change-password', [CustomerController::class, 'changePassword'])->name('customer--change-password');
     Route::post('/customer/change-profile-icon', [CustomerController::class, 'changeProfileIcon'])->name('customer--change-profile-icon');
+
 
     Route::post('/categories/store', [CategoriesController::class, 'store'])->name('categories--store');
     Route::post('/categories/show', [CategoriesController::class, 'show'])->name('categories--show');

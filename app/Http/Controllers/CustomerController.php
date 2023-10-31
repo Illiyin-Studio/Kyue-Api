@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Helpers\ResultHelpers;
+use App\Models\AdminNotifications;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -128,11 +129,14 @@ class CustomerController extends Controller
         $password = $requestData['password'] ?? null;
         $soft_delete = $requestData['soft_delete'] ?? null;
 
-        if ($id_customer) $data = Customer::find($id_customer);
-        else {
+        if ($id_customer) {
+            $data = Customer::find($id_customer);
+            $dataType = 'update';
+        } else {
             $data = Customer::where('email', $email)->first();
             if ($data) return ResultHelpers::errors('Customer with the email is already in use.', 400, false);
             $data = new Customer();
+            $dataType = 'add';
             $data->uuid = Str::uuid()->toString();
         }
 
@@ -206,6 +210,14 @@ class CustomerController extends Controller
         if ($data->status == 1) $data['new_user'] = true;
         else $data['new_user'] = false;
 
+        // add notifications admin
+        if ($dataType == 'add') {
+            $notification = new AdminNotifications();
+            $notification->status = 0;
+            $notification->name = 'New Customer';
+            $notification->description = 'New customers have registered';
+            $notification->save();
+        }
         return ResultHelpers::success($data, 200, true);
     }
 
