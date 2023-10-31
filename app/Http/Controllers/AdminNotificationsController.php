@@ -39,4 +39,7 @@ class AdminNotificationsController extends Controller
         $notifications = AdminNotifications::orderBy('updated_at', 'desc')->get();
         return ResultHelpers::success($notifications, 200, true);
     }
+
+
+    
 }
