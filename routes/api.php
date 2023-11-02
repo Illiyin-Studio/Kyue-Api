@@ -99,6 +99,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/admin-dashboard/customer-by-status', [AdminDashboardController::class,  'customerByStatus'])->name('admin-dashboard--customer-by-status');
 
     Route::get('/admin-notifications/show-all', [AdminNotificationsController::class, 'showAll'])->name('admin-notifications--show-all');
+    Route::get('/admin-notifications/read-all', [AdminNotificationsController::class, 'readAll'])->name('admin-notifications--read-all');
 
     Route::post('/customer/show', [CustomerController::class, 'show'])->name('customer--show');
     Route::post('/customer/change-password', [CustomerController::class, 'changePassword'])->name('customer--change-password');

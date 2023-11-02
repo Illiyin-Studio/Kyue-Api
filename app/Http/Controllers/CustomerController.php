@@ -794,6 +794,13 @@ class CustomerController extends Controller
             $data->save();
         } else return ResultHelpers::errors('Code was invalid.', 400, false);
 
+        // add notifications admin
+        $notification = new AdminNotifications();
+        $notification->status = 0;
+        $notification->name = 'Customer';
+        $notification->description = "customer $data->fullname has changed their password";
+        $notification->save();
+
         return ResultHelpers::success('Password has been changed.', 200, true);
     }
 
