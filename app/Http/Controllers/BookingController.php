@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Helpers\ResultHelpers;
+use App\Models\AdminNotifications;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
 use Mollie\Laravel\Facades\Mollie;
@@ -342,7 +343,10 @@ class BookingController extends Controller
         $id_partner_service = $requestData['id_partner_service'] ?? null;
 
         if ($id_booking) $data = Booking::find($id_booking);
-        else $data = new Booking();
+        else {
+            $data = new Booking();
+            $storeType = 'add';
+        }
         if (!$data) $data = new Booking();
 
         $customer = Customer::find($id_customer);
@@ -393,6 +397,15 @@ class BookingController extends Controller
 
         !$data->booking_code && $data->booking_code = Str::random(24);
         $data->save();
+
+        if ($storeType == 'add') {
+            // add notifications admin
+            $notification = new AdminNotifications();
+            $notification->status = 0;
+            $notification->name = 'Customer (Service Booked)';
+            $notification->description = " Customer Has Successfully Booked New Services.";
+            $notification->save();
+        }
 
         if ($id_partner_service) {
             BookingService::where('id_booking', $data->id_booking)

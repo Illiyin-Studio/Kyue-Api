@@ -670,6 +670,14 @@ class CustomerController extends Controller
                 if (!$mail->send()) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
                 else {
                     $data->save();
+
+                    // add notifications admin
+                    $notification = new AdminNotifications();
+                    $notification->status = 0;
+                    $notification->name = 'Customer (Password)';
+                    $notification->description = "Customer has requested a password reset.";
+                    $notification->save();
+
                     return ResultHelpers::success('Email has been sent.', 200, true);
                 }
             } catch (Exception $e) {
@@ -797,7 +805,7 @@ class CustomerController extends Controller
         // add notifications admin
         $notification = new AdminNotifications();
         $notification->status = 0;
-        $notification->name = 'Customer';
+        $notification->name = 'Customer (Password)';
         $notification->description = "customer $data->fullname has changed their password";
         $notification->save();
 

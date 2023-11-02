@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Helpers\ResultHelpers;
+use App\Models\AdminNotifications;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
@@ -61,7 +62,7 @@ class MyBookingController extends Controller
         if (!$id_customer) return ResultHelpers::errors('ID Partner is required.', 400, false);
 
 
-        $upcoming = Booking::with(['Partner','Staff','BookingService','MyReview.ReviewAsset','MyReview.Customer'])
+        $upcoming = Booking::with(['Partner', 'Staff', 'BookingService', 'MyReview.ReviewAsset', 'MyReview.Customer'])
             ->where('id_customer', $id_customer)
             ->where('status', '<=', 2)
             ->where('soft_delete', 0)
@@ -80,8 +81,8 @@ class MyBookingController extends Controller
                 'payment_ref',
             ])
             ->get();
-        
-        $previous = Booking::with(['Partner','Staff','BookingService','MyReview.ReviewAsset','MyReview.Customer'])
+
+        $previous = Booking::with(['Partner', 'Staff', 'BookingService', 'MyReview.ReviewAsset', 'MyReview.Customer'])
             ->where('id_customer', $id_customer)
             ->where('status', '>', 2)
             ->where('soft_delete', 0)
@@ -100,15 +101,15 @@ class MyBookingController extends Controller
                 'payment_ref',
             ])
             ->get();
-        
+
         $data['upcoming'] = $upcoming;
         $data['previous'] = $previous;
-        
+
         return ResultHelpers::success($data, 200, true);
     }
 
 
-    
+
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
@@ -175,15 +176,15 @@ class MyBookingController extends Controller
         if (!$comment) return ResultHelpers::errors('Comment is required.', 400, false);
 
         $booking = Booking::find($id_booking);
-        if(!$booking) return ResultHelpers::errors('Booking not found.', 400, false);
+        if (!$booking) return ResultHelpers::errors('Booking not found.', 400, false);
         $customer = Customer::find($id_customer);
-        if(!$customer) return ResultHelpers::errors('Customer not found.', 400, false);
+        if (!$customer) return ResultHelpers::errors('Customer not found.', 400, false);
 
         $data = Review::where('id_booking', $id_booking)
             ->where('id_customer', $id_customer)
             ->first();
 
-        if(!$data) $data = new Review();
+        if (!$data) $data = new Review();
         $id_booking && $data->id_booking = $id_booking;
         $id_customer && $data->id_customer = $id_customer;
         $star_rating && $data->star_rating = $star_rating;
@@ -191,13 +192,22 @@ class MyBookingController extends Controller
         $id_booking && $data->id_booking = $id_booking;
         $data->save();
 
-        if($assets != null){
-            if(count($assets) > 0){
+        $customer = Customer::find($id_booking);
+
+        // add notifications admin
+        $notification = new AdminNotifications();
+        $notification->status = 0;
+        $notification->name = 'Customer (Review Leaved)';
+        $notification->description = "Customer $customer->fullname has left a review.";
+        $notification->save();
+
+        if ($assets != null) {
+            if (count($assets) > 0) {
                 $review_asset = ReviewAsset::where('id_review', $data->id_review)
                     ->get();
 
                 foreach ($review_asset as $key => $value) {
-                    if($value && $value->asset_path) Storage::disk('public')->delete($value->asset_path);
+                    if ($value && $value->asset_path) Storage::disk('public')->delete($value->asset_path);
                     $value->delete();
                 }
             }
@@ -206,36 +216,35 @@ class MyBookingController extends Controller
                     $new_review_asset = new ReviewAsset();
                     $new_review_asset->id_review = $data->id_review;
                     $image_64 = $value; //your base64 encoded data
-    
+
                     $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];   // .jpg .png .pdf
-    
-                    $replace = substr($image_64, 0, strpos($image_64, ',')+1); 
-    
+
+                    $replace = substr($image_64, 0, strpos($image_64, ',') + 1);
+
                     // find substring fro replace here eg: data:image/png;base64,
-    
-                    $image = str_replace($replace, '', $image_64); 
-    
-                    $image = str_replace(' ', '+', $image); 
-                    $image = str_replace('svg+xml', 'svg', $image); 
-    
-                    $image_name = Carbon::now()->timestamp.'-'.Str::random(10).'.'.$extension;
-                    $image_path = 'review_assets/'.$image_name;
-                    $image_path = str_replace('svg+xml', 'svg', $image_path); 
-                    $image_path = str_replace('quicktime', 'mov', $image_path); 
-    
+
+                    $image = str_replace($replace, '', $image_64);
+
+                    $image = str_replace(' ', '+', $image);
+                    $image = str_replace('svg+xml', 'svg', $image);
+
+                    $image_name = Carbon::now()->timestamp . '-' . Str::random(10) . '.' . $extension;
+                    $image_path = 'review_assets/' . $image_name;
+                    $image_path = str_replace('svg+xml', 'svg', $image_path);
+                    $image_path = str_replace('quicktime', 'mov', $image_path);
+
                     Storage::disk('public')->put($image_path, base64_decode($image));
                     $asset_url = Storage::disk('public')->url($image_path);
 
                     $new_review_asset->asset_url = $asset_url;
                     $new_review_asset->asset_path = $image_path;
                     $new_review_asset->save();
-    
                 } catch (\Throwable $th) {
                     // throw $th;
                 }
             }
         }
-        
+
         return ResultHelpers::success('Leave review successful.', 200, true);
     }
 
@@ -294,28 +303,28 @@ class MyBookingController extends Controller
         if (!$datetime) return ResultHelpers::errors('Datetime is required.', 400, false);
 
         $data = Booking::find($id_booking);
-        if(!$data) return ResultHelpers::errors('Booking not found.', 400, false);
-        
-        if($datetime){
+        if (!$data) return ResultHelpers::errors('Booking not found.', 400, false);
+
+        if ($datetime) {
             $start = Carbon::parse($datetime);
-            if(!$start) $start = Carbon::now();
+            if (!$start) $start = Carbon::now();
             $start_format = $start->copy()->format('Y-m-d H:i');
 
             $booking_service = BookingService::where('id_booking', $id_booking)
                 ->where('soft_delete', 0)
                 ->get();
-    
+
             $counted_time = 0;
             $start_range_time_service = $start->copy();
             $end_range_time_service = $start_range_time_service->copy();
             foreach ($booking_service as $key => $value) {
                 $partner_service = PartnerService::find($value->id_partner_service);
-                if($partner_service){
+                if ($partner_service) {
                     $counted_time += $partner_service->duration;
                     $start_range_time_service = $end_range_time_service->copy();
                     $end_range_time_service = $start_range_time_service->copy()->addMinutes($partner_service->duration);
-                    $range_time_service = $start_range_time_service->copy()->format('H:i').' - '.$end_range_time_service->copy()->format('H:i');
-    
+                    $range_time_service = $start_range_time_service->copy()->format('H:i') . ' - ' . $end_range_time_service->copy()->format('H:i');
+
                     $value->range_time = $range_time_service;
                     $value->save();
                 }
@@ -327,7 +336,16 @@ class MyBookingController extends Controller
             $comment && $data->comment = $comment;
             $data->save();
         }
-        
+
+        $customer = Customer::find($data->id_customer);
+
+        // add notifications admin
+        $notification = new AdminNotifications();
+        $notification->status = 0;
+        $notification->name = 'Customer (Booking Rescheduled)';
+        $notification->description = "The booking from customer $customer->fullname has been rescheduled";
+        $notification->save();
+
         return ResultHelpers::success('Reschedule booking successful.', 200, true);
     }
 
@@ -381,11 +399,20 @@ class MyBookingController extends Controller
         if (!$id_booking) return ResultHelpers::errors('ID Booking is required.', 400, false);
 
         $data = Booking::find($id_booking);
-        if(!$data) return ResultHelpers::errors('Booking not found.', 400, false);
-        
+        if (!$data) return ResultHelpers::errors('Booking not found.', 400, false);
+
         $data->status = 4;
         $data->save();
-        
+
+        $customer = Customer::find($data->id_customer);
+
+        // add notifications admin
+        $notification = new AdminNotifications();
+        $notification->status = 0;
+        $notification->name = 'Customer (Booking Canceled)';
+        $notification->description = "Customer $customer->fullname has canceled the booking.";
+        $notification->save();
+
         return ResultHelpers::success('Cancel booking successful.', 200, true);
     }
 }
