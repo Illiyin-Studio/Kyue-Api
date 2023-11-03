@@ -304,6 +304,7 @@ class SearchController extends Controller
         $partner_images = PartnerImages::where('soft_delete', 0)
             ->where('id_partner', $partner->id_partner)
             ->select([
+                'id_partner_images',
                 'icon'
             ])
             ->get();
