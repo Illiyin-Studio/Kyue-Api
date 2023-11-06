@@ -575,7 +575,9 @@ class PartnerController extends Controller
      *              @OA\Property(property="fullname", type="string", example="Nihala Beauty"),
      *              @OA\Property(property="phone", type="string", example="+6289687058734"),
      *              @OA\Property(property="password", type="string", example="solikin"),
+     *              @OA\Property(property="birth", type="string", example="1998-08-18"),
      *              @OA\Property(property="soft_delete", type="int", example="0"),
+     *              @OA\Property(property="profile_icon", type="string", example="0"),
      *          )
      *      ),
      *      @OA\Response(
@@ -609,6 +611,7 @@ class PartnerController extends Controller
             'fullname',
             'phone',
             'password',
+            'birth',
             'soft_delete',
         ]);
 
@@ -622,6 +625,7 @@ class PartnerController extends Controller
         $fullname = $requestData['fullname'] ?? null;
         $phone = $requestData['phone'] ?? null;
         $password = $requestData['password'] ?? null;
+        $birth = $requestData['birth'] ?? null;
         $soft_delete = $requestData['soft_delete'] ?? null;
 
         if ($id_partner) $data = Partner::where('soft_delete', 0)->find($id_partner);
@@ -641,6 +645,7 @@ class PartnerController extends Controller
         $phone && $data->phone = $phone;
         $password && $password = Hash::make($password);
         $password && $data->password = $password;
+        $birth && $data->birth = $birth;
         $soft_delete != null && $data->soft_delete = $soft_delete;
         $data->token = null;
         $data->save();

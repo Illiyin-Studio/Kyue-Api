@@ -78,7 +78,7 @@ class PartnerSettingsController extends Controller
                 'countries.icon AS country_icon'
             ])
             ->find($id_partner);
-        if(!$data) return ResultHelpers::errors('Partner data not found.', 400, false);
+        if (!$data) return ResultHelpers::errors('Partner data not found.', 400, false);
 
         $partner_images = PartnerImages::where('soft_delete', 0)
             ->where('id_partner', $id_partner)
@@ -87,9 +87,9 @@ class PartnerSettingsController extends Controller
                 'icon'
             ])
             ->get();
-            
+
         foreach ($partner_images as $key => $value) {
-            if($value->icon){
+            if ($value->icon) {
                 $url_icon = Storage::disk('public')->url($value->icon);
                 $value['icon'] = $url_icon;
             }
@@ -145,35 +145,34 @@ class PartnerSettingsController extends Controller
         $id_partner = $requestData['id_partner'] ?? null;
         $profile_icon = $requestData['profile_icon'] ?? null;
 
-        if($id_partner) $data = Partner::where('soft_delete', 0)
+        if ($id_partner) $data = Partner::where('soft_delete', 0)
             ->find($id_partner);
-        if(!$data) return ResultHelpers::errors('Partner data not found.', 400, false);
+        if (!$data) return ResultHelpers::errors('Partner data not found.', 400, false);
 
-        if($profile_icon){
+        if ($profile_icon) {
             try {
-                if($data->profile_icon) Storage::disk('public')->delete($data->profile_icon);
+                if ($data->profile_icon) Storage::disk('public')->delete($data->profile_icon);
                 $image_64 = $profile_icon; //your base64 encoded data
 
                 $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];   // .jpg .png .pdf
 
-                $replace = substr($image_64, 0, strpos($image_64, ',')+1); 
+                $replace = substr($image_64, 0, strpos($image_64, ',') + 1);
 
                 // find substring fro replace here eg: data:image/png;base64,
 
-                $image = str_replace($replace, '', $image_64); 
+                $image = str_replace($replace, '', $image_64);
 
-                $image = str_replace(' ', '+', $image); 
-                $image = str_replace('svg+xml', 'svg', $image); 
+                $image = str_replace(' ', '+', $image);
+                $image = str_replace('svg+xml', 'svg', $image);
 
-                $image_name = Carbon::now()->timestamp.'-'.Str::random(10).'.'.$extension;
-                $image_path = 'partner_profile/'.$image_name;
-                $image_path = str_replace('svg+xml', 'svg', $image_path); 
+                $image_name = Carbon::now()->timestamp . '-' . Str::random(10) . '.' . $extension;
+                $image_path = 'partner_profile/' . $image_name;
+                $image_path = str_replace('svg+xml', 'svg', $image_path);
 
                 Storage::disk('public')->put($image_path, base64_decode($image));
 
                 $data->profile_icon = $image_path;
                 $data->save();
-
             } catch (\Throwable $th) {
                 // throw $th;
             }
@@ -238,7 +237,7 @@ class PartnerSettingsController extends Controller
         $phone = $requestData['phone'] ?? null;
         $birth = $requestData['birth'] ?? null;
 
-        if($id_partner) $data = Partner::where('soft_delete', 0)
+        if ($id_partner) $data = Partner::where('soft_delete', 0)
             ->select([
                 'id_partner',
                 'email',
@@ -256,14 +255,14 @@ class PartnerSettingsController extends Controller
                 'birth',
             ])
             ->first();
-        if(!$data) return ResultHelpers::errors('Partner data not found.', 400, false);
+        if (!$data) return ResultHelpers::errors('Partner data not found.', 400, false);
 
-        if($email){
+        if ($email) {
             $new_email = Partner::where('id_partner', '!=', $data->id_partner)
                 ->where('email', $email)
                 ->first();
 
-            if($new_email) return ResultHelpers::errors('The Email address is already in use.', 400, false);
+            if ($new_email) return ResultHelpers::errors('The Email address is already in use.', 400, false);
             $data->email = $email;
         }
 
@@ -294,6 +293,7 @@ class PartnerSettingsController extends Controller
      *              @OA\Property(property="address", type="string", example="16 Newgate Street, United Kingdom"),
      *              @OA\Property(property="postcode", type="string", example="1513151"),
      *              @OA\Property(property="country", type="string", example="Indonesia"),
+     *              @OA\Property(property="profile_icon", type="string", example="base64_image"),
      *          )
      *      ),
      *      @OA\Response(
@@ -322,6 +322,8 @@ class PartnerSettingsController extends Controller
             'address',
             'postcode',
             'country',
+            'email',
+            'profile_icon'
         ]);
 
         $id_partner = $requestData['id_partner'] ?? null;
@@ -329,8 +331,10 @@ class PartnerSettingsController extends Controller
         $address = $requestData['address'] ?? null;
         $postcode = $requestData['postcode'] ?? null;
         $country = $requestData['country'] ?? null;
+        $profile_icon = $requestData['profile_icon'] ?? null;
+        $email = $requestData['email'] ?? null;
 
-        if($id_partner) $data = Partner::where('soft_delete', 0)
+        if ($id_partner) $data = Partner::where('soft_delete', 0)
             ->select([
                 'id_partner',
                 'company_name',
@@ -348,19 +352,50 @@ class PartnerSettingsController extends Controller
                 'country',
             ])
             ->first();
-        if(!$data) return ResultHelpers::errors('Partner data not found.', 400, false);
+        if (!$data) return ResultHelpers::errors('Partner data not found.', 400, false);
 
-        if($country){
+        if ($country) {
             $countries = Countries::where('country', $country)
                 ->where('soft_delete', 0)
                 ->first();
-            if(!$countries) return ResultHelpers::errors('Countries not found.', 400, false);
+            if (!$countries) return ResultHelpers::errors('Countries not found.', 400, false);
             $data->country = $country;
         }
 
         $company_name && $data->company_name = $company_name;
         $address && $data->address = $address;
         $postcode && $data->postcode = $postcode;
+
+        if ($profile_icon) {
+            try {
+                if ($data->profile_icon) Storage::disk('public')->delete($data->profile_icon);
+                $image_64 = $profile_icon; //your base64 encoded data
+
+                $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];   // .jpg .png .pdf
+
+                $replace = substr($image_64, 0, strpos($image_64, ',') + 1);
+
+                // find substring fro replace here eg: data:image/png;base64,
+
+                $image = str_replace($replace, '', $image_64);
+
+                $image = str_replace(' ', '+', $image);
+                $image = str_replace('svg+xml', 'svg', $image);
+
+                $image_name = Carbon::now()->timestamp . '-' . Str::random(10) . '.' . $extension;
+                $image_path = 'partner_profile/' . $image_name;
+                $image_path = str_replace('svg+xml', 'svg', $image_path);
+
+                Storage::disk('public')->put($image_path, base64_decode($image));
+
+                $data->profile_icon = $image_path;
+                $data->save();
+            } catch (\Throwable $th) {
+                // throw $th;
+            }
+        }
+
+
         $data->save();
 
         return ResultHelpers::success($data, 200, true);
@@ -418,15 +453,15 @@ class PartnerSettingsController extends Controller
         $new_password = $requestData['new_password'] ?? null;
 
         $data = Partner::select([
-                'id_partner',
-                'password',
-            ])
+            'id_partner',
+            'password',
+        ])
             ->find($id_partner);
 
         if (!$data) return ResultHelpers::errors('Data Partner not found.', 400, false);
         $decrypt = Hash::check($current_password, $data->password);
         if (!$decrypt) return ResultHelpers::errors('Wrong current password.', 400, false);
-        
+
         $new_password && $new_password = Hash::make($new_password);
         $new_password && $data->password = $new_password;
         $data->save();
@@ -485,37 +520,36 @@ class PartnerSettingsController extends Controller
         $id_partner = $requestData['id_partner'] ?? null;
         $images = $requestData['images'] ?? null;
 
-        if($id_partner) $data = Partner::where('soft_delete', 0)
+        if ($id_partner) $data = Partner::where('soft_delete', 0)
             ->find($id_partner);
-        if(!$data) return ResultHelpers::errors('Partner data not found.', 400, false);
+        if (!$data) return ResultHelpers::errors('Partner data not found.', 400, false);
 
-        if($images){
+        if ($images) {
             foreach ($images as $key => $value) {
                 try {
                     $new_partner_image = new PartnerImages();
                     $new_partner_image->id_partner = $data->id_partner;
                     $image_64 = $value; //your base64 encoded data
-    
+
                     $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];   // .jpg .png .pdf
-    
-                    $replace = substr($image_64, 0, strpos($image_64, ',')+1); 
-    
+
+                    $replace = substr($image_64, 0, strpos($image_64, ',') + 1);
+
                     // find substring fro replace here eg: data:image/png;base64,
-    
-                    $image = str_replace($replace, '', $image_64); 
-    
-                    $image = str_replace(' ', '+', $image); 
-                    $image = str_replace('svg+xml', 'svg', $image); 
-    
-                    $image_name = Carbon::now()->timestamp.'-'.Str::random(10).'.'.$extension;
-                    $image_path = 'partner_images/'.$image_name;
-                    $image_path = str_replace('svg+xml', 'svg', $image_path); 
-    
+
+                    $image = str_replace($replace, '', $image_64);
+
+                    $image = str_replace(' ', '+', $image);
+                    $image = str_replace('svg+xml', 'svg', $image);
+
+                    $image_name = Carbon::now()->timestamp . '-' . Str::random(10) . '.' . $extension;
+                    $image_path = 'partner_images/' . $image_name;
+                    $image_path = str_replace('svg+xml', 'svg', $image_path);
+
                     Storage::disk('public')->put($image_path, base64_decode($image));
 
                     $new_partner_image->icon = $image_path;
                     $new_partner_image->save();
-    
                 } catch (\Throwable $th) {
                     // throw $th;
                 }
@@ -569,11 +603,11 @@ class PartnerSettingsController extends Controller
 
         $id_partner_images = $requestData['id_partner_images'] ?? null;
 
-        if($id_partner_images) $data = PartnerImages::where('soft_delete', 0)
+        if ($id_partner_images) $data = PartnerImages::where('soft_delete', 0)
             ->find($id_partner_images);
-        if(!$data) return ResultHelpers::errors('Partner Images data not found.', 400, false);
+        if (!$data) return ResultHelpers::errors('Partner Images data not found.', 400, false);
 
-        if($data->icon) Storage::disk('public')->delete($data->icon);
+        if ($data->icon) Storage::disk('public')->delete($data->icon);
         $data->delete();
 
         return ResultHelpers::success('Partner Images has been deleted.', 200, true);
@@ -624,18 +658,18 @@ class PartnerSettingsController extends Controller
 
         $partner = Partner::where('soft_delete', 0)
             ->find($id_partner);
-        if(!$partner) return ResultHelpers::errors('Partner data not found.', 400, false);
+        if (!$partner) return ResultHelpers::errors('Partner data not found.', 400, false);
 
         $partner_availability = PartnerAvailability::where('soft_delete', 0)
             ->where('id_partner', $id_partner)
             ->first();
 
-        $day = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-        $short_day = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+        $day = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        $short_day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-        if(!$partner_availability){
-            for($i = 0; $i < 7; $i++){
-                if($i >= 1 && $i <= 6){
+        if (!$partner_availability) {
+            for ($i = 0; $i < 7; $i++) {
+                if ($i >= 1 && $i <= 6) {
                     $start_time = '12:00';
                     $end_time = '16:00';
                     $status = 1;
@@ -738,13 +772,13 @@ class PartnerSettingsController extends Controller
             'status',
         ]);
 
-        
+
         $id_partner_availability = $requestData['id_partner_availability'] ?? null;
         $start_time = $requestData['start_time'] ?? null;
         $end_time = $requestData['end_time'] ?? null;
         $status = $requestData['status'] ?? null;
 
-        if($id_partner_availability){
+        if ($id_partner_availability) {
             try {
                 foreach ($id_partner_availability as $key => $value) {
                     PartnerAvailability::where('id_partner_availability', $value)

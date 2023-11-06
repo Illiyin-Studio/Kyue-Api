@@ -2673,6 +2673,10 @@
                                         "type": "string",
                                         "example": "solikin"
                                     },
+                                    "birth": {
+                                        "type": "string",
+                                        "example": "1998-08-18"
+                                    },
                                     "soft_delete": {
                                         "type": "integer",
                                         "example": "0"
@@ -3979,6 +3983,10 @@
                                     "country": {
                                         "type": "string",
                                         "example": "Indonesia"
+                                    },
+                                    "profile_icon": {
+                                        "type": "string",
+                                        "example": "base64_image"
                                     }
                                 },
                                 "type": "object"
