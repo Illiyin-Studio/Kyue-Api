@@ -59,7 +59,7 @@ class PartnerSettingsController extends Controller
         $id_partner = $requestData['id_partner'] ?? null;
 
         $data = Partner::where('partner.soft_delete', 0)
-            ->leftJoin('Countries', 'countries.country', '=', 'partner.country')
+            ->leftJoin('countries', 'countries.country', '=', 'partner.country')
             ->select([
                 'partner.id_partner',
                 'partner.email',
