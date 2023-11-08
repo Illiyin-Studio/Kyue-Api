@@ -8,6 +8,13 @@ class PartnerService extends Model
 {
     protected $table = 'partner_service';
     protected $primaryKey = 'id_partner_service';
-    protected $fillable = ['id_partner_service','name_service','id_partner_category','price','duration',
-        'description','soft_delete'];
+    protected $fillable = [
+        'id_partner_service', 'name_service', 'id_partner_category', 'price', 'duration',
+        'description', 'soft_delete'
+    ];
+
+    public function Staff() 
+    {
+        return $this->hasMany(Staff::class, 'id_partner_service');
+    }
 }

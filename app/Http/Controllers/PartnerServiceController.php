@@ -11,6 +11,7 @@ use App\Models\Partner;
 use App\Models\PartnerCategory;
 use App\Models\PartnerService;
 use App\Models\PartnerServiceEmployee;
+use App\Models\Staff;
 
 class PartnerServiceController extends Controller
 {
@@ -58,7 +59,19 @@ class PartnerServiceController extends Controller
         $partner = Partner::find($id_partner);
         if (!$partner) return ResultHelpers::errors('Partner data not found.', 400, false);
 
-        $data = PartnerCategory::where('soft_delete', 0)
+        // $data = PartnerCategory::where('soft_delete', 0)
+        //     ->where('id_partner', $id_partner)
+        //     ->select([
+        //         'id_partner_category',
+        //         'id_partner',
+        //         'id_category',
+        //         'color',
+        //     ])
+        //     ->with('Categories', 'PartnerService')
+        //     ->get();
+
+        $partnerCategories = PartnerCategory::where('soft_delete', 0)
+            ->with(['Categories', 'partnerServices'])
             ->where('id_partner', $id_partner)
             ->select([
                 'id_partner_category',
@@ -66,10 +79,26 @@ class PartnerServiceController extends Controller
                 'id_category',
                 'color',
             ])
-            ->with('Categories', 'PartnerService')
             ->get();
-        
-        return ResultHelpers::success($data, 200, true);
+
+        foreach ($partnerCategories as $category) {
+            foreach ($category->partnerServices as $service) {
+                $service->staff = Staff::where('id_partner', $id_partner)
+                    ->select([
+                        'id_staff',
+                        'name',
+                        'email',
+                        'position',
+                        'description',
+                        'star_rating',
+                        'profile_icon',
+                    ])
+                    ->where('soft_delete', 0)
+                    ->get();
+            }
+        }
+
+        return ResultHelpers::success($partnerCategories, 200, true);
     }
 
 
@@ -129,22 +158,22 @@ class PartnerServiceController extends Controller
         $id_category = $requestData['id_category'] ?? null;
         $color = $requestData['color'] ?? null;
 
-        if($id_partner){
+        if ($id_partner) {
             $partner = Partner::find($id_partner);
             if (!$partner) return ResultHelpers::errors('Partner data not found.', 400, false);
         }
 
-        if($id_partner_category) $data = PartnerCategory::find($id_partner_category);
+        if ($id_partner_category) $data = PartnerCategory::find($id_partner_category);
         else $data = PartnerCategory::where('id_partner', $id_partner)->where('id_category', $id_category)->first();
 
-        if(!$data) $data = new PartnerCategory();
+        if (!$data) $data = new PartnerCategory();
         $id_partner && $data->id_partner = $id_partner;
         $id_category && $data->id_category = $id_category;
         $color && $data->color = $color;
 
         !$data->color && $data->color = '66c1ee';
         $data->save();
-        
+
         return ResultHelpers::success($data, 200, true);
     }
 
@@ -219,15 +248,15 @@ class PartnerServiceController extends Controller
         $id_staff = $requestData['id_staff'] ?? null;
         $description = $requestData['description'] ?? null;
 
-        if($id_partner_category){
+        if ($id_partner_category) {
             $partner_category = PartnerCategory::find($id_partner_category);
             if (!$partner_category) return ResultHelpers::errors('Partner Category data not found.', 400, false);
         }
 
-        if($id_partner_service) $data = PartnerService::find($id_partner_service);
+        if ($id_partner_service) $data = PartnerService::find($id_partner_service);
         else $data = PartnerService::where('id_partner_category', $id_partner_category)->where('name_service', $name_service)->first();
 
-        if(!$data) $data = new PartnerService();
+        if (!$data) $data = new PartnerService();
         $id_partner_category && $data->id_partner_category = $id_partner_category;
         $name_service && $data->name_service = $name_service;
         $price && $data->price = $price;
@@ -235,7 +264,7 @@ class PartnerServiceController extends Controller
         $description && $data->description = $description;
         $data->save();
 
-        if($id_staff){
+        if ($id_staff) {
             PartnerServiceEmployee::where('id_partner_service', $data->id_partner_service)
                 ->delete();
 
@@ -246,7 +275,7 @@ class PartnerServiceController extends Controller
                 ]);
             }
         }
-        
+
         return ResultHelpers::success($data, 200, true);
     }
 }

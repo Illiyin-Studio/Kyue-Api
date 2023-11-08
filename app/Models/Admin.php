@@ -8,5 +8,5 @@ class Admin extends Model
 {
     protected $table = 'admin';
     protected $primaryKey = 'id_admin';
-    protected $fillable = ['id_admin','email','username','password','soft_delete'];
+    protected $fillable = ['id_admin', 'email', 'username', 'level', 'password', 'soft_delete'];
 }

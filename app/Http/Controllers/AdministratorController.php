@@ -27,6 +27,7 @@ class AdministratorController extends Controller
      *          description="<b>Note:</b><br> - Remove the id_admin object for create new data Administrator <b>or</b>
                     <br> - Fill in the id_admin object for update data Administrator
                     <br> - Empty object if you don't want to change data
+                    <br> - level ( 1 = superadmin, 2, admin viewer, 3 = admin editor )
                     <br> - soft_delete (0 = active, 1 = deleted)",
      *          required=true,
      *          @OA\JsonContent(
@@ -34,6 +35,7 @@ class AdministratorController extends Controller
      *              @OA\Property(property="id_admin", type="int", example="1"),
      *              @OA\Property(property="email", type="email", example="solikin@test.co"),
      *              @OA\Property(property="username", type="string", example="solikin"),
+     *              @OA\Property(property="level", type="int", example="2"),
      *              @OA\Property(property="password", type="string", example="solikin"),
      *              @OA\Property(property="soft_delete", type="int", example="0"),
      *          )
@@ -63,12 +65,14 @@ class AdministratorController extends Controller
             'email',
             'username',
             'password',
+            'level',
             'soft_delete',
         ]);
 
         $id_admin = $requestData['id_admin'] ?? null;
         $email = $requestData['email'] ?? null;
         $username = $requestData['username'] ?? null;
+        $level = $requestData['level'] ?? null;
         $password = $requestData['password'] ?? null;
         $soft_delete = $requestData['soft_delete'] ?? null;
 
@@ -91,6 +95,7 @@ class AdministratorController extends Controller
 
         $email && $data->email = $email;
         $username && $data->username = $username;
+        $username && $data->level = $level;
         $password && $password = Hash::make($password);
         $password && $data->password = $password;
         $soft_delete != null && $data->soft_delete = $soft_delete;
@@ -150,6 +155,7 @@ class AdministratorController extends Controller
             ->select([
                 'id_admin AS id',
                 'username',
+                'level',
                 'email',
                 'password',
             ])
@@ -215,6 +221,7 @@ class AdministratorController extends Controller
                 'id_admin',
                 'email',
                 'username',
+                'level',
                 'created_at',
             ])
             ->get();

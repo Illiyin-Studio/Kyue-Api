@@ -10,20 +10,20 @@ class PartnerCategory extends Model
 {
     protected $table = 'partner_category';
     protected $primaryKey = 'id_partner_category';
-    protected $fillable = ['id_partner_category','id_partner','id_category','color','soft_delete'];
+    protected $fillable = ['id_partner_category', 'id_partner', 'id_category', 'color', 'soft_delete'];
 
     public function Categories(): HasOne
     {
         return $this->hasOne(Categories::class, 'id_category', 'id_category')->select([
-            'id_category','category'
+            'id_category', 'category', 'icon'
         ]);
     }
 
-    public function PartnerService(): HasMany
+    public function partnerServices(): HasMany
     {
         return $this->hasMany(PartnerService::class, 'id_partner_category', 'id_partner_category')->select([
-            'id_partner_service','id_partner_category','name_service','price',
-            'duration','description'
+            'id_partner_service', 'id_partner_category', 'name_service', 'price',
+            'duration', 'description'
         ]);
     }
 }

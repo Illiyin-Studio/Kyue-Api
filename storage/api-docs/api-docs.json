@@ -2680,6 +2680,10 @@
                                     "soft_delete": {
                                         "type": "integer",
                                         "example": "0"
+                                    },
+                                    "profile_icon": {
+                                        "type": "string",
+                                        "example": "0"
                                     }
                                 },
                                 "type": "object"
