@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Helpers\ResultHelpers;
+use App\Models\Categories;
 use Illuminate\Support\Facades\Storage;
 use Carbon\Carbon;
 
@@ -59,17 +60,6 @@ class PartnerServiceController extends Controller
         $partner = Partner::find($id_partner);
         if (!$partner) return ResultHelpers::errors('Partner data not found.', 400, false);
 
-        // $data = PartnerCategory::where('soft_delete', 0)
-        //     ->where('id_partner', $id_partner)
-        //     ->select([
-        //         'id_partner_category',
-        //         'id_partner',
-        //         'id_category',
-        //         'color',
-        //     ])
-        //     ->with('Categories', 'PartnerService')
-        //     ->get();
-
         $partnerCategories = PartnerCategory::where('soft_delete', 0)
             ->with(['Categories', 'partnerServices'])
             ->where('id_partner', $id_partner)
@@ -83,18 +73,13 @@ class PartnerServiceController extends Controller
 
         foreach ($partnerCategories as $category) {
             foreach ($category->partnerServices as $service) {
-                $service->staff = Staff::where('id_partner', $id_partner)
+                $service->staff = Staff::where('partner_service_employee.soft_delete', 0)
+                    ->where('id_partner_service', $service->id_partner_service)
+                    ->join('partner_service_employee', 'staff.id_staff', '=', 'partner_service_employee.id_staff')
                     ->select([
-                        'id_staff',
-                        'name',
-                        'email',
-                        'position',
-                        'description',
-                        'star_rating',
-                        'profile_icon',
-                    ])
-                    ->where('soft_delete', 0)
-                    ->get();
+                        'staff.id_staff',
+                        'staff.profile_icon'
+                    ])->get();
             }
         }
 
