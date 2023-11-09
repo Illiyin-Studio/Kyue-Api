@@ -263,7 +263,7 @@
                 "description": "Returns administrator data",
                 "operationId": "storeAdministrator",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - Remove the id_admin object for create new data Administrator <b>or</b>\n                    <br> - Fill in the id_admin object for update data Administrator\n                    <br> - Empty object if you don't want to change data\n                    <br> - soft_delete (0 = active, 1 = deleted)",
+                    "description": "<b>Note:</b><br> - Remove the id_admin object for create new data Administrator <b>or</b>\n                    <br> - Fill in the id_admin object for update data Administrator\n                    <br> - Empty object if you don't want to change data\n                    <br> - level ( 1 = superadmin, 2, admin viewer, 3 = admin editor )\n                    <br> - soft_delete (0 = active, 1 = deleted)",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -280,6 +280,10 @@
                                     "username": {
                                         "type": "string",
                                         "example": "solikin"
+                                    },
+                                    "level": {
+                                        "type": "integer",
+                                        "example": "2"
                                     },
                                     "password": {
                                         "type": "string",

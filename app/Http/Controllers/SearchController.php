@@ -80,7 +80,7 @@ class SearchController extends Controller
             ])
             ->leftJoin('partner_category', 'partner.id_partner', '=', 'partner_category.id_partner')
             ->leftJoin('partner_service', 'partner_category.id_partner_category', '=', 'partner_service.id_partner_category')
-            ->where(function($q) use ($city, $search){
+            ->where(function ($q) use ($city, $search) {
                 $city && $q->where('partner.city', $city);
                 $search && $q->where(function ($q2) use ($search) {
                     $search && $q2->orWhere('partner.company_name', 'LIKE', "%$search%");
@@ -101,7 +101,7 @@ class SearchController extends Controller
 
         $data['service'] = $service;
         $data['partner'] = $partner;
-        
+
         return ResultHelpers::success($data, 200, true);
     }
 
@@ -172,19 +172,19 @@ class SearchController extends Controller
         $orderBy = "distance";
         $orderType = "ASC";
 
-        if($filter == 1){
+        if ($filter == 1) {
             $orderBy = "distance";
             $orderType = "ASC";
-        }else if($filter == 2){
+        } else if ($filter == 2) {
             $orderBy = "star_rating";
             $orderType = "DESC";
-        }else if($filter == 3){
+        } else if ($filter == 3) {
             $orderBy = "start_price";
             $orderType = "DESC";
-        }else if($filter == 4){
+        } else if ($filter == 4) {
             $orderBy = "start_price";
             $orderType = "ASC";
-        }else if($filter == 5){
+        } else if ($filter == 5) {
             $orderBy = "registered_date";
             $orderType = "DESC";
         }
@@ -206,11 +206,11 @@ class SearchController extends Controller
             ->leftJoin('partner_service', 'partner_category.id_partner_category', '=', 'partner_service.id_partner_category')
             ->selectRaw("( 3959 * acos( cos( radians($lat) ) * cos( radians( latitude ) ) * cos( radians( longitude ) - radians($lng) ) + sin( radians($lat) ) * sin( radians( latitude ) ) ) ) AS distance")
             ->selectRaw("min(partner_service.price) AS start_price")
-            ->where(function($q) use ($city, $search){
+            ->where(function ($q) use ($city, $search) {
                 $city && $q->where('partner.city', $city);
                 $search && $q->where('partner.company_name', 'LIKE', "%$search%");
             })
-            ->where(function($q) use ($min_price, $max_price){
+            ->where(function ($q) use ($min_price, $max_price) {
                 $min_price && $q->where('partner_service.price', '>=', $min_price);
                 $max_price && $q->where('partner_service.price', '<=', $max_price);
             })
@@ -219,12 +219,12 @@ class SearchController extends Controller
             ->get();
 
         foreach ($data as $key => $value) {
-            if($value->icon){
+            if ($value->icon) {
                 $url_icon = Storage::disk('public')->url($value->icon);
                 $value['icon'] = $url_icon;
             }
         }
-        
+
         return ResultHelpers::success($data, 200, true);
     }
 
@@ -277,7 +277,7 @@ class SearchController extends Controller
         $lng = $requestData['lng'] ?? null;
         $uuid = $requestData['uuid'] ?? null;
         if (!$lat || !$lng || !$uuid) return ResultHelpers::errors('Lat, Lng & UUID partner is required.', 400, false);
-        
+
         $partner = Partner::where('partner.soft_delete', 0)
             ->select([
                 'partner.id_partner',
@@ -296,7 +296,7 @@ class SearchController extends Controller
             ->first();
         if (!$partner) return ResultHelpers::errors('Partner data not found.', 400, false);
 
-        if($partner->profile_icon){
+        if ($partner->profile_icon) {
             $url_icon = Storage::disk('public')->url($partner->profile_icon);
             $partner['profile_icon'] = $url_icon;
         }
@@ -310,7 +310,7 @@ class SearchController extends Controller
             ->get();
 
         foreach ($partner_images as $key => $value) {
-            if($value->icon){
+            if ($value->icon) {
                 $url_icon = Storage::disk('public')->url($value->icon);
                 $value['icon'] = $url_icon;
             }
@@ -333,7 +333,7 @@ class SearchController extends Controller
 
         $partner['partner_images'] = $partner_images;
         $partner['review'] = $review;
-        
+
         return ResultHelpers::success($partner, 200, true);
     }
 
@@ -384,17 +384,17 @@ class SearchController extends Controller
         $history = $requestData['history'] ?? null;
         $id_customer = $requestData['id_customer'] ?? null;
         if (!$history || !$id_customer) return ResultHelpers::errors('ID Customer & History is required.', 400, false);
-        
+
         $data = HistorySearch::where('history', $history)
             ->where('id_customer', $id_customer)
             ->first();
 
-        if(!$data) $data = new HistorySearch();
+        if (!$data) $data = new HistorySearch();
         $data->history = $history;
         $data->id_customer = $id_customer;
         $data->soft_delete = 0;
         $data->save();
-        
+
         return ResultHelpers::success('History saved.', 200, true);
     }
 
@@ -442,14 +442,14 @@ class SearchController extends Controller
         $id_customer = $requestData['id_customer'] ?? null;
         $customer = Customer::find($id_customer);
         if (!$customer) return ResultHelpers::errors('Customer not found.', 400, false);
-        
+
         $data = HistorySearch::where('soft_delete', 0)
             ->where('id_customer', $id_customer)
             ->select([
-                'id_history_search','id_customer','history'
+                'id_history_search', 'id_customer', 'history'
             ])
             ->get();
-        
+
         return ResultHelpers::success($data, 200, true);
     }
 
@@ -496,13 +496,13 @@ class SearchController extends Controller
 
         $id_history_search = $requestData['id_history_search'] ?? null;
         if (!$id_history_search) return ResultHelpers::errors('ID History Search is required.', 400, false);
-        
+
         $data = HistorySearch::find($id_history_search);
-        if($data) {
+        if ($data) {
             $data->soft_delete = 1;
             $data->save();
         }
-        
+
         return ResultHelpers::success('History deleted.', 200, true);
     }
 
@@ -553,17 +553,17 @@ class SearchController extends Controller
         $id_partner = $requestData['id_partner'] ?? null;
         $id_customer = $requestData['id_customer'] ?? null;
         if (!$id_partner || !$id_customer) return ResultHelpers::errors('ID Customer & ID Partner is required.', 400, false);
-        
+
         $data = SavedService::where('id_partner', $id_partner)
             ->where('id_customer', $id_customer)
             ->first();
 
-        if(!$data) $data = new SavedService();
+        if (!$data) $data = new SavedService();
         $data->id_partner = $id_partner;
         $data->id_customer = $id_customer;
         $data->soft_delete = 0;
         $data->save();
-        
+
         return ResultHelpers::success('Service saved.', 200, true);
     }
 
@@ -613,16 +613,16 @@ class SearchController extends Controller
         $id_partner = $requestData['id_partner'] ?? null;
         $id_customer = $requestData['id_customer'] ?? null;
         if (!$id_partner || !$id_customer) return ResultHelpers::errors('ID Customer & ID Partner is required.', 400, false);
-        
+
         $data = SavedService::where('id_partner', $id_partner)
             ->where('id_customer', $id_customer)
             ->first();
 
-        if($data) {
+        if ($data) {
             $data->soft_delete = 1;
             $data->save();
         }
-        
+
         return ResultHelpers::success('Service removed.', 200, true);
     }
 
@@ -678,13 +678,14 @@ class SearchController extends Controller
 
         $customer = Customer::find($id_customer);
         if (!$customer) return ResultHelpers::errors('Customer not found.', 400, false);
-        
+
         $data = SavedService::where('saved_service.soft_delete', 0)
             ->where('saved_service.id_customer', $id_customer)
             ->leftJoin('partner', 'partner.id_partner', '=', 'saved_service.id_partner')
             ->select([
                 'saved_service.id_saved_service',
                 'saved_service.id_partner',
+                'partner.uuid',
                 'partner.company_name',
                 'partner.address',
                 'partner.star_rating',
@@ -692,7 +693,7 @@ class SearchController extends Controller
             ])
             ->selectRaw("( 3959 * acos( cos( radians($lat) ) * cos( radians( partner.latitude ) ) * cos( radians( partner.longitude ) - radians($lng) ) + sin( radians($lat) ) * sin( radians( partner.latitude ) ) ) ) AS distance")
             ->get();
-        
+
         return ResultHelpers::success($data, 200, true);
     }
 }

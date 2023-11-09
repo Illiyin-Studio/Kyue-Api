@@ -1014,7 +1014,7 @@ class CustomerController extends Controller
 
         if ($profile_icon) {
             try {
-                if ($data->profile_icon) Storage::disk('public')->delete($data->icon);
+                if ($data->profile_icon) Storage::disk('public')->delete($data->profile_icon);
                 $image_64 = $profile_icon; //your base64 encoded data
 
                 $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];   // .jpg .png .pdf
