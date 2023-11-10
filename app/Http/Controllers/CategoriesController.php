@@ -168,13 +168,6 @@ class CategoriesController extends Controller
         }else{
             $data = Categories::where('soft_delete', 0)
                 ->get();
-    
-            foreach ($data as $key => $value) {
-                if($value->icon){
-                    $url_icon = Storage::disk('public')->url($value->icon);
-                    $value['icon'] = $url_icon;
-                }
-            }
         }
 
         return ResultHelpers::success($data, 200, true);

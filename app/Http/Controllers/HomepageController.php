@@ -47,13 +47,6 @@ class HomepageController extends Controller
                 'icon',
             ])
             ->get();
-    
-        foreach ($data as $key => $value) {
-            if($value->icon){
-                $url_icon = Storage::disk('public')->url($value->icon);
-                $value['icon'] = $url_icon;
-            }
-        }
 
         return ResultHelpers::success($data, 200, true);
     }
