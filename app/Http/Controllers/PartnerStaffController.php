@@ -103,7 +103,14 @@ class PartnerStaffController extends Controller
         $id_partner_category = $requestData['id_partner_category'] ?? null;
         $data = StaffSpecialization::where('staff_specialization.soft_delete', 0)
             ->where('staff_specialization.id_partner_category', $id_partner_category)
+            ->rightJoin('staff', 'staff.id_staff', '=', 'staff_specialization.id_staff')
+            ->where('staff.soft_delete', 0)
             ->with('StaffDetail')
+            ->select([
+                'staff_specialization.id_staff_specialization',
+                'staff_specialization.id_staff',
+                'staff_specialization.id_partner_category',
+            ])
             ->get();
             
         return ResultHelpers::success($data, 200, true);

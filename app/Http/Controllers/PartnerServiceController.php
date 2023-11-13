@@ -76,9 +76,16 @@ class PartnerServiceController extends Controller
                 $service->staff = Staff::where('partner_service_employee.soft_delete', 0)
                     ->where('id_partner_service', $service->id_partner_service)
                     ->join('partner_service_employee', 'staff.id_staff', '=', 'partner_service_employee.id_staff')
+                    ->where('staff.soft_delete', 0)
                     ->select([
                         'staff.id_staff',
-                        'staff.profile_icon'
+                        'staff.id_partner',
+                        'staff.name',
+                        'staff.email',
+                        'staff.position',
+                        'staff.description',
+                        'staff.star_rating',
+                        'staff.profile_icon',
                     ])->get();
             }
         }
