@@ -60,6 +60,55 @@ class PartnerStaffController extends Controller
         }
     }
 
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/partner-staff/show-by-partner-category",
+     *      operationId="showByPartnerCategoryPartnerStaff",
+     *      tags={"Partner Staff"},
+     *      summary="Show partner staff by ID Partner Category",
+     *      description="Returns partner staff",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - id_partner_category is required",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_partner_category", type="int", example="1")
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function showByPartnerCategory(Request $request)
+    {
+        $requestData = $request->only([
+            'id_partner_category',
+        ]);
+
+        $id_partner_category = $requestData['id_partner_category'] ?? null;
+        $data = StaffSpecialization::where('staff_specialization.soft_delete', 0)
+            ->where('staff_specialization.id_partner_category', $id_partner_category)
+            ->with('StaffDetail')
+            ->get();
+            
+        return ResultHelpers::success($data, 200, true);
+    }
+
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
