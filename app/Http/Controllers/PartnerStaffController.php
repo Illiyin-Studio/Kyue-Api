@@ -112,7 +112,7 @@ class PartnerStaffController extends Controller
                 'staff_specialization.id_partner_category',
             ])
             ->get();
-            
+
         return ResultHelpers::success($data, 200, true);
     }
 
@@ -159,7 +159,7 @@ class PartnerStaffController extends Controller
      *              @OA\Property(
      *                  property="availability_status",
      *                  type="array",
-     *                  example={"0", "1", "1"},
+     *                  example={0, 1, 1},
      *                  @OA\Items(type="number", format="integer"),
      *              ),
      *              @OA\Property(
@@ -453,6 +453,7 @@ class PartnerStaffController extends Controller
                 'email',
                 'position',
                 'profile_icon',
+                'created_at as date'
             ])
             ->orderBy('name', 'ASC')
             ->get();
@@ -505,7 +506,7 @@ class PartnerStaffController extends Controller
         $id_staff = $requestData['id_staff'] ?? null;
 
         $data = Staff::find($id_staff);
-        
+
         if (!$data) return ResultHelpers::errors('Partner data not found.', 400, false);
 
         $staff_availability = StaffAvailability::where('soft_delete', 0)
@@ -556,6 +557,7 @@ class PartnerStaffController extends Controller
             ->rightJoin('categories', 'partner_category.id_category', '=', 'categories.id_category')
             ->select([
                 'staff_specialization.id_staff_specialization',
+                'categories.id_category',
                 'categories.category',
                 'partner_category.color',
             ])
