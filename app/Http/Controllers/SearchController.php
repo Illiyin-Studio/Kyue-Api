@@ -291,15 +291,10 @@ class SearchController extends Controller
                 'partner.created_at AS registered_date',
             ])
             ->selectRaw("( 3959 * acos( cos( radians($lat) ) * cos( radians( latitude ) ) * cos( radians( longitude ) - radians($lng) ) + sin( radians($lat) ) * sin( radians( latitude ) ) ) ) AS distance")
-            ->with(['PartnerAvailability', 'Staff', 'PartnerCategory.Categories', 'PartnerCategory.PartnerService'])
+            ->with(['PartnerAvailability', 'Staff', 'PartnerCategory.Categories', 'PartnerCategory.PartnerServices'])
             ->where('partner.uuid', $uuid)
             ->first();
         if (!$partner) return ResultHelpers::errors('Partner data not found.', 400, false);
-
-        if ($partner->profile_icon) {
-            $url_icon = Storage::disk('public')->url($partner->profile_icon);
-            $partner['profile_icon'] = $url_icon;
-        }
 
         $partner_images = PartnerImages::where('soft_delete', 0)
             ->where('id_partner', $partner->id_partner)
@@ -308,13 +303,6 @@ class SearchController extends Controller
                 'icon'
             ])
             ->get();
-
-        foreach ($partner_images as $key => $value) {
-            if ($value->icon) {
-                $url_icon = Storage::disk('public')->url($value->icon);
-                $value['icon'] = $url_icon;
-            }
-        }
 
         $review = Review::where('soft_delete', 0)
             ->select([
@@ -693,6 +681,13 @@ class SearchController extends Controller
             ])
             ->selectRaw("( 3959 * acos( cos( radians($lat) ) * cos( radians( partner.latitude ) ) * cos( radians( partner.longitude ) - radians($lng) ) + sin( radians($lat) ) * sin( radians( partner.latitude ) ) ) ) AS distance")
             ->get();
+
+        foreach ($data as $key => $value) {
+            if ($value->profile_icon) {
+                $url_icon = Storage::disk('public')->url($value->profile_icon);
+                $value['profile_icon'] = $url_icon;
+            }
+        }
 
         return ResultHelpers::success($data, 200, true);
     }

@@ -46,12 +46,12 @@ class Partner extends Model
     public function AllReviews(): HasManyThrough
     {
         return $this->hasManyThrough(
-            Review::class, // The related model (Review)
-            Booking::class, // The intermediate model (Booking)
-            'id_partner',   // Foreign key on the intermediate model (Booking)
-            'id_booking',   // Foreign key on the related model (Review)
-            'id_partner',   // Local key on the current model (Partner)
-            'id_booking'    // Local key on the intermediate model (Booking)
+            Review::class, 
+            Booking::class,
+            'id_partner',
+            'id_booking',  
+            'id_partner',
+            'id_booking'
         );
     }
     protected function ProfileIcon(): Attribute
