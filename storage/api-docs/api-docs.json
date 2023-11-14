@@ -4310,6 +4310,47 @@
                 }
             }
         },
+        "/partner-staff/show-by-partner-category": {
+            "post": {
+                "tags": [
+                    "Partner Staff"
+                ],
+                "summary": "Show partner staff by ID Partner Category",
+                "description": "Returns partner staff",
+                "operationId": "showByPartnerCategoryPartnerStaff",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - id_partner_category is required",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_partner_category": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/partner-staff/store": {
             "post": {
                 "tags": [
