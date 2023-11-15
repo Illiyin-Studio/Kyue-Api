@@ -87,13 +87,6 @@ class PartnerSettingsController extends Controller
                 'icon'
             ])
             ->get();
-
-        foreach ($partner_images as $key => $value) {
-            if ($value->icon) {
-                $url_icon = Storage::disk('public')->url($value->icon);
-                $value['icon'] = $url_icon;
-            }
-        }
         $data['partner_images'] = $partner_images;
 
         return ResultHelpers::success($data, 200, true);
@@ -523,13 +516,13 @@ class PartnerSettingsController extends Controller
         if ($id_partner) $data = Partner::where('soft_delete', 0)
             ->find($id_partner);
         if (!$data) return ResultHelpers::errors('Partner data not found.', 400, false);
-
         if ($images) {
-            foreach ($images as $key => $value) {
-                try {
+            foreach ($images as $key => $imageValue) {
+                if (is_string($imageValue) && preg_match('/^data:image\/\w+;base64,/', $imageValue)) {
                     $new_partner_image = new PartnerImages();
                     $new_partner_image->id_partner = $data->id_partner;
-                    $image_64 = $value; //your base64 encoded data
+                    $new_partner_image->order = $key + 1;
+                    $image_64 = $imageValue; //your base64 encoded data
 
                     $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];   // .jpg .png .pdf
 
@@ -548,10 +541,43 @@ class PartnerSettingsController extends Controller
 
                     Storage::disk('public')->put($image_path, base64_decode($image));
 
-                    $new_partner_image->icon = $image_path;
-                    $new_partner_image->save();
-                } catch (\Throwable $th) {
-                    // throw $th;
+                    $existingImage = PartnerImages::where('id_partner', $data->id_partner)
+                        ->where('order', $new_partner_image->order)
+                        ->first();
+
+                    if ($existingImage) {
+                        $pathAfterStorage = parse_url($existingImage->icon, PHP_URL_PATH);
+                        $pathAfterStorage = str_replace('storage/', '', $pathAfterStorage);
+
+                        Storage::disk('public')->delete($pathAfterStorage);
+
+                        $existingImage->icon = $image_path;
+                        $existingImage->save();
+                    } else {
+                        $new_partner_image->icon = $image_path;
+                        $new_partner_image->save();
+                    }
+                } else {
+                    $new_partner_image = new PartnerImages();
+                    $new_partner_image->id_partner = $data->id_partner;
+                    $new_partner_image->order = $key + 1;
+
+                    $existingImage = PartnerImages::where('id_partner', $data->id_partner)
+                        ->where('order', $new_partner_image->order)
+                        ->first();
+
+                    if ($existingImage) {
+                        $pathAfterStorage = parse_url($existingImage->icon, PHP_URL_PATH);
+                        $pathAfterStorage = str_replace('storage/', '', $pathAfterStorage);
+
+                        Storage::disk('public')->delete($pathAfterStorage);
+                        
+                        $existingImage->icon = $imageValue;
+                        $existingImage->save();
+                    } else {
+                        $new_partner_image->icon = $imageValue;
+                        $new_partner_image->save();
+                    }
                 }
             }
         }

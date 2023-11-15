@@ -10,7 +10,7 @@ class PartnerImages extends Model
 {
     protected $table = 'partner_images';
     protected $primaryKey = 'id_partner_images';
-    protected $fillable = ['id_partner_images', 'id_partner', 'icon', 'soft_delete'];
+    protected $fillable = ['id_partner_images', 'id_partner', 'icon', 'order', 'soft_delete'];
 
     protected function Icon(): Attribute
     {
