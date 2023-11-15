@@ -567,11 +567,7 @@ class PartnerSettingsController extends Controller
                         ->first();
 
                     if ($existingImage) {
-                        $pathAfterStorage = parse_url($existingImage->icon, PHP_URL_PATH);
-                        $pathAfterStorage = str_replace('storage/', '', $pathAfterStorage);
 
-                        Storage::disk('public')->delete($pathAfterStorage);
-                        
                         $existingImage->icon = $imageValue;
                         $existingImage->save();
                     } else {
