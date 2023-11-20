@@ -538,42 +538,9 @@ class PartnerSettingsController extends Controller
                     $image_name = Carbon::now()->timestamp . '-' . Str::random(10) . '.' . $extension;
                     $image_path = 'partner_images/' . $image_name;
                     $image_path = str_replace('svg+xml', 'svg', $image_path);
-
                     Storage::disk('public')->put($image_path, base64_decode($image));
-
-                    $existingImage = PartnerImages::where('id_partner', $data->id_partner)
-                        ->where('order', $new_partner_image->order)
-                        ->first();
-
-                    if ($existingImage) {
-                        $pathAfterStorage = parse_url($existingImage->icon, PHP_URL_PATH);
-                        $pathAfterStorage = str_replace('storage/', '', $pathAfterStorage);
-
-                        Storage::disk('public')->delete($pathAfterStorage);
-
-                        $existingImage->icon = $image_path;
-                        $existingImage->save();
-                    } else {
-                        $new_partner_image->icon = $image_path;
-                        $new_partner_image->save();
-                    }
-                } else {
-                    $new_partner_image = new PartnerImages();
-                    $new_partner_image->id_partner = $data->id_partner;
-                    $new_partner_image->order = $key + 1;
-
-                    $existingImage = PartnerImages::where('id_partner', $data->id_partner)
-                        ->where('order', $new_partner_image->order)
-                        ->first();
-
-                    if ($existingImage) {
-
-                        $existingImage->icon = $imageValue;
-                        $existingImage->save();
-                    } else {
-                        $new_partner_image->icon = $imageValue;
-                        $new_partner_image->save();
-                    }
+                    $new_partner_image->icon = $image_path;
+                    $new_partner_image->save();
                 }
             }
         }
@@ -629,7 +596,11 @@ class PartnerSettingsController extends Controller
             ->find($id_partner_images);
         if (!$data) return ResultHelpers::errors('Partner Images data not found.', 400, false);
 
-        if ($data->icon) Storage::disk('public')->delete($data->icon);
+        $pathAfterStorage = parse_url($data->icon, PHP_URL_PATH);
+        $pathAfterStorage = str_replace('storage/', '', $pathAfterStorage);
+        $pathAfterStorage = ltrim($pathAfterStorage, '/');
+
+        if ($data->icon) Storage::disk('public')->delete($pathAfterStorage);
         $data->delete();
 
         return ResultHelpers::success('Partner Images has been deleted.', 200, true);
