@@ -204,7 +204,7 @@ class BookingController extends Controller
         $uuid = $requestData['uuid'] ?? null;
 
         $data = Booking::where('uuid', $uuid)
-            ->with(['Customer', 'Staff', 'ManyBookingService.OnePartnerService'])
+            ->with(['Partner', 'Customer', 'Staff', 'ManyBookingService.OnePartnerService'])
             ->first();
         if (!$data) return ResultHelpers::errors('Booking data not found.', 400, false);
 
