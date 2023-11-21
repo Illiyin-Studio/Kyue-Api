@@ -516,12 +516,40 @@ class PartnerSettingsController extends Controller
         if ($id_partner) $data = Partner::where('soft_delete', 0)
             ->find($id_partner);
         if (!$data) return ResultHelpers::errors('Partner data not found.', 400, false);
+
+
         if ($images) {
+            // Handle PATH_URL images
+            $otherImages = [];
+            foreach ($images as $key => $value) {
+                if (str_contains($value, "http://") || str_contains($value, "https://")) {
+                    $pathOtherStorage = parse_url($value, PHP_URL_PATH);
+                    $pathOtherStorage = Str::after($pathOtherStorage, 'storage/');
+                    array_push($otherImages, $pathOtherStorage);
+                }
+            }
+
+            // Get existing images for the partner
+            $deleteOtherImage = PartnerImages::where('id_partner', $id_partner)
+                ->whereNotIn('icon', $otherImages)
+                ->get();
+
+            // Delete other images
+            foreach ($deleteOtherImage as $key => $value) {
+                # code...
+                if ($value->icon) {
+                    $pathAfterStorage = parse_url($value->icon, PHP_URL_PATH);
+                    $pathAfterStorage = Str::after($pathAfterStorage, 'storage/');
+                    Storage::disk('public')->delete($pathAfterStorage);
+                    $value->delete();
+                }
+            }
+
+            // Update or add new images
             foreach ($images as $key => $imageValue) {
                 if (is_string($imageValue) && preg_match('/^data:image\/\w+;base64,/', $imageValue)) {
                     $new_partner_image = new PartnerImages();
                     $new_partner_image->id_partner = $data->id_partner;
-                    $new_partner_image->order = $key + 1;
                     $image_64 = $imageValue; //your base64 encoded data
 
                     $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];   // .jpg .png .pdf
@@ -545,9 +573,9 @@ class PartnerSettingsController extends Controller
             }
         }
 
+
         return ResultHelpers::success('Partner Images has been uploaded.', 200, true);
     }
-
 
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
