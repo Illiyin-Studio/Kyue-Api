@@ -438,6 +438,57 @@ class BookingController extends Controller
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
+     *      path="/booking/delete",
+     *      operationId="deleteBooking",
+     *      tags={"Booking"},
+     *      summary="Delete booking",
+     *      description="Returns delete booking data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>uuid</b> is required.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="uuid", type="string", example="123e4567-e89b-12d3-a456-426655440000"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function delete(Request $request)
+    {
+        $requestData = $request->only([
+            'uuid',
+        ]);
+
+        $uuid = $requestData['uuid'] ?? null;
+        Booking::where('uuid', $uuid)
+            ->first()
+            ->update([
+                'soft_delete' => 1
+            ]);
+        
+        return ResultHelpers::success('Booking deleted.', 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
      *      path="/booking/request-payment",
      *      operationId="requestPaymentBooking",
      *      tags={"Booking"},
