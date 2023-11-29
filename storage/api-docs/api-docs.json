@@ -1967,6 +1967,47 @@
                 }
             }
         },
+        "/homepage/salon-list": {
+            "post": {
+                "tags": [
+                    "Homepage"
+                ],
+                "summary": "show list salon",
+                "description": "Returns salon ",
+                "operationId": "salonList",
+                "requestBody": {
+                    "description": "<b>Note:</b><br>\n                    - remove id_category to show all ",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "id_category": {
+                                        "type": "integer",
+                                        "example": "1"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/mollie/payment": {
             "post": {
                 "tags": [

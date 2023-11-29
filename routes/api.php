@@ -75,6 +75,7 @@ Route::get('/homepage/list-categories', [HomepageController::class, 'listCategor
 Route::post('/homepage/popular-near-you', [HomepageController::class, 'popularNearYou'])->name('homepage--popular-near-you');
 Route::post('/homepage/top-rated', [HomepageController::class, 'topRated'])->name('homepage--top-rated');
 Route::post('/homepage/recently-viewed', [HomepageController::class, 'recentlyViewed'])->name('homepage--recently-viewed');
+Route::post('/homepage/salon-list', [HomepageController::class, 'salonList'])->name('homepage--salon-list');
 
 Route::post('/search', [SearchController::class, 'search'])->name('search');
 Route::post('/search/list', [SearchController::class, 'list'])->name('search--list');

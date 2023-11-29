@@ -481,6 +481,7 @@ class PartnerHomepageController extends Controller
         if (!$partner) return ResultHelpers::errors('Partner data not found.', 400, false);
 
         $data = Booking::where('soft_delete', 0)
+            ->where('id_partner' , $id_partner)
             ->select([
                 'id_booking','id_customer','notification',
                 DB::raw('DATE_FORMAT(booking.datetime, "%Y-%m-%d") as formatted_datetime')
