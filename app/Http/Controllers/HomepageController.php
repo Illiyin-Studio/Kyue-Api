@@ -114,7 +114,7 @@ class HomepageController extends Controller
             ->selectRaw("( 3959 * acos( cos( radians($lat) ) * cos( radians( latitude ) ) * cos( radians( longitude ) - radians($lng) ) + sin( radians($lat) ) * sin( radians( latitude ) ) ) ) AS distance")
             ->orderBy('distance', 'ASC')
             ->get();
-        
+
         return ResultHelpers::success($data, 200, true);
     }
 
@@ -182,7 +182,7 @@ class HomepageController extends Controller
             ->having('distance', '<=', '25')
             ->orderBy('star_rating', 'DESC')
             ->get();
-        
+
         return ResultHelpers::success($data, 200, true);
     }
 
@@ -256,7 +256,79 @@ class HomepageController extends Controller
             ->whereIn('id_partner', $id_partner)
             ->orderByRaw("FIELD(id_partner, $string_id_partner)")
             ->get();
-        
+
         return ResultHelpers::success($data, 200, true);
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/homepage/salon-list",
+     *      operationId="salonList",
+     *      tags={"Homepage"},
+     *      summary="show list salon",
+     *      description="Returns salon ",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br>
+                    - remove id_category to show all ",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_category", type="int", example="1")
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function salonList(Request $request)
+    {
+        $requestData = $request->only([
+            'id_category'
+        ]);
+
+        $id_category = $requestData['id_category'] ?? null;
+
+        if ($id_category) {
+            $category = Categories::find($id_category);
+            if (!$category) return ResultHelpers::success('category not found', 400, false);
+        }
+
+        $salons = Partner::where('partner.soft_delete', 0)
+            ->leftJoin('partner_category', 'partner.id_partner', '=', 'partner_category.id_partner')
+            ->leftJoin('categories', 'partner_category.id_category', '=', 'categories.id_category');
+
+        if ($id_category) {
+            $salons->where('categories.id_category', $id_category);
+        }
+
+        $salons = $salons
+            ->select([
+                'partner.id_partner',
+                'categories.id_category',
+                'partner.company_name',
+                'partner.address',
+                'partner.star_rating',
+                'partner.latitude',
+                'partner.longitude',
+            ])
+            ->get();
+
+        return ResultHelpers::success($salons, 200, true);
     }
 }
