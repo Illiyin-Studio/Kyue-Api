@@ -76,6 +76,8 @@ class SearchController extends Controller
                 'partner.profile_icon',
                 'partner.city',
                 'partner.country',
+                'partner.latitude',
+                'partner.longitude',
                 'partner.created_at AS registered_date',
             ])
             ->leftJoin('partner_category', 'partner.id_partner', '=', 'partner_category.id_partner')
@@ -167,7 +169,7 @@ class SearchController extends Controller
         $filter = $requestData['filter'] ?? null;
         $min_price = $requestData['min_price'] ?? null;
         $max_price = $requestData['max_price'] ?? null;
-        if (!$lat || !$lng || !$city) return ResultHelpers::errors('Lat & Long is required.', 400, false);
+        if (!$lat || !$lng) return ResultHelpers::errors('Lat & Long is required.', 400, false);
 
         $orderBy = "distance";
         $orderType = "ASC";
@@ -200,6 +202,8 @@ class SearchController extends Controller
                 'partner.profile_icon',
                 'partner.city',
                 'partner.country',
+                'partner.latitude',
+                'partner.longitude',
                 'partner.created_at AS registered_date',
             ])
             ->leftJoin('partner_category', 'partner.id_partner', '=', 'partner_category.id_partner')
@@ -288,6 +292,8 @@ class SearchController extends Controller
                 'partner.profile_icon',
                 'partner.city',
                 'partner.country',
+                'partner.latitude',
+                'partner.longitude',
                 'partner.created_at AS registered_date',
             ])
             ->selectRaw("( 3959 * acos( cos( radians($lat) ) * cos( radians( latitude ) ) * cos( radians( longitude ) - radians($lng) ) + sin( radians($lat) ) * sin( radians( latitude ) ) ) ) AS distance")
