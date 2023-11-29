@@ -82,8 +82,10 @@ class SearchController extends Controller
             ])
             ->leftJoin('partner_category', 'partner.id_partner', '=', 'partner_category.id_partner')
             ->leftJoin('partner_service', 'partner_category.id_partner_category', '=', 'partner_service.id_partner_category')
-            ->where(function ($q) use ($city, $search) {
+            ->where(function ($q) use ($city) {
                 $city && $q->where('partner.city', $city);
+            })
+            ->where(function ($q) use ($search) {
                 $search && $q->where(function ($q2) use ($search) {
                     $search && $q2->orWhere('partner.company_name', 'LIKE', "%$search%");
                     $search && $q2->orWhere('partner_service.name_service', 'LIKE', "%$search%");
