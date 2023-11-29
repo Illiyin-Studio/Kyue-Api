@@ -123,6 +123,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
 
     Route::get('/booking/show-all', [BookingController::class, 'showAll'])->name('booking--show-all');
     Route::post('/booking/show', [BookingController::class, 'show'])->name('booking--show');
+    Route::post('/booking/delete', [BookingController::class, 'delete'])->name('booking--delete');
     Route::post('/booking/show-with-service', [BookingController::class, 'showWithService'])->name('booking--show-with-service');
     Route::post('/booking/show-with-customer', [BookingController::class, 'showWithCustomer'])->name('booking--show-with-customer');
     Route::post('/booking/store', [BookingController::class, 'store'])->name('booking--store');

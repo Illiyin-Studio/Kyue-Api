@@ -80,6 +80,7 @@ class MyBookingController extends Controller
                 'payment_type',
                 'payment_ref',
             ])
+            ->orderBy('updated_at', 'DESC')
             ->get();
 
         $previous = Booking::with(['Partner', 'Staff', 'BookingService', 'MyReview.ReviewAsset', 'MyReview.Customer'])
@@ -100,6 +101,7 @@ class MyBookingController extends Controller
                 'payment_type',
                 'payment_ref',
             ])
+            ->orderBy('updated_at', 'DESC')
             ->get();
 
         $data['upcoming'] = $upcoming;

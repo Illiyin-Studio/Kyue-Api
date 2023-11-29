@@ -786,6 +786,47 @@
                 }
             }
         },
+        "/booking/delete": {
+            "post": {
+                "tags": [
+                    "Booking"
+                ],
+                "summary": "Delete booking",
+                "description": "Returns delete booking data",
+                "operationId": "deleteBooking",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - <b>uuid</b> is required.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "uuid": {
+                                        "type": "string",
+                                        "example": "123e4567-e89b-12d3-a456-426655440000"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/booking/request-payment": {
             "post": {
                 "tags": [
