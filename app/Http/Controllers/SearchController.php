@@ -212,9 +212,12 @@ class SearchController extends Controller
             ->leftJoin('partner_service', 'partner_category.id_partner_category', '=', 'partner_service.id_partner_category')
             ->selectRaw("( 3959 * acos( cos( radians($lat) ) * cos( radians( latitude ) ) * cos( radians( longitude ) - radians($lng) ) + sin( radians($lat) ) * sin( radians( latitude ) ) ) ) AS distance")
             ->selectRaw("min(partner_service.price) AS start_price")
-            ->where(function ($q) use ($city, $search) {
+            ->where(function ($q) use ($city) {
                 $city && $q->where('partner.city', $city);
-                $search && $q->where('partner.company_name', 'LIKE', "%$search%");
+            })
+            ->where(function ($q) use ($search) {
+                $search && $q->orWhere('partner.company_name', 'LIKE', "%$search%");
+                $search && $q->orWhere('partner_service.name_service', 'LIKE', "%$search%");
             })
             ->where(function ($q) use ($min_price, $max_price) {
                 $min_price && $q->where('partner_service.price', '>=', $min_price);
