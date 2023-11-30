@@ -83,6 +83,7 @@ class PartnerWalletController extends Controller
             ->select([
                 'id_transaction_history',
                 'id_booking',
+                'amount',
                 DB::raw('DATE_FORMAT(created_at, "%Y-%m-%d") as trasnsaction_date'),
                 DB::raw('DATE_FORMAT(created_at, "%H:%i") as trasnsaction_time')
             ])
