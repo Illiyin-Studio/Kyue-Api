@@ -312,13 +312,15 @@ class SearchController extends Controller
             ])
             ->get();
 
-        $review = Review::where('soft_delete', 0)
+        $review = Review::where('review.soft_delete', 0)
+            ->rightJoin('booking', 'booking.id_booking', '=', 'review.id_booking')
+            ->where('booking.id_partner', $partner->id_partner)
             ->select([
-                'id_review',
-                'id_customer',
-                'star_rating',
-                'comment',
-                'created_at as comment_date',
+                'review.id_review',
+                'review.id_customer',
+                'review.star_rating',
+                'review.comment',
+                'review.created_at as comment_date',
             ])
             ->with(['ReviewAsset', 'Customer'])
             ->get();
