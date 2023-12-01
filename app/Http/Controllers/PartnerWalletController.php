@@ -73,6 +73,7 @@ class PartnerWalletController extends Controller
             ->sum('amount');
 
         $prev_balance = (($balance - $profit) - $withdraw);
+        $prev_balance < 0 ? $prev_balance = 0 : null;
         if($profit > $withdraw){
             $percentage_profit = round(($profit / $prev_balance) * 100);
         }else {
@@ -83,6 +84,7 @@ class PartnerWalletController extends Controller
             ->select([
                 'id_transaction_history',
                 'id_booking',
+                'amount',
                 DB::raw('DATE_FORMAT(created_at, "%Y-%m-%d") as trasnsaction_date'),
                 DB::raw('DATE_FORMAT(created_at, "%H:%i") as trasnsaction_time')
             ])

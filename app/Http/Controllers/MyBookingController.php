@@ -96,6 +96,7 @@ class MyBookingController extends Controller
                 'datetime',
                 'end_datetime',
                 'comment',
+                'total_booking',
                 'total_payment',
                 'status',
                 'booking_code',
