@@ -1985,6 +1985,16 @@
                                     "id_category": {
                                         "type": "integer",
                                         "example": "1"
+                                    },
+                                    "lat": {
+                                        "type": "number",
+                                        "format": "double",
+                                        "example": "-7.997771423622316"
+                                    },
+                                    "lng": {
+                                        "type": "number",
+                                        "format": "double",
+                                        "example": "112.62425664703215"
                                     }
                                 },
                                 "type": "object"

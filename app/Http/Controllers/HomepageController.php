@@ -274,7 +274,9 @@ class HomepageController extends Controller
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
-     *              @OA\Property(property="id_category", type="int", example="1")
+     *              @OA\Property(property="id_category", type="int", example="1"),
+     *              @OA\Property(property="lat", type="number", format="double", example="-7.997771423622316"),
+     *              @OA\Property(property="lng", type="number", format="double", example="112.62425664703215"),
      *          )
      *      ),
      *      @OA\Response(
@@ -299,10 +301,15 @@ class HomepageController extends Controller
     public function salonList(Request $request)
     {
         $requestData = $request->only([
-            'id_category'
+            'id_category',
+            'lat',
+            'lng'
         ]);
 
         $id_category = $requestData['id_category'] ?? null;
+        $lat = $requestData['lat'] ?? null;
+        $lng = $requestData['lng'] ?? null;
+        if (!$lat || !$lng || !$id_category) return ResultHelpers::errors('Lat, Long & id_category is required.', 400, false);
 
         if ($id_category) {
             $category = Categories::find($id_category);
@@ -323,10 +330,10 @@ class HomepageController extends Controller
                 'categories.id_category',
                 'partner.company_name',
                 'partner.address',
-                'partner.star_rating',
-                'partner.latitude',
-                'partner.longitude',
+                'partner.profile_icon',
+                'partner.star_rating'
             ])
+            ->selectRaw("( 3959 * acos( cos( radians($lat) ) * cos( radians( latitude ) ) * cos( radians( longitude ) - radians($lng) ) + sin( radians($lat) ) * sin( radians( latitude ) ) ) ) AS distance")
             ->get();
 
         return ResultHelpers::success($salons, 200, true);
