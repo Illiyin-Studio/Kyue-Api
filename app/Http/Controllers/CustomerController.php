@@ -185,7 +185,7 @@ class CustomerController extends Controller
                         <h3>' . $email_code . '</h3>
                         <br>
                         <h2>Or click this link</h2>
-                        <h3>/verify?token="' . $token . '"&code=' . $email_code . '</h3>
+                        <h3>'. env("APP_URL") .'/verify/' . $token . '</h3>
                         </body>
                     ';
 
@@ -410,7 +410,7 @@ class CustomerController extends Controller
                     <h3>' . $email_code . '</h3>
                     <br>
                     <h2>Or click this link</h2>
-                    <h3>' . env("CUSTOMER_URL") . '/verify?token="' . $token . '"&code=' . $email_code . '</h3>
+                    <h3>'. env("APP_URL") .'/verify/' . $token . '</h3>
                     </body>
                 ';
 
@@ -661,7 +661,7 @@ class CustomerController extends Controller
                     <body>
                     <h1>Click link below to change your password account</h1>
                     <p>--------------------------------------------------------------</p>
-                    <p>' . env("CUSTOMER_URL") . '/reset-password/' . $forgot_code . '</p>
+                    <p>' . env("APP_URL") . '/reset-password/' . $forgot_code . '</p>
                     </body>
                 ';
 
