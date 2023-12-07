@@ -327,6 +327,7 @@ class HomepageController extends Controller
         $salons = $salons
             ->select([
                 'partner.id_partner',
+                'partner.uuid',
                 'categories.id_category',
                 'partner.company_name',
                 'partner.address',
