@@ -322,6 +322,10 @@ class PartnerStaffController extends Controller
         }
 
         if ($specialization) {
+            StaffSpecialization::where('id_staff', $data->id_staff)
+                ->whereNotIn('id_partner_category', $specialization)
+                ->forceDelete();
+
             foreach ($specialization as $key => $value) {
                 $partner_category = PartnerCategory::where('partner_category.id_partner', $id_partner)
                     ->find($value);
@@ -338,6 +342,7 @@ class PartnerStaffController extends Controller
             }
         }
 
+        $data = $data->with('StaffAvailability', 'StaffSpecialization.PartnerCategory.Categories')->find($id_staff);
         return ResultHelpers::success($data, 200, true);
     }
 
