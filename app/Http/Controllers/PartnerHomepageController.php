@@ -423,7 +423,7 @@ class PartnerHomepageController extends Controller
         $transaction_history->id_booking = $id_booking;
         $transaction_history->id_partner = $data->id_partner;
         $transaction_history->transaction_type = 1;
-        $transaction_history->amount = $total_payment;
+        $transaction_history->amount = $total_amount;
         $transaction_history->profit = $total_profit;
         $transaction_history->save();
 

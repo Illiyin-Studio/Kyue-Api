@@ -137,6 +137,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
 
     Route::post('/partner-homepage/filters', [PartnerHomepageController::class, 'filters'])->name('partner-homepage--filters');
     Route::post('/partner-homepage/booking', [PartnerHomepageController::class, 'booking'])->name('partner-homepage--booking');
+    Route::post('/partner-homepage/confirm', [PartnerHomepageController::class, 'confirm'])->name('partner-homepage--confirm');
     Route::post('/partner-homepage/reschedule', [PartnerHomepageController::class, 'reschedule'])->name('partner-homepage--reschedule');
     Route::post('/partner-homepage/completed', [PartnerHomepageController::class, 'completed'])->name('partner-homepage--completed');
     Route::post('/partner-homepage/cancel', [PartnerHomepageController::class, 'cancel'])->name('partner-homepage--cancel');
