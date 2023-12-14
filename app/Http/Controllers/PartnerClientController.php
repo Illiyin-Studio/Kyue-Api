@@ -149,6 +149,7 @@ class PartnerClientController extends Controller
             ->where('booking.id_customer', $id_customer)
             ->where('booking.id_partner', $id_partner)
             ->where('booking.soft_delete', 0)
+            ->where('booking_service.soft_delete', 0)
             ->select([
                 'booking_service.id_booking_service',
                 'booking.id_booking',
@@ -157,13 +158,16 @@ class PartnerClientController extends Controller
                 'partner_service.duration',
             ])
             ->orderBy('booking_service.id_booking_service', 'DESC')
-            ->get();
+            ->get()
+            ->unique('name_service');
 
         $bookings = Booking::where('soft_delete', 0)
             ->select([
                 'id_booking','id_customer','id_staff','datetime','end_datetime','comment',
                 'total_payment','status','booking_code','payment_type','payment_ref',
             ])
+            ->where('id_customer', $id_customer)
+            ->where('id_partner', $id_partner)
             ->with(['Customer','Staff','ManyBookingService.OnePartnerService'])
             ->orderBy('id_booking', 'DESC')
             ->get();
