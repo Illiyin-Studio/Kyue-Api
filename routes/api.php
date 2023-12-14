@@ -135,7 +135,6 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/my-booking/reschedule', [MyBookingController::class, 'reschedule'])->name('my-booking--reschedule');
     Route::post('/my-booking/cancel', [MyBookingController::class, 'cancel'])->name('my-booking--cancel');
 
-
     Route::post('/partner-homepage/filters', [PartnerHomepageController::class, 'filters'])->name('partner-homepage--filters');
     Route::post('/partner-homepage/booking', [PartnerHomepageController::class, 'booking'])->name('partner-homepage--booking');
     Route::post('/partner-homepage/reschedule', [PartnerHomepageController::class, 'reschedule'])->name('partner-homepage--reschedule');
@@ -161,6 +160,8 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/partner-settings/delete-images', [PartnerSettingsController::class, 'deleteImages'])->name('partner-settings--delete-images');
     Route::post('/partner-settings/show-availability', [PartnerSettingsController::class, 'showAvailability'])->name('partner-settings--show-availability');
     Route::post('/partner-settings/update-availability', [PartnerSettingsController::class, 'updateAvailability'])->name('partner-settings--update-availability');
+    Route::post('/partner-settings/show-terms-payment', [PartnerSettingsController::class, 'showTermsPayment'])->name('partner-settings--show-terms-payment');
+    Route::post('/partner-settings/update-terms-payment', [PartnerSettingsController::class, 'updateTermsPayment'])->name('partner-settings--update-terms-payment');
 
     Route::post('/partner-dashboard/cashflow', [PartnerDashboardController::class, 'cashflow'])->name('partner-dashboard--cashflow');
     Route::post('/partner-dashboard/appointment', [PartnerDashboardController::class, 'appointment'])->name('partner-dashboard--appointment');

@@ -110,7 +110,7 @@ class PartnerHomepageController extends Controller
      *          description="<b>Note:</b><br> - <b>id_partner</b> is required.
                     <br> - Remove start_date & end_date for retrieve today data
                     <br> - Remove object if filter is not used
-                    <br> - Status (1: Need Acc Partner , 2: Accepted , 3: Completed, 4: Cancelled)
+                    <br> - Status (0: Waiting Payment, 1: Waiting Partner Confirm , 2: Confirmed , 3: Completed, 4: Cancelled)
                     <br> - Default filter date: today",
      *          required=true,
      *          @OA\JsonContent(
@@ -207,6 +207,61 @@ class PartnerHomepageController extends Controller
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
+     *      path="/partner-homepage/confirm",
+     *      operationId="confirmPartnerHomepage",
+     *      tags={"Partner Homepage"},
+     *      summary="Confirm booking partner homepage",
+     *      description="Returns confirm booking partner homepage data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>id_booking</b> is required.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_booking", type="number", format="integer", example="1"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function confirm(Request $request)
+    {
+        $requestData = $request->only([
+            'id_booking',
+        ]);
+
+        $id_booking = $requestData['id_booking'] ?? null;
+
+        if (!$id_booking) return ResultHelpers::errors('ID Booking is required.', 400, false);
+
+        $data = Booking::find($id_booking);
+        if(!$data) return ResultHelpers::errors('Booking not found.', 400, false);
+        
+        $data->status = 2;
+        $data->save();
+
+        return ResultHelpers::success('Booking confirmed.', 200, true);
+    }
+
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
      *      path="/partner-homepage/reschedule",
      *      operationId="reschedulePartnerHomepage",
      *      tags={"Partner Homepage"},
@@ -290,7 +345,7 @@ class PartnerHomepageController extends Controller
             $data->save();
         }
         
-        return ResultHelpers::success('Reschedule booking successful.', 200, true);
+        return ResultHelpers::success('Booking rescheduled.', 200, true);
     }
 
 
@@ -372,7 +427,7 @@ class PartnerHomepageController extends Controller
         $transaction_history->profit = $total_profit;
         $transaction_history->save();
 
-        return ResultHelpers::success('Completed booking successful.', 200, true);
+        return ResultHelpers::success('Booking completed.', 200, true);
     }
 
 

@@ -342,6 +342,7 @@ class BookingController extends Controller
         $comment = $requestData['comment'] ?? null;
         $id_partner_service = $requestData['id_partner_service'] ?? null;
 
+        $storeType = 'update';
         if ($id_booking) $data = Booking::find($id_booking);
         else {
             $data = new Booking();
@@ -367,14 +368,15 @@ class BookingController extends Controller
             $total_booking = PartnerService::whereIn('id_partner_service', $id_partner_service)
                 ->sum('price');
 
-            if ($total_booking) {
+            if ($total_booking > 0) {
                 $data->total_booking = $total_booking;
                 $total_payment = $total_booking - $discount;
-                $tax = round(($total_payment * 0.015) + 0.5);
+                $tax = round(($total_payment * ($partner->tax_percentage / 100)) + ($partner->tax_peni / 100), 2);
 
-                if ($tax < 1) $tax = 1;
+                // if ($tax < 1) $tax = 1;
                 $total_payment += $tax;
-                $data->total_payment = $total_payment;
+                $data->tax = $tax;
+                $data->total_payment = round($total_payment, 2);
             }
         }
 
@@ -622,7 +624,7 @@ class BookingController extends Controller
             ->find($id_booking);
         if (!$data) return ResultHelpers::errors('Booking not found.', false, 400);
         if (!$data->payment_type) return ResultHelpers::errors('Payment has not been selected, please select the payment first.', false, 400);
-        if ($data->status < 2) {
+        if ($data->status < 1) {
             if ($data->payment_type != 4) {
                 try {
                     $result_payment = Mollie::api()->payments()->get($data->payment_ref);
@@ -632,7 +634,7 @@ class BookingController extends Controller
                 }
             }
 
-            $data->status = 2;
+            $data->status = 1;
             $data->save();
         }
 
