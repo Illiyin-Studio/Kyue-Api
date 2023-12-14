@@ -26,7 +26,7 @@ return new class extends Migration
             $table->double('total_discount')->default(0);
             $table->double('total_booking')->default(0);
             $table->double('total_payment')->default(0);
-            $table->smallInteger('status')->default(1);
+            $table->smallInteger('status')->default(0);
             $table->string('booking_code')->nullable();
             $table->smallInteger('payment_type')->nullable();
             $table->string('payment_ref')->nullable();
