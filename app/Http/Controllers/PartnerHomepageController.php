@@ -538,7 +538,7 @@ class PartnerHomepageController extends Controller
         $data = Booking::where('soft_delete', 0)
             ->where('id_partner' , $id_partner)
             ->select([
-                'id_booking','id_customer','notification',
+                'id_booking','id_customer','notification','status',
                 DB::raw('DATE_FORMAT(booking.datetime, "%Y-%m-%d") as formatted_datetime')
             ])
             ->with(['Customer','ManyBookingService.OnePartnerService'])
