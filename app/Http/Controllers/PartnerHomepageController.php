@@ -82,13 +82,6 @@ class PartnerHomepageController extends Controller
             ->orderBy('star_rating', 'DESC')
             ->get();
 
-        foreach ($staff as $key => $value) {
-            if($value->profile_icon){
-                $url_icon = Storage::disk('public')->url($value->profile_icon);
-                $value['profile_icon'] = $url_icon;
-            }
-        }
-
         $data['partner_service'] = $partner_service;
         $data['staff'] = $staff;
         
