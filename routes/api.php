@@ -82,6 +82,7 @@ Route::post('/search/list', [SearchController::class, 'list'])->name('search--li
 Route::post('/search/detail-service', [SearchController::class, 'detailService'])->name('search--detail-service');
 
 Route::post('/booking/show-service', [BookingController::class, 'showService'])->name('booking--show-service');
+Route::get('/booking/webhook-mollie/accept', [BookingController::class, 'webhookMollieAccept'])->name('booking--webhook-mollie-accept');
 
 Route::post('/countries-cities/search-country', [CountriesCitiesController::class, 'searchCountry'])->name('countries-cities--search-country');
 Route::post('/countries-cities/search-city', [CountriesCitiesController::class, 'searchCity'])->name('countries-cities--search-city');

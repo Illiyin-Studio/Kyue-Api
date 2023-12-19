@@ -916,6 +916,38 @@
                 }
             }
         },
+        "/booking/webhook-mollie/accept": {
+            "get": {
+                "tags": [
+                    "Booking"
+                ],
+                "summary": "Accept payment booking",
+                "description": "Returns accept payment booking data",
+                "operationId": "acceptWebhookMollieBooking",
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "query",
+                        "description": "UUID is from booking_uuid.",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/categories/store": {
             "post": {
                 "tags": [
