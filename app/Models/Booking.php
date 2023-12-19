@@ -54,7 +54,7 @@ class Booking extends Model
     {
         return $this->hasOne(Partner::class, 'id_partner', 'id_partner')
         ->select(
-            'id_partner','email','company_name','address','fullname','profile_icon'
+            'id_partner','uuid','email','company_name','address','fullname','profile_icon'
         );
     }
 

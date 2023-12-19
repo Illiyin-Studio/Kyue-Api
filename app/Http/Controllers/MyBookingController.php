@@ -68,6 +68,7 @@ class MyBookingController extends Controller
             ->where('soft_delete', 0)
             ->select([
                 'id_booking',
+                'uuid',
                 'id_customer',
                 'id_partner',
                 'id_staff',
@@ -90,6 +91,7 @@ class MyBookingController extends Controller
             ->where('soft_delete', 0)
             ->select([
                 'id_booking',
+                'uuid',
                 'id_customer',
                 'id_partner',
                 'id_staff',
