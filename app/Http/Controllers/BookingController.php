@@ -546,7 +546,7 @@ class BookingController extends Controller
             ])
             ->get();
         
-        return ResultHelpers::success('Booking deleted.', 200, true);
+        return ResultHelpers::success($data, 200, true);
     }
 
 
