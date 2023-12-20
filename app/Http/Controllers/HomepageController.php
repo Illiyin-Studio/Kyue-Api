@@ -43,6 +43,7 @@ class HomepageController extends Controller
         $data = Categories::where('soft_delete', 0)
             ->select([
                 'id_category',
+                'uuid',
                 'category',
                 'icon',
             ])
