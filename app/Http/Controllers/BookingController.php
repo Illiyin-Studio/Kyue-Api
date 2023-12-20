@@ -641,4 +641,58 @@ class BookingController extends Controller
         $data->BookingService->makeHidden('laravel_through_key');
         return ResultHelpers::success($data, 200, true);
     }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Get(
+     *      path="/booking/webhook-mollie/accept",
+     *      operationId="acceptWebhookMollieBooking",
+     *      tags={"Booking"},
+     *      summary="Accept payment booking",
+     *      description="Returns accept payment booking data",
+     *      @OA\Parameter(
+     *          name="uuid",
+     *          in="query",
+     *          description="UUID is from booking_uuid.",
+     *          required=true,
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function webhookMollieAccept(Request $request)
+    {
+        $requestData = $request->only([
+            'uuid',
+        ]);
+
+        $uuid = $requestData['uuid'] ?? null;
+        if (!$uuid) return ResultHelpers::errors('UUID is required.', false, 400);
+
+        $data = Booking::where('uuid', $uuid)
+            ->with('BookingService')
+            ->first();
+        if (!$data) return ResultHelpers::errors('The booking was not found.', false, 400);
+        
+        if ($data->status < 1) $data->status = 1;
+        $data->save();
+
+        $data->BookingService->makeHidden('laravel_through_key');
+        return ResultHelpers::success($data, 200, true);
+    }
 }
