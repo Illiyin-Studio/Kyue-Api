@@ -535,7 +535,7 @@ class BookingController extends Controller
         if(!$id_staff || !$date) return ResultHelpers::errors('ID Staff & Date is required.', false, 400);
 
         $data = Booking::where('id_staff', $id_staff)
-            ->whereDate('date', $date)
+            ->whereDate('datetime', $date)
             ->where('soft_delete', 0)
             ->select([
                 'id_booking',
