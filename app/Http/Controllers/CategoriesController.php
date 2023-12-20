@@ -67,45 +67,47 @@ class CategoriesController extends Controller
         $icon = $requestData['icon'] ?? null;
         $soft_delete = $requestData['soft_delete'] ?? null;
 
-        if($id_category != null){
+        if ($id_category != null) {
             $data = Categories::find($id_category);
             if (!$data) return ResultHelpers::errors('Data category not found.', 400, false);
-
-        }else{
+        } else {
             $data = Categories::where('category', $category)
                 ->first();
-            
-            if (!$data) $data = new Categories();
-            $data->soft_delete = 0;
+
+            if (!$data) {
+                $data = new Categories();
+                $data->soft_delete = 0;
+                $data->uuid = Str::uuid()->toString();
+            }
         }
 
+        !$data->uuid && $data->uuid = Str::uuid()->toString();
         $category && $data->category = $category;
         $soft_delete != null && $data->soft_delete = $soft_delete;
 
-        if($icon != null){
+        if ($icon != null) {
             try {
-                if($data->icon) Storage::disk('public')->delete($data->icon);
+                if ($data->icon) Storage::disk('public')->delete($data->icon);
                 $image_64 = $icon; //your base64 encoded data
 
                 $extension = explode('/', explode(':', substr($image_64, 0, strpos($image_64, ';')))[1])[1];   // .jpg .png .pdf
 
-                $replace = substr($image_64, 0, strpos($image_64, ',')+1); 
+                $replace = substr($image_64, 0, strpos($image_64, ',') + 1);
 
                 // find substring fro replace here eg: data:image/png;base64,
 
-                $image = str_replace($replace, '', $image_64); 
+                $image = str_replace($replace, '', $image_64);
 
-                $image = str_replace(' ', '+', $image); 
-                $image = str_replace('svg+xml', 'svg', $image); 
+                $image = str_replace(' ', '+', $image);
+                $image = str_replace('svg+xml', 'svg', $image);
 
-                $image_name = Carbon::now()->timestamp.'-'.Str::random(10).'.'.$extension;
-                $image_path = 'categories/'.$image_name;
-                $image_path = str_replace('svg+xml', 'svg', $image_path); 
-                $image_path = str_replace('quicktime', 'mov', $image_path); 
+                $image_name = Carbon::now()->timestamp . '-' . Str::random(10) . '.' . $extension;
+                $image_path = 'categories/' . $image_name;
+                $image_path = str_replace('svg+xml', 'svg', $image_path);
+                $image_path = str_replace('quicktime', 'mov', $image_path);
 
                 Storage::disk('public')->put($image_path, base64_decode($image));
                 $data->icon = $image_path;
-
             } catch (\Throwable $th) {
                 throw $th;
             }
@@ -130,6 +132,7 @@ class CategoriesController extends Controller
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="id_category", type="string", example="1"),
+     *              @OA\Property(property="uuid", type="string", example="9217509a-559a-43ac-96cd-58127f002046"),
      *          )
      *      ),
      *      @OA\Response(
@@ -154,18 +157,25 @@ class CategoriesController extends Controller
     {
         $requestData = $request->only([
             'id_category',
+            'uuid',
         ]);
 
         $id_category = $requestData['id_category'] ?? null;
-        
-        if($id_category){
-            $data = Categories::find($id_category);
-            if($data && $data->icon){
-                $url_icon = Storage::disk('public')->url($data->icon);
-                $data['icon'] = $url_icon;
-            }
+        $uuid = $requestData['uuid'] ?? null;
 
-        }else{
+        if ($id_category || $uuid) {
+            $data = Categories::where(function ($query) use ($id_category, $uuid) {
+                $id_category && $query->where('id_category', $id_category);
+                $uuid && $query->where('uuid', $uuid);
+            })->first();
+
+            if ($data) {
+                if ($data && $data->icon) {
+                    $url_icon = Storage::disk('public')->url($data->icon);
+                    $data['icon'] = $url_icon;
+                }
+            }
+        } else {
             $data = Categories::where('soft_delete', 0)
                 ->get();
         }
