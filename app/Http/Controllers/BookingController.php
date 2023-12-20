@@ -491,6 +491,68 @@ class BookingController extends Controller
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     /**
      * @OA\Post(
+     *      path="/booking/staff-hour-booked",
+     *      operationId="staffHourBookedBooking",
+     *      tags={"Booking"},
+     *      summary="Show staff hour booked for booking",
+     *      description="Returns staff hour booked for booking data",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - <b>id_staff</b> and <b>date</b> is required.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="id_staff", type="integer", example="1"),
+     *              @OA\Property(property="date", type="string", example="2023-12-12"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+    public function staffHourBooked(Request $request)
+    {
+        $requestData = $request->only([
+            'id_staff',
+            'date',
+        ]);
+
+        $id_staff = $requestData['id_staff'] ?? null;
+        $date = $requestData['date'] ?? null;
+        if(!$id_staff || !$date) return ResultHelpers::errors('ID Staff & Date is required.', false, 400);
+
+        $data = Booking::where('id_staff', $id_staff)
+            ->whereDate('date', $date)
+            ->where('soft_delete', 0)
+            ->select([
+                'id_booking',
+                'id_staff',
+                'uuid',
+                'datetime',
+                'end_datetime',
+            ])
+            ->get();
+        
+        return ResultHelpers::success('Booking deleted.', 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
      *      path="/booking/request-payment",
      *      operationId="requestPaymentBooking",
      *      tags={"Booking"},
