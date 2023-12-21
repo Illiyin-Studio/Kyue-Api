@@ -71,6 +71,8 @@ Route::post('/partner/forgot-password/submit', [PartnerController::class, 'forgo
 Route::post('/partner/hear-about/store', [PartnerController::class, 'hearAboutStore'])->name('partner--hear-about-store');
 Route::post('/partner/check', [PartnerController::class, 'check'])->name('partner--check');
 
+Route::post('/categories/show', [CategoriesController::class, 'show'])->name('categories--show');
+
 Route::get('/homepage/list-categories', [HomepageController::class, 'listCategories'])->name('homepage--list-categories');
 Route::post('/homepage/popular-near-you', [HomepageController::class, 'popularNearYou'])->name('homepage--popular-near-you');
 Route::post('/homepage/top-rated', [HomepageController::class, 'topRated'])->name('homepage--top-rated');
@@ -109,9 +111,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/customer/change-password', [CustomerController::class, 'changePassword'])->name('customer--change-password');
     Route::post('/customer/change-profile-icon', [CustomerController::class, 'changeProfileIcon'])->name('customer--change-profile-icon');
 
-
     Route::post('/categories/store', [CategoriesController::class, 'store'])->name('categories--store');
-    Route::post('/categories/show', [CategoriesController::class, 'show'])->name('categories--show');
 
     Route::get('/countries-cities/retrieve-country-flags', [CountriesCitiesController::class, 'retrieveCountryFlags'])->name('countries-cities--retrieve-country-flags');
     // Route::get('/countries-cities/retrieve-all-cities', [CountriesCitiesController::class, 'retrieveAllCities'])->name('countries-cities--retrieve-all-cities');
