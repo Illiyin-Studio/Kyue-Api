@@ -435,30 +435,6 @@ class HomepageController extends Controller
             array_push($data, $newData);
         }
 
-        return $data;
-
-        // $salons = Partner::where('partner.soft_delete', 0)
-        //     ->leftJoin('partner_category', 'partner.id_partner', '=', 'partner_category.id_partner')
-        //     ->leftJoin('categories', 'partner_category.id_category', '=', 'categories.id_category');
-
-        // if ($id_category) {
-        //     $salons->where('categories.id_category', $id_category);
-        // }
-
-        // $salons = $salons
-        //     ->select([
-        //         'partner.id_partner',
-        //         'partner.uuid',
-        //         'categories.id_category',
-        //         'categories.category as category_name',
-        //         'partner.company_name',
-        //         'partner.address',
-        //         'partner.profile_icon',
-        //         'partner.star_rating'
-        //     ])
-        //     ->selectRaw("( 3959 * acos( cos( radians($lat) ) * cos( radians( latitude ) ) * cos( radians( longitude ) - radians($lng) ) + sin( radians($lat) ) * sin( radians( latitude ) ) ) ) AS distance")
-        //     ->get();
-
-        // return ResultHelpers::success($salons, 200, true);
+        return ResultHelpers::success($data, 200, true);
     }
 }
