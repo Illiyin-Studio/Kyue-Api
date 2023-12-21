@@ -15,7 +15,7 @@ class PartnerCategory extends Model
     public function Categories(): HasOne
     {
         return $this->hasOne(Categories::class, 'id_category', 'id_category')->select([
-            'id_category', 'category', 'icon'
+            'id_category', 'uuid', 'category', 'icon'
         ]);
     }
 

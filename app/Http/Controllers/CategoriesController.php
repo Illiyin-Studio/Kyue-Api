@@ -132,7 +132,7 @@ class CategoriesController extends Controller
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="id_category", type="string", example="1"),
-     *              @OA\Property(property="uuid", type="string", example="9217509a-559a-43ac-96cd-58127f002046"),
+     *              @OA\Property(property="uuid", type="string", example="a9fb5347-c5ef-479b-bb35-025a9c49d071"),
      *          )
      *      ),
      *      @OA\Response(
@@ -168,13 +168,6 @@ class CategoriesController extends Controller
                 $id_category && $query->where('id_category', $id_category);
                 $uuid && $query->where('uuid', $uuid);
             })->first();
-
-            if ($data) {
-                if ($data && $data->icon) {
-                    $url_icon = Storage::disk('public')->url($data->icon);
-                    $data['icon'] = $url_icon;
-                }
-            }
         } else {
             $data = Categories::where('soft_delete', 0)
                 ->get();
