@@ -75,7 +75,7 @@ class PartnerWalletController extends Controller
         $prev_balance = (($balance - $profit) - $withdraw);
         $prev_balance < 0 ? $prev_balance = 0 : null;
         if($profit > $withdraw){
-            $percentage_profit = round(($profit / $prev_balance) * 100);
+            $percentage_profit = $profit > 0 ? round(($profit / $prev_balance) * 100) : 0;
         }else {
             $percentage_profit = 0;
         }
