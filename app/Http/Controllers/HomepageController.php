@@ -310,7 +310,7 @@ class HomepageController extends Controller
         $id_category = $requestData['id_category'] ?? null;
         $lat = $requestData['lat'] ?? null;
         $lng = $requestData['lng'] ?? null;
-        if (!$lat || !$lng || !$id_category) return ResultHelpers::errors('Lat, Long & id_category is required.', 400, false);
+        if (!$lat || !$lng) return ResultHelpers::errors('Lat & Long is required.', 400, false);
 
         if ($id_category) {
             $category = Categories::find($id_category);
@@ -335,6 +335,7 @@ class HomepageController extends Controller
                 'partner.profile_icon',
                 'partner.star_rating'
             ])
+            ->groupBy('partner.id_partner')
             ->selectRaw("( 3959 * acos( cos( radians($lat) ) * cos( radians( latitude ) ) * cos( radians( longitude ) - radians($lng) ) + sin( radians($lat) ) * sin( radians( latitude ) ) ) ) AS distance")
             ->get();
 
