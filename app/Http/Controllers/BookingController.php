@@ -16,6 +16,8 @@ use App\Models\PartnerService;
 use App\Models\Staff;
 use App\Models\Booking;
 use App\Models\BookingService;
+use App\Models\Review;
+use App\Models\ReviewAsset;
 
 class BookingController extends Controller
 {
@@ -206,6 +208,12 @@ class BookingController extends Controller
         $data = Booking::where('uuid', $uuid)
             ->with(['Partner', 'Customer', 'Staff', 'ManyBookingService.OnePartnerService'])
             ->first();
+
+        $data['review'] = Review::where('id_customer', $data->id_customer)->where('id_booking', $data->id_booking)->first();
+        if ($data['review']) {
+            $data['review']['review_assets'] = ReviewAsset::where('id_review', $data['review']->id_review)->get();
+        }
+
         if (!$data) return ResultHelpers::errors('Booking data not found.', 400, false);
 
         return ResultHelpers::success($data, 200, true);
@@ -483,7 +491,7 @@ class BookingController extends Controller
             ->update([
                 'soft_delete' => 1
             ]);
-        
+
         return ResultHelpers::success('Booking deleted.', 200, true);
     }
 
@@ -532,7 +540,7 @@ class BookingController extends Controller
 
         $id_staff = $requestData['id_staff'] ?? null;
         $date = $requestData['date'] ?? null;
-        if(!$id_staff || !$date) return ResultHelpers::errors('ID Staff & Date is required.', false, 400);
+        if (!$id_staff || !$date) return ResultHelpers::errors('ID Staff & Date is required.', false, 400);
 
         $data = Booking::where('id_staff', $id_staff)
             ->whereDate('datetime', $date)
@@ -545,7 +553,7 @@ class BookingController extends Controller
                 'end_datetime',
             ])
             ->get();
-        
+
         return ResultHelpers::success($data, 200, true);
     }
 
@@ -750,7 +758,7 @@ class BookingController extends Controller
             ->with('BookingService')
             ->first();
         if (!$data) return ResultHelpers::errors('The booking was not found.', false, 400);
-        
+
         if ($data->status < 1) $data->status = 1;
         $data->save();
 
