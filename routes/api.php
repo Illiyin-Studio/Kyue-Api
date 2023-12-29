@@ -90,6 +90,7 @@ Route::get('/booking/webhook-mollie/accept', [BookingController::class, 'webhook
 Route::post('/countries-cities/search-country', [CountriesCitiesController::class, 'searchCountry'])->name('countries-cities--search-country');
 Route::post('/countries-cities/search-city', [CountriesCitiesController::class, 'searchCity'])->name('countries-cities--search-city');
 
+Route::post('/booking/staff-hour-booked', [BookingController::class, 'staffHourBooked'])->name('booking--staff-hour-booked');
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 // GROUP OF JWT TOKEN
@@ -129,7 +130,6 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/booking/show-with-service', [BookingController::class, 'showWithService'])->name('booking--show-with-service');
     Route::post('/booking/show-with-customer', [BookingController::class, 'showWithCustomer'])->name('booking--show-with-customer');
     Route::post('/booking/store', [BookingController::class, 'store'])->name('booking--store');
-    Route::post('/booking/staff-hour-booked', [BookingController::class, 'staffHourBooked'])->name('booking--staff-hour-booked');
     Route::post('/booking/request-payment', [BookingController::class, 'requestPayment'])->name('booking--request-payment');
     Route::post('/booking/accept-payment', [BookingController::class, 'acceptPayment'])->name('booking--accept-payment');
 
