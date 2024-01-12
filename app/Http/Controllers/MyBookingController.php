@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
 
+use App\Models\Partner;
 use App\Models\Customer;
 use App\Models\Booking;
 use App\Models\BookingService;
