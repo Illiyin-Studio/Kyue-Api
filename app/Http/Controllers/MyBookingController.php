@@ -198,7 +198,29 @@ class MyBookingController extends Controller
         $id_booking && $data->id_booking = $id_booking;
         $data->save();
 
-        $customer = Customer::find($id_booking);
+        // Calculate Provider Star Rating
+        $rating_provider = Review::rightJoin('booking', 'booking.id_booking', '=', 'review.id_booking')
+            ->where('review.soft_delete', 0)
+            ->where('booking.id_partner', $booking->id_partner)
+            ->avg('review.star_rating');
+
+        $provider = Partner::find($booking->id_partner);
+        if($provider) {
+            $provider->star_rating = $rating_provider;
+            $provider->save();
+        }
+
+        // Calculate Staff Star Rating
+        $rating_staff = Review::rightJoin('booking', 'booking.id_booking', '=', 'review.id_booking')
+            ->where('review.soft_delete', 0)
+            ->where('booking.id_staff', $booking->id_staff)
+            ->avg('review.star_rating');
+
+        $staff = Partner::find($booking->id_staff);
+        if($staff) {
+            $staff->star_rating = $rating_staff;
+            $staff->save();
+        }
 
         // add notifications admin
         $notification = new AdminNotifications();
