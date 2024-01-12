@@ -10,6 +10,7 @@ use Illuminate\Support\Str;
 use Carbon\Carbon;
 
 use App\Models\Partner;
+use App\Models\Staff;
 use App\Models\Customer;
 use App\Models\Booking;
 use App\Models\BookingService;
@@ -217,7 +218,7 @@ class MyBookingController extends Controller
             ->where('booking.id_staff', $booking->id_staff)
             ->avg('review.star_rating');
 
-        $staff = Partner::find($booking->id_staff);
+        $staff = Staff::find($booking->id_staff);
         if($staff) {
             $staff->star_rating = $rating_staff;
             $staff->save();
