@@ -103,6 +103,9 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/admin-dashboard/booking-list-month', [AdminDashboardController::class,  'bookingListMonth'])->name('admin-dashboard--booking-list-month');
     Route::post('/admin-dashboard/revenue-list-month', [AdminDashboardController::class,  'revenueListMonth'])->name('admin-dashboard--revenue-list-month');
     Route::post('/admin-dashboard/customer-by-status', [AdminDashboardController::class,  'customerByStatus'])->name('admin-dashboard--customer-by-status');
+    Route::get('/admin-dashboard/registered', [AdminDashboardController::class,  'registered'])->name('admin-dashboard--registered');
+    Route::get('/admin-dashboard/loggedin', [AdminDashboardController::class,  'loggedin'])->name('admin-dashboard--loggedin');
+    Route::get('/admin-dashboard/nonactive', [AdminDashboardController::class,  'nonactive'])->name('admin-dashboard--nonactive');
 
     Route::get('/admin-notifications/show-all', [AdminNotificationsController::class, 'showAll'])->name('admin-notifications--show-all');
     Route::get('/admin-notifications/read-all', [AdminNotificationsController::class, 'readAll'])->name('admin-notifications--read-all');

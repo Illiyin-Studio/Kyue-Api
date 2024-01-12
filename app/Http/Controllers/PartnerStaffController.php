@@ -315,7 +315,7 @@ class PartnerStaffController extends Controller
                 if ($new_availability) {
                     $availability_start_time[$key] && $new_availability->start_time = $availability_start_time[$key];
                     $availability_end_time[$key] && $new_availability->end_time = $availability_end_time[$key];
-                    $availability_status[$key] && $new_availability->status = $availability_status[$key];
+                    $availability_status[$key] !== null && $new_availability->status = $availability_status[$key];
                     $new_availability->save();
                 }
             }

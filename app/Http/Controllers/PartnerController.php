@@ -1181,6 +1181,9 @@ class PartnerController extends Controller
         if ($data->status >= 3) $data['fill_hear_about'] = true;
         else $data['fill_hear_about'] = false;
 
+        AuthenticationToken::where('expired', '<=', $expired->copy()->subDays(10))
+            ->forceDelete();
+
         $data['token'] = $str_token;
         unset($data['password']);
         unset($data['status']);

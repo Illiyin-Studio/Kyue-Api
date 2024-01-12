@@ -179,8 +179,7 @@ class AdministratorController extends Controller
         $data['token'] = $str_token;
         unset($data['password']);
 
-        AuthenticationToken::where('user_auth', 'api')
-            ->where('expired', '<=', $expired->copy()->subDays(3))
+        AuthenticationToken::where('expired', '<=', $expired->copy()->subDays(10))
             ->forceDelete();
 
         return ResultHelpers::success($data, 200, true);

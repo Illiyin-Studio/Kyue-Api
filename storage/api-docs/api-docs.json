@@ -166,6 +166,78 @@
                 }
             }
         },
+        "/admin-dashboard/registered": {
+            "get": {
+                "tags": [
+                    "Admin Dashboard"
+                ],
+                "summary": "Show Registered Admin Dashboard",
+                "description": "Returns registered Customer",
+                "operationId": "registeredAdminDashboard",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/admin-dashboard/loggedin": {
+            "get": {
+                "tags": [
+                    "Admin Dashboard"
+                ],
+                "summary": "Show Loggedin Admin Dashboard",
+                "description": "Returns loggedin Customer",
+                "operationId": "loggedinAdminDashboard",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/admin-dashboard/nonactive": {
+            "get": {
+                "tags": [
+                    "Admin Dashboard"
+                ],
+                "summary": "Show Nonactive Admin Dashboard",
+                "description": "Returns Nonactive Customer",
+                "operationId": "nonactiveAdminDashboard",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/admin-notifications/show-all": {
             "get": {
                 "tags": [

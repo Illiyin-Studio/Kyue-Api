@@ -3,10 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\ResultHelpers;
-use App\Models\Booking;
-use App\Models\Customer;
 use Doctrine\Common\Annotations\Annotation\Required;
 use Illuminate\Http\Request;
+use Carbon\Carbon;
+use DB;
+
+use App\Models\Booking;
+use App\Models\Customer;
+use App\Models\AuthenticationToken;
 
 class AdminDashboardController extends Controller
 {
@@ -295,5 +299,241 @@ class AdminDashboardController extends Controller
         }
 
         return ResultHelpers::success($bookingList, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Get(
+     *      path="/admin-dashboard/registered",
+     *      operationId="registeredAdminDashboard",
+     *      tags={"Admin Dashboard"},
+     *      summary="Show Registered Admin Dashboard",
+     *      description="Returns registered Customer",
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function registered()
+    {
+        $now = Carbon::now();
+        $first_of_week = $now->copy()->startOfWeek();
+        $last_week = $first_of_week->copy()->subDays(7);
+        $day_now = $first_of_week->copy();
+
+        $weekly_registered = [];
+        $total_registered = 0;
+        for($i = 0; $i < 7; $i++){
+            $customer = Customer::whereDate('created_at', $day_now->copy()->toDateString())
+                ->where('soft_delete', 0)
+                ->count();
+
+            $total_registered += $customer;
+            
+            $result['date'] = $day_now->copy()->toDateString();
+            $result['day'] = $day_now->copy()->format('l');
+            $result['total'] = $customer;
+            
+            array_push($weekly_registered, $result);
+            $day_now = $day_now->addDays(1);
+        }
+
+        $total_registered_last_week = Customer::whereDate('created_at', '>=', $last_week->copy()->startOfWeek()->toDateString())
+            ->whereDate('created_at', '<=', $last_week->copy()->endOfWeek()->toDateString())
+            ->where('soft_delete', 0)
+            ->count();
+
+        if($total_registered > $total_registered_last_week) {
+            $registered_percentage = $total_registered_last_week > 0 ? round(($total_registered / $total_registered_last_week) * 100) : 100;
+            $registered_percentage > 100 ? $registered_percentage = 100 : null;
+        }
+        else if ($total_registered_last_week > $total_registered) {
+            $registered_percentage = $total_registered > 0 ? round(($total_registered / $total_registered_last_week) * 100) : 100;
+            $registered_percentage > 100 ? $registered_percentage = 100 : null;
+            $registered_percentage = 0 - $registered_percentage;
+        }
+        else $registered_percentage = 0;
+
+        $data['total_registered'] = $total_registered;
+        $data['total_registered_last_week'] = $total_registered_last_week;
+        $data['registered_percentage'] = $registered_percentage;
+        $data['weekly'] = $weekly_registered;
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Get(
+     *      path="/admin-dashboard/loggedin",
+     *      operationId="loggedinAdminDashboard",
+     *      tags={"Admin Dashboard"},
+     *      summary="Show Loggedin Admin Dashboard",
+     *      description="Returns loggedin Customer",
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+     public function loggedin()
+     {
+         $now = Carbon::now();
+         $first_of_week = $now->copy()->startOfWeek();
+         $last_week = $first_of_week->copy()->subDays(7);
+         $day_now = $first_of_week->copy();
+ 
+         $weekly_loggedin = [];
+         $total_loggedin = 0;
+         for($i = 0; $i < 7; $i++){
+            $customer = AuthenticationToken::where('user_auth', 'LIKE', 'customer-%')
+                ->whereDate('created_at', $day_now->copy()->toDateString())
+                ->where('soft_delete', 0)
+                ->groupBy('user_auth')
+                ->get()
+                ->count();
+
+            $total_loggedin += $customer;
+            
+            $result['date'] = $day_now->copy()->toDateString();
+            $result['day'] = $day_now->copy()->format('l');
+            $result['total'] = $customer;
+            
+            array_push($weekly_loggedin, $result);
+            $day_now = $day_now->addDays(1);
+         }
+ 
+         $total_loggedin_last_week = AuthenticationToken::where('user_auth', 'LIKE', 'customer-%')
+            ->whereDate('created_at', '>=', $last_week->copy()->startOfWeek()->toDateString())
+            ->whereDate('created_at', '<=', $last_week->copy()->endOfWeek()->toDateString())
+            ->where('soft_delete', 0)
+            ->groupBy('user_auth')
+            ->groupBy(DB::raw('Date(created_at)'))
+            ->get()
+            ->count();
+
+         if($total_loggedin > $total_loggedin_last_week) {
+            $loggedin_percentage = $total_loggedin_last_week > 0 ? round(($total_loggedin / $total_loggedin_last_week) * 100) : 100;
+            $loggedin_percentage > 100 ? $loggedin_percentage = 100 : null;
+         }
+         else if ($total_loggedin_last_week > $total_loggedin) {
+            $loggedin_percentage = $total_loggedin > 0 ? round(($total_loggedin / $total_loggedin_last_week) * 100) : 100;
+            $loggedin_percentage > 100 ? $loggedin_percentage = 100 : null;
+            $loggedin_percentage = 0 - $loggedin_percentage;
+         }
+         else $loggedin_percentage = 0;
+ 
+         $data['total_loggedin'] = $total_loggedin;
+         $data['total_loggedin_last_week'] = $total_loggedin_last_week;
+         $data['loggedin_percentage'] = $loggedin_percentage;
+         $data['weekly'] = $weekly_loggedin;
+ 
+         return ResultHelpers::success($data, 200, true);
+     }
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Get(
+     *      path="/admin-dashboard/nonactive",
+     *      operationId="nonactiveAdminDashboard",
+     *      tags={"Admin Dashboard"},
+     *      summary="Show Nonactive Admin Dashboard",
+     *      description="Returns Nonactive Customer",
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function nonactive()
+    {
+        $now = Carbon::now();
+        $first_of_week = $now->copy()->startOfWeek();
+        $last_week = $first_of_week->copy()->subDays(7);
+        $day_now = $first_of_week->copy();
+
+        $weekly_registered = [];
+        $total_registered = 0;
+        for($i = 0; $i < 7; $i++){
+            $customer = Customer::whereDate('updated_at', $day_now->copy()->toDateString())
+                ->whereNotIn('status', [1,2])
+                ->where('soft_delete', 0)
+                ->count();
+
+            $total_registered += $customer;
+            
+            $result['date'] = $day_now->copy()->toDateString();
+            $result['day'] = $day_now->copy()->format('l');
+            $result['total'] = $customer;
+            
+            array_push($weekly_registered, $result);
+            $day_now = $day_now->addDays(1);
+        }
+
+        $total_registered_last_week = Customer::whereDate('updated_at', '>=', $last_week->copy()->startOfWeek()->toDateString())
+            ->whereDate('updated_at', '<=', $last_week->copy()->endOfWeek()->toDateString())
+            ->whereNotIn('status', [1,2])
+            ->where('soft_delete', 0)
+            ->count();
+
+        if($total_registered > $total_registered_last_week) {
+            $registered_percentage = $total_registered_last_week > 0 ? round(($total_registered / $total_registered_last_week) * 100) : 100;
+            $registered_percentage > 100 ? $registered_percentage = 100 : null;
+        }
+        else if ($total_registered_last_week > $total_registered) {
+            $registered_percentage = $total_registered > 0 ? round(($total_registered / $total_registered_last_week) * 100) : 100;
+            $registered_percentage > 100 ? $registered_percentage = 100 : null;
+            $registered_percentage = 0 - $registered_percentage;
+        }
+        else $registered_percentage = 0;
+
+        $data['total_registered'] = $total_registered;
+        $data['total_registered_last_week'] = $total_registered_last_week;
+        $data['registered_percentage'] = $registered_percentage;
+        $data['weekly'] = $weekly_registered;
+
+        return ResultHelpers::success($data, 200, true);
     }
 }

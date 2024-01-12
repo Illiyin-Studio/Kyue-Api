@@ -501,6 +501,9 @@ class CustomerController extends Controller
             if ($data->status == 1) $data['new_user'] = true;
             else $data['new_user'] = false;
             $data['token'] = $str_token;
+
+            AuthenticationToken::where('expired', '<=', $expired->copy()->subDays(10))
+                ->forceDelete();
         } else return ResultHelpers::errors('Code was invalid.', 400, false);
 
         return ResultHelpers::success($data, 200, true);
