@@ -204,6 +204,7 @@ class PartnerServiceController extends Controller
      *                  @OA\Items(type="number", format="integer"),
      *              ),
      *              @OA\Property(property="description", type="string", example="Hello! I’d like to have a classic bridal makeup."),
+     *              @OA\Property(property="soft_delete", type="integer", example="0"),
      *          )
      *      ),
      *      @OA\Response(
@@ -234,6 +235,7 @@ class PartnerServiceController extends Controller
             'duration',
             'id_staff',
             'description',
+            'soft_delete',
         ]);
 
         $id_partner_service = $requestData['id_partner_service'] ?? null;
@@ -243,6 +245,7 @@ class PartnerServiceController extends Controller
         $duration = $requestData['duration'] ?? null;
         $id_staff = $requestData['id_staff'] ?? null;
         $description = $requestData['description'] ?? null;
+        $soft_delete = $requestData['soft_delete'] ?? null;
 
         if ($id_partner_category) {
             $partner_category = PartnerCategory::find($id_partner_category);
@@ -258,6 +261,7 @@ class PartnerServiceController extends Controller
         $price && $data->price = $price;
         $duration && $data->duration = $duration;
         $description && $data->description = $description;
+        $soft_delete != null && $data->soft_delete = $soft_delete;
         $data->save();
 
         if ($id_staff) {
