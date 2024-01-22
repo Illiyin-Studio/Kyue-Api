@@ -15,19 +15,19 @@ class Review extends Model
 
     protected $table = 'review';
     protected $primaryKey = 'id_review';
-    protected $fillable = ['id_review','id_customer','id_booking','star_rating','comment','soft_delete'];
+    protected $fillable = ['id_review', 'id_customer', 'id_booking', 'star_rating', 'comment', 'soft_delete'];
 
     public function ReviewAsset(): HasMany
     {
         return $this->hasMany(ReviewAsset::class, 'id_review', 'id_review')->select([
-            'id_review_asset','id_review','asset_url'
-        ]);
+            'id_review_asset', 'id_review', 'asset_url'
+        ])->where('soft_delete', 0);
     }
 
     public function Customer(): HasOne
     {
         return $this->hasOne(Customer::class, 'id_customer', 'id_customer')->select([
-            'id_customer','fullname','profile_icon'
+            'id_customer', 'fullname', 'profile_icon'
         ]);
     }
 }

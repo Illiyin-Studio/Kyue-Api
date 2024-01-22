@@ -15,8 +15,8 @@ class Partner extends Model
     protected $primaryKey = 'id_partner';
     protected $fillable = [
         'id_partner', 'uuid', 'email', 'company_name', 'address', 'postcode', 'city', 'country', 'fullname',
-        'phone', 'birth', 'password', 'latitude', 'longitude', 'balance', 'star_rating', 'status', 
-        'tax_percentage', 'tax_peni', 'cancellation_policy', 'other_policy','email_code', 'profile_icon',
+        'phone', 'birth', 'password', 'latitude', 'longitude', 'balance', 'star_rating', 'status',
+        'tax_percentage', 'tax_peni', 'cancellation_policy', 'other_policy', 'email_code', 'profile_icon',
         'forgot_password', 'token', 'soft_delete'
     ];
 
@@ -25,7 +25,7 @@ class Partner extends Model
         return $this->hasMany(PartnerAvailability::class, 'id_partner', 'id_partner')->select([
             'id_partner_availability', 'id_partner', 'number_of_week', 'day',
             'short_day', 'start_time', 'end_time', 'status'
-        ]);
+        ])->where('soft_delete', 0);
     }
 
     public function Staff(): HasMany
@@ -34,23 +34,23 @@ class Partner extends Model
             'id_staff', 'id_partner', 'name', 'email',
             'position', 'description', 'star_rating',
             'profile_icon'
-        ]);
+        ])->where('soft_delete', 0);
     }
 
     public function PartnerCategory(): HasMany
     {
         return $this->hasMany(PartnerCategory::class, 'id_partner', 'id_partner')->select([
             'id_partner_category', 'id_partner', 'id_category', 'color'
-        ]);
+        ])->where('soft_delete', 0);
     }
 
     public function AllReviews(): HasManyThrough
     {
         return $this->hasManyThrough(
-            Review::class, 
+            Review::class,
             Booking::class,
             'id_partner',
-            'id_booking',  
+            'id_booking',
             'id_partner',
             'id_booking'
         );

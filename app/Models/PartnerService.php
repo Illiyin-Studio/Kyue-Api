@@ -13,8 +13,9 @@ class PartnerService extends Model
         'description', 'soft_delete'
     ];
 
-    public function Staff() 
+    public function Staff()
     {
-        return $this->hasMany(Staff::class, 'id_partner_service');
+        return $this->hasMany(Staff::class, 'id_partner_service')
+            ->where('soft_delete', 0);
     }
 }

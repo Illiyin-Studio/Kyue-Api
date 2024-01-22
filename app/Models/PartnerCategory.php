@@ -24,6 +24,6 @@ class PartnerCategory extends Model
         return $this->hasMany(PartnerService::class, 'id_partner_category', 'id_partner_category')->select([
             'id_partner_service', 'id_partner_category', 'name_service', 'price',
             'duration', 'description'
-        ]);
+        ])->where('soft_delete', 0);
     }
 }
