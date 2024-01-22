@@ -116,6 +116,7 @@ class PartnerServiceController extends Controller
      *              @OA\Property(property="id_partner", type="number", format="integer", example="1"),
      *              @OA\Property(property="id_category", type="number", format="integer", example="1"),
      *              @OA\Property(property="color", type="string", example="66c1ee"),
+     *              @OA\Property(property="soft_delete", type="integer", example="0"),
      *          )
      *      ),
      *      @OA\Response(
@@ -143,12 +144,14 @@ class PartnerServiceController extends Controller
             'id_partner',
             'id_category',
             'color',
+            'soft_delete',
         ]);
 
         $id_partner_category = $requestData['id_partner_category'] ?? null;
         $id_partner = $requestData['id_partner'] ?? null;
         $id_category = $requestData['id_category'] ?? null;
         $color = $requestData['color'] ?? null;
+        $soft_delete = $requestData['soft_delete'] ?? null;
 
         if ($id_partner) {
             $partner = Partner::find($id_partner);
@@ -162,6 +165,7 @@ class PartnerServiceController extends Controller
         $id_partner && $data->id_partner = $id_partner;
         $id_category && $data->id_category = $id_category;
         $color && $data->color = $color;
+        $soft_delete != null && $data->soft_delete = $soft_delete;
 
         !$data->color && $data->color = '66c1ee';
         $data->save();
