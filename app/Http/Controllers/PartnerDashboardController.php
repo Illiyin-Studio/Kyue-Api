@@ -845,7 +845,7 @@ class PartnerDashboardController extends Controller
         $data = TransactionHistory::where('soft_delete', 0)
             ->select([
                 'id_transaction_history', 'transaction_type', 'id_partner', 'id_booking', 'amount',
-                'profit',
+                'profit', 'created_at',
                 DB::raw('DATE_FORMAT(created_at, "%Y-%m-%d") as formatted_datetime'),
                 DB::raw('(amount + profit) as total_amount')
             ])
