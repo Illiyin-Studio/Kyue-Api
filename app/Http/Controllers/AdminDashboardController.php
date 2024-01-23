@@ -563,6 +563,16 @@ class AdminDashboardController extends Controller
             $registered_percentage = 0 - $registered_percentage;
         } else $registered_percentage = 0;
 
+        if ($total_registered >= $total_registered_last_week) {
+            $difference = $total_registered - $total_registered_last_week;
+            $data['difference_value'] = $difference;
+            $data['difference_label'] = 'more nonactive than last week';
+        } else {
+            $difference = $total_registered_last_week - $total_registered;
+            $data['difference_value'] = $difference;
+            $data['difference_label'] = 'fewer nonactive than last week';
+        }
+
         $data['total_registered'] = $total_registered;
         $data['total_registered_last_week'] = $total_registered_last_week;
         $data['registered_percentage'] = $registered_percentage;
