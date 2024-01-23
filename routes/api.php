@@ -174,6 +174,7 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/partner-dashboard/appointment', [PartnerDashboardController::class, 'appointment'])->name('partner-dashboard--appointment');
     Route::post('/partner-dashboard/popularity', [PartnerDashboardController::class, 'popularity'])->name('partner-dashboard--popularity');
     Route::post('/partner-dashboard/booking', [PartnerDashboardController::class, 'booking'])->name('partner-dashboard--booking');
+    Route::post('/partner-dashboard/recent-transaction', [PartnerDashboardController::class, 'recentTransaction'])->name('partner-dashboard--recent-transaction');
 
     Route::post('/partner-wallet/show', [PartnerWalletController::class, 'show'])->name('partner-wallet--show');
     Route::post('/partner-wallet/cashflow', [PartnerWalletController::class, 'cashflow'])->name('partner-wallet--cashflow');
