@@ -254,7 +254,7 @@ class PartnerController extends Controller
                     <h3>' . $email_code . '</h3>
                     <br>
                     <h2>Or click this link</h2>
-                    <h3>'. env("CUSTOMER_URL") .'/verify/' . $token . '</h3>
+                    <h3>' . env("CUSTOMER_URL") . '/verify/' . $token . '</h3>
                     </body>
                 ';
 
@@ -361,7 +361,7 @@ class PartnerController extends Controller
                     <h3>' . $email_code . '</h3>
                     <br>
                     <h2>Or click this link</h2>
-                    <h3>'. env("CUSTOMER_URL") .'/verify/' . $token . '</h3>
+                    <h3>' . env("CUSTOMER_URL") . '/verify/' . $token . '</h3>
                     </body>
                 ';
 
@@ -576,6 +576,8 @@ class PartnerController extends Controller
      *              @OA\Property(property="phone", type="string", example="+6289687058734"),
      *              @OA\Property(property="password", type="string", example="solikin"),
      *              @OA\Property(property="birth", type="string", example="1998-08-18"),
+     *              @OA\Property(property="latitude", type="string", example="-7.9799754"),
+     *              @OA\Property(property="longitude", type="string", example="112.6086745"),
      *              @OA\Property(property="soft_delete", type="int", example="0"),
      *              @OA\Property(property="profile_icon", type="string", example="0"),
      *          )
@@ -612,6 +614,8 @@ class PartnerController extends Controller
             'phone',
             'password',
             'birth',
+            'latitude',
+            'longitude',
             'soft_delete',
         ]);
 
@@ -626,6 +630,8 @@ class PartnerController extends Controller
         $phone = $requestData['phone'] ?? null;
         $password = $requestData['password'] ?? null;
         $birth = $requestData['birth'] ?? null;
+        $latitude = $requestData['latitude'] ?? null;
+        $longitude = $requestData['longitude'] ?? null;
         $soft_delete = $requestData['soft_delete'] ?? null;
 
         if ($id_partner) $data = Partner::where('soft_delete', 0)->find($id_partner);
@@ -646,6 +652,8 @@ class PartnerController extends Controller
         $password && $password = Hash::make($password);
         $password && $data->password = $password;
         $birth && $data->birth = $birth;
+        $latitude && $data->latitude = $latitude;
+        $longitude && $data->longitude = $longitude;
         $soft_delete != null && $data->soft_delete = $soft_delete;
         $data->token = null;
         $data->save();
