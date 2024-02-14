@@ -10,6 +10,9 @@ use Illuminate\Support\Str;
 use Mollie\Laravel\Facades\Mollie;
 use Illuminate\Validation\ValidationException;
 
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception;
+
 use App\Models\Customer;
 use App\Models\Partner;
 use App\Models\PartnerService;
@@ -439,6 +442,44 @@ class BookingController extends Controller
             }
         }
 
+        ////////////////////////////////////////////////////////////////////////////////
+        // BOOKING MAILER CUSTOMER
+        // ToDo: Slicing email template
+        require base_path("vendor/autoload.php");
+        $mail = new PHPMailer(true);     // Passing `true` enables exceptions
+
+        $customer = Customer::find($data->id_customer);
+        try {
+            $mail->SMTPDebug = 0;
+            $mail->isSMTP();
+            $mail->Host = env('MAIL_HOST');
+            $mail->SMTPAuth = true;
+            $mail->Username = env('MAIL_USERNAME');
+            $mail->Password = env('MAIL_PASSWORD');
+            $mail->SMTPSecure = env('MAIL_ENCRYPTION');
+            $mail->Port = env('MAIL_PORT');
+
+            $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
+            $mail->addAddress($customer->email);
+            $mail->addCC($customer->email);
+            $mail->addBCC($customer->email);
+
+            $mail->isHTML(true);
+
+            $mail->Subject = 'Kyue Mailer';
+            $mail->Body = '  
+                    <body>
+                    <h1>Thanks for Booking to Kyue</h1>
+                    </body>
+                ';
+
+            // $mail->AltBody = plain text version of email body;
+
+            if (!$mail->send()) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+        } catch (Exception $e) {
+            return ResultHelpers::errors('Email could not be sent.', 400, false);
+        }
+
         $data->BookingService->makeHidden('laravel_through_key');
         $data->with('BookingService');
         return ResultHelpers::success($data, 200, true);
@@ -632,9 +673,9 @@ class BookingController extends Controller
                 $data['expired'] = $result_payment->expiredAt;
                 $data['url_payment'] = $result_payment->getCheckoutUrl();
             } catch (\Throwable $th) {
-                throw $th;
+                // throw $th;
                 $data['error'] = true;
-                $data['detail'] = $th;
+                $data['detail'] = $th->getMessage();
             }
         } else {
             $data['status'] = "closed";
@@ -706,6 +747,82 @@ class BookingController extends Controller
 
             $data->status = 1;
             $data->save();
+
+            ////////////////////////////////////////////////////////////////////////////////
+            // PURCHASE RECEIPT MAILER CUSTOMER
+            // ToDo: Slicing email template
+            require base_path("vendor/autoload.php");
+            $mail = new PHPMailer(true);     // Passing `true` enables exceptions
+
+            $customer = Customer::find($data->id_customer);
+            try {
+                $mail->SMTPDebug = 0;
+                $mail->isSMTP();
+                $mail->Host = env('MAIL_HOST');
+                $mail->SMTPAuth = true;
+                $mail->Username = env('MAIL_USERNAME');
+                $mail->Password = env('MAIL_PASSWORD');
+                $mail->SMTPSecure = env('MAIL_ENCRYPTION');
+                $mail->Port = env('MAIL_PORT');
+
+                $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
+                $mail->addAddress($customer->email);
+                $mail->addCC($customer->email);
+                $mail->addBCC($customer->email);
+
+                $mail->isHTML(true);
+
+                $mail->Subject = 'Kyue Mailer';
+                $mail->Body = '  
+                    <body>
+                    <h1>Purchase Receipt Booking</h1>
+                    </body>
+                ';
+
+                // $mail->AltBody = plain text version of email body;
+
+                if (!$mail->send()) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+            } catch (Exception $e) {
+                return ResultHelpers::errors('Email could not be sent.', 400, false);
+            }
+
+            ////////////////////////////////////////////////////////////////////////////////
+            // BOOKING MAILER PARTNER
+            // ToDo: Slicing email template
+            require base_path("vendor/autoload.php");
+            $mail = new PHPMailer(true);     // Passing `true` enables exceptions
+
+            $partner = Customer::find($data->id_partner);
+            try {
+                $mail->SMTPDebug = 0;
+                $mail->isSMTP();
+                $mail->Host = env('MAIL_HOST');
+                $mail->SMTPAuth = true;
+                $mail->Username = env('MAIL_USERNAME');
+                $mail->Password = env('MAIL_PASSWORD');
+                $mail->SMTPSecure = env('MAIL_ENCRYPTION');
+                $mail->Port = env('MAIL_PORT');
+
+                $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
+                $mail->addAddress($partner->email);
+                $mail->addCC($partner->email);
+                $mail->addBCC($partner->email);
+
+                $mail->isHTML(true);
+
+                $mail->Subject = 'Kyue Mailer';
+                $mail->Body = '  
+                    <body>
+                    <h1>New Booking from Customer</h1>
+                    </body>
+                ';
+
+                // $mail->AltBody = plain text version of email body;
+
+                if (!$mail->send()) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+            } catch (Exception $e) {
+                return ResultHelpers::errors('Email could not be sent.', 400, false);
+            }
         }
 
         $data->BookingService->makeHidden('laravel_through_key');

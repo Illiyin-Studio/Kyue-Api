@@ -1308,6 +1308,54 @@
                 }
             }
         },
+        "/cronjob/appointment-reminders": {
+            "get": {
+                "tags": [
+                    "CronJob"
+                ],
+                "summary": "Appointment Reminders cronjob",
+                "description": "Returns Appointment Reminders cronjob data",
+                "operationId": "appointmentRemindersCronjob",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/cronjob/no-show": {
+            "get": {
+                "tags": [
+                    "CronJob"
+                ],
+                "summary": "No Show cronjob",
+                "description": "Returns No Show cronjob data",
+                "operationId": "noShowCronjob",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/customer/show-all": {
             "get": {
                 "tags": [
@@ -2980,6 +3028,14 @@
                                     "birth": {
                                         "type": "string",
                                         "example": "1998-08-18"
+                                    },
+                                    "latitude": {
+                                        "type": "string",
+                                        "example": "-7.9799754"
+                                    },
+                                    "longitude": {
+                                        "type": "string",
+                                        "example": "112.6086745"
                                     },
                                     "soft_delete": {
                                         "type": "integer",

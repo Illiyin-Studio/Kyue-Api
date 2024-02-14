@@ -185,7 +185,7 @@ class CustomerController extends Controller
                         <h3>' . $email_code . '</h3>
                         <br>
                         <h2>Or click this link</h2>
-                        <h3>'. env("CUSTOMER_URL") .'/verify/' . $token . '</h3>
+                        <h3>' . env("CUSTOMER_URL") . '/verify/' . $token . '</h3>
                         </body>
                     ';
 
@@ -410,7 +410,7 @@ class CustomerController extends Controller
                     <h3>' . $email_code . '</h3>
                     <br>
                     <h2>Or click this link</h2>
-                    <h3>'. env("CUSTOMER_URL") .'/verify/' . $token . '</h3>
+                    <h3>' . env("CUSTOMER_URL") . '/verify/' . $token . '</h3>
                     </body>
                 ';
 
@@ -505,6 +505,42 @@ class CustomerController extends Controller
             AuthenticationToken::where('expired', '<=', $expired->copy()->subDays(10))
                 ->forceDelete();
         } else return ResultHelpers::errors('Code was invalid.', 400, false);
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // WELCOME MAILER
+        // ToDo: Slicing email template
+        require base_path("vendor/autoload.php");
+        $mail = new PHPMailer(true);     // Passing `true` enables exceptions
+        try {
+            $mail->SMTPDebug = 0;
+            $mail->isSMTP();
+            $mail->Host = env('MAIL_HOST');
+            $mail->SMTPAuth = true;
+            $mail->Username = env('MAIL_USERNAME');
+            $mail->Password = env('MAIL_PASSWORD');
+            $mail->SMTPSecure = env('MAIL_ENCRYPTION');
+            $mail->Port = env('MAIL_PORT');
+
+            $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
+            $mail->addAddress($data->email);
+            $mail->addCC($data->email);
+            $mail->addBCC($data->email);
+
+            $mail->isHTML(true);
+
+            $mail->Subject = 'Kyue Mailer';
+            $mail->Body = '  
+                    <body>
+                    <h1>Welcome to Kyue</h1>
+                    </body>
+                ';
+
+            // $mail->AltBody = plain text version of email body;
+
+            if (!$mail->send()) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+        } catch (Exception $e) {
+            return ResultHelpers::errors('Email could not be sent.', 400, false);
+        }
 
         return ResultHelpers::success($data, 200, true);
     }

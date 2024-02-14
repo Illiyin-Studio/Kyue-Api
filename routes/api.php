@@ -14,6 +14,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\PartnerController;
 use App\Http\Controllers\CategoriesController;
 use App\Http\Controllers\CountriesCitiesController;
+use App\Http\Controllers\CronJobController;
 use App\Http\Controllers\PartnerHomepageController;
 use App\Http\Controllers\PartnerClientController;
 use App\Http\Controllers\PartnerServiceController;
@@ -91,6 +92,10 @@ Route::post('/countries-cities/search-country', [CountriesCitiesController::clas
 Route::post('/countries-cities/search-city', [CountriesCitiesController::class, 'searchCity'])->name('countries-cities--search-city');
 
 Route::post('/booking/staff-hour-booked', [BookingController::class, 'staffHourBooked'])->name('booking--staff-hour-booked');
+
+Route::get('/cronjob/appointment-reminders', [CronJobController::class, 'appointmentReminders'])->name('cronjob--appointment-reminders');
+Route::get('/cronjob/no-show', [CronJobController::class, 'noShow'])->name('cronjob--no-show');
+
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 // GROUP OF JWT TOKEN

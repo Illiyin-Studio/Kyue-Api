@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Carbon\Carbon;
 
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception;
+
 use App\Models\Partner;
 use App\Models\Staff;
 use App\Models\Customer;
@@ -207,7 +210,7 @@ class MyBookingController extends Controller
             ->avg('review.star_rating');
 
         $provider = Partner::find($booking->id_partner);
-        if($provider) {
+        if ($provider) {
             $provider->star_rating = $rating_provider;
             $provider->save();
         }
@@ -219,7 +222,7 @@ class MyBookingController extends Controller
             ->avg('review.star_rating');
 
         $staff = Staff::find($booking->id_staff);
-        if($staff) {
+        if ($staff) {
             $staff->star_rating = $rating_staff;
             $staff->save();
         }
@@ -376,6 +379,82 @@ class MyBookingController extends Controller
         $notification->description = "The booking from customer $customer->fullname has been rescheduled";
         $notification->save();
 
+        ////////////////////////////////////////////////////////////////////////////////
+        // BOOKING MAILER CUSTOMER
+        // ToDo: Slicing email template
+        require base_path("vendor/autoload.php");
+        $mail = new PHPMailer(true);     // Passing `true` enables exceptions
+
+        $customer = Customer::find($data->id_customer);
+        try {
+            $mail->SMTPDebug = 0;
+            $mail->isSMTP();
+            $mail->Host = env('MAIL_HOST');
+            $mail->SMTPAuth = true;
+            $mail->Username = env('MAIL_USERNAME');
+            $mail->Password = env('MAIL_PASSWORD');
+            $mail->SMTPSecure = env('MAIL_ENCRYPTION');
+            $mail->Port = env('MAIL_PORT');
+
+            $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
+            $mail->addAddress($customer->email);
+            $mail->addCC($customer->email);
+            $mail->addBCC($customer->email);
+
+            $mail->isHTML(true);
+
+            $mail->Subject = 'Kyue Mailer';
+            $mail->Body = '  
+                    <body>
+                    <h1>Booking Reschedule by Customer</h1>
+                    </body>
+                ';
+
+            // $mail->AltBody = plain text version of email body;
+
+            if (!$mail->send()) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+        } catch (Exception $e) {
+            return ResultHelpers::errors('Email could not be sent.', 400, false);
+        }
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // BOOKING MAILER PARTNER
+        // ToDo: Slicing email template
+        require base_path("vendor/autoload.php");
+        $mail = new PHPMailer(true);     // Passing `true` enables exceptions
+
+        $partner = Customer::find($data->id_partner);
+        try {
+            $mail->SMTPDebug = 0;
+            $mail->isSMTP();
+            $mail->Host = env('MAIL_HOST');
+            $mail->SMTPAuth = true;
+            $mail->Username = env('MAIL_USERNAME');
+            $mail->Password = env('MAIL_PASSWORD');
+            $mail->SMTPSecure = env('MAIL_ENCRYPTION');
+            $mail->Port = env('MAIL_PORT');
+
+            $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
+            $mail->addAddress($partner->email);
+            $mail->addCC($partner->email);
+            $mail->addBCC($partner->email);
+
+            $mail->isHTML(true);
+
+            $mail->Subject = 'Kyue Mailer';
+            $mail->Body = '  
+                    <body>
+                    <h1>Booking Reschedule by Customer</h1>
+                    </body>
+                ';
+
+            // $mail->AltBody = plain text version of email body;
+
+            if (!$mail->send()) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+        } catch (Exception $e) {
+            return ResultHelpers::errors('Email could not be sent.', 400, false);
+        }
+
         return ResultHelpers::success('Reschedule booking successful.', 200, true);
     }
 
@@ -442,6 +521,82 @@ class MyBookingController extends Controller
         $notification->name = 'Customer (Booking Canceled)';
         $notification->description = "Customer $customer->fullname has canceled the booking.";
         $notification->save();
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // BOOKING MAILER CUSTOMER
+        // ToDo: Slicing email template
+        require base_path("vendor/autoload.php");
+        $mail = new PHPMailer(true);     // Passing `true` enables exceptions
+
+        $customer = Customer::find($data->id_customer);
+        try {
+            $mail->SMTPDebug = 0;
+            $mail->isSMTP();
+            $mail->Host = env('MAIL_HOST');
+            $mail->SMTPAuth = true;
+            $mail->Username = env('MAIL_USERNAME');
+            $mail->Password = env('MAIL_PASSWORD');
+            $mail->SMTPSecure = env('MAIL_ENCRYPTION');
+            $mail->Port = env('MAIL_PORT');
+
+            $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
+            $mail->addAddress($customer->email);
+            $mail->addCC($customer->email);
+            $mail->addBCC($customer->email);
+
+            $mail->isHTML(true);
+
+            $mail->Subject = 'Kyue Mailer';
+            $mail->Body = '  
+                    <body>
+                    <h1>Booking Cancel by Customer</h1>
+                    </body>
+                ';
+
+            // $mail->AltBody = plain text version of email body;
+
+            if (!$mail->send()) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+        } catch (Exception $e) {
+            return ResultHelpers::errors('Email could not be sent.', 400, false);
+        }
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // BOOKING MAILER PARTNER
+        // ToDo: Slicing email template
+        require base_path("vendor/autoload.php");
+        $mail = new PHPMailer(true);     // Passing `true` enables exceptions
+
+        $partner = Customer::find($data->id_partner);
+        try {
+            $mail->SMTPDebug = 0;
+            $mail->isSMTP();
+            $mail->Host = env('MAIL_HOST');
+            $mail->SMTPAuth = true;
+            $mail->Username = env('MAIL_USERNAME');
+            $mail->Password = env('MAIL_PASSWORD');
+            $mail->SMTPSecure = env('MAIL_ENCRYPTION');
+            $mail->Port = env('MAIL_PORT');
+
+            $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
+            $mail->addAddress($partner->email);
+            $mail->addCC($partner->email);
+            $mail->addBCC($partner->email);
+
+            $mail->isHTML(true);
+
+            $mail->Subject = 'Kyue Mailer';
+            $mail->Body = '  
+                    <body>
+                    <h1>Booking Cancel by Customer</h1>
+                    </body>
+                ';
+
+            // $mail->AltBody = plain text version of email body;
+
+            if (!$mail->send()) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+        } catch (Exception $e) {
+            return ResultHelpers::errors('Email could not be sent.', 400, false);
+        }
 
         return ResultHelpers::success('Cancel booking successful.', 200, true);
     }

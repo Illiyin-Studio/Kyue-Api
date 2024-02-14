@@ -8,6 +8,10 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception;
+
+use App\Models\Customer;
 use App\Models\Partner;
 use App\Models\PartnerService;
 use App\Models\Staff;
@@ -84,7 +88,7 @@ class PartnerHomepageController extends Controller
 
         $data['partner_service'] = $partner_service;
         $data['staff'] = $staff;
-        
+
         return ResultHelpers::success($data, 200, true);
     }
 
@@ -158,12 +162,12 @@ class PartnerHomepageController extends Controller
         $end_date = $requestData['end_date'] ?? null;
         $id_partner_service = $requestData['id_partner_service'] ?? null;
         $id_staff = $requestData['id_staff'] ?? null;
-        
+
         $partner = Partner::find($id_partner);
         if (!$partner) return ResultHelpers::errors('Partner data not found.', 400, false);
-        
-        if(!$start_date || !$end_date){
-            if($start_date) $now = Carbon::parse($start_date);
+
+        if (!$start_date || !$end_date) {
+            if ($start_date) $now = Carbon::parse($start_date);
             else $now = Carbon::now();
             $start_date = $now->copy()->startOfWeek();
             $end_date = $now->copy()->endOfWeek();
@@ -171,14 +175,14 @@ class PartnerHomepageController extends Controller
 
         $data = Booking::where('soft_delete', 0)
             ->select([
-                'id_booking','uuid','id_customer','id_staff','datetime','end_datetime','comment','total_booking',
-                'total_discount','total_payment','status','booking_code','payment_type','payment_ref',
+                'id_booking', 'uuid', 'id_customer', 'id_staff', 'datetime', 'end_datetime', 'comment', 'total_booking',
+                'total_discount', 'total_payment', 'status', 'booking_code', 'payment_type', 'payment_ref',
                 DB::raw('DATE_FORMAT(booking.datetime, "%Y-%m-%d") as formatted_datetime')
             ])
-            ->where(function($q) use ($id_staff){
+            ->where(function ($q) use ($id_staff) {
                 $id_staff && $q->whereIn('id_staff', $id_staff);
             })
-            ->where(function($q) use ($start_date, $end_date){
+            ->where(function ($q) use ($start_date, $end_date) {
                 $start_date && $q->whereDate('datetime', '>=', $start_date);
                 $end_date && $q->whereDate('datetime', '<=', $end_date);
             })
@@ -186,7 +190,7 @@ class PartnerHomepageController extends Controller
             ->whereHas('ManyBookingService', function ($query) use ($id_partner_service) {
                 $id_partner_service && $query->whereIn('booking_service.id_partner_service', $id_partner_service);
             })
-            ->with(['Customer','Staff','ManyBookingService' => function ($query) use ($id_partner_service) {
+            ->with(['Customer', 'Staff', 'ManyBookingService' => function ($query) use ($id_partner_service) {
                 $id_partner_service && $query->whereIn('booking_service.id_partner_service', $id_partner_service);
                 $query->with('OnePartnerService');
             }])
@@ -242,8 +246,8 @@ class PartnerHomepageController extends Controller
         if (!$id_booking) return ResultHelpers::errors('ID Booking is required.', 400, false);
 
         $data = Booking::find($id_booking);
-        if(!$data) return ResultHelpers::errors('Booking not found.', 400, false);
-        
+        if (!$data) return ResultHelpers::errors('Booking not found.', 400, false);
+
         $data->status = 2;
         $data->save();
 
@@ -304,28 +308,28 @@ class PartnerHomepageController extends Controller
         if (!$datetime) return ResultHelpers::errors('Datetime is required.', 400, false);
 
         $data = Booking::find($id_booking);
-        if(!$data) return ResultHelpers::errors('Booking not found.', 400, false);
-        
-        if($datetime){
+        if (!$data) return ResultHelpers::errors('Booking not found.', 400, false);
+
+        if ($datetime) {
             $start = Carbon::parse($datetime);
-            if(!$start) $start = Carbon::now();
+            if (!$start) $start = Carbon::now();
             $start_format = $start->copy()->format('Y-m-d H:i');
 
             $booking_service = BookingService::where('id_booking', $id_booking)
                 ->where('soft_delete', 0)
                 ->get();
-    
+
             $counted_time = 0;
             $start_range_time_service = $start->copy();
             $end_range_time_service = $start_range_time_service->copy();
             foreach ($booking_service as $key => $value) {
                 $partner_service = PartnerService::find($value->id_partner_service);
-                if($partner_service){
+                if ($partner_service) {
                     $counted_time += $partner_service->duration;
                     $start_range_time_service = $end_range_time_service->copy();
                     $end_range_time_service = $start_range_time_service->copy()->addMinutes($partner_service->duration);
-                    $range_time_service = $start_range_time_service->copy()->format('H:i').' - '.$end_range_time_service->copy()->format('H:i');
-    
+                    $range_time_service = $start_range_time_service->copy()->format('H:i') . ' - ' . $end_range_time_service->copy()->format('H:i');
+
                     $value->range_time = $range_time_service;
                     $value->save();
                 }
@@ -337,7 +341,83 @@ class PartnerHomepageController extends Controller
             $comment && $data->comment = $comment;
             $data->save();
         }
-        
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // BOOKING MAILER CUSTOMER
+        // ToDo: Slicing email template
+        require base_path("vendor/autoload.php");
+        $mail = new PHPMailer(true);     // Passing `true` enables exceptions
+
+        $customer = Customer::find($data->id_customer);
+        try {
+            $mail->SMTPDebug = 0;
+            $mail->isSMTP();
+            $mail->Host = env('MAIL_HOST');
+            $mail->SMTPAuth = true;
+            $mail->Username = env('MAIL_USERNAME');
+            $mail->Password = env('MAIL_PASSWORD');
+            $mail->SMTPSecure = env('MAIL_ENCRYPTION');
+            $mail->Port = env('MAIL_PORT');
+
+            $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
+            $mail->addAddress($customer->email);
+            $mail->addCC($customer->email);
+            $mail->addBCC($customer->email);
+
+            $mail->isHTML(true);
+
+            $mail->Subject = 'Kyue Mailer';
+            $mail->Body = '  
+                    <body>
+                    <h1>Booking Reschedule by Partner</h1>
+                    </body>
+                ';
+
+            // $mail->AltBody = plain text version of email body;
+
+            if (!$mail->send()) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+        } catch (Exception $e) {
+            return ResultHelpers::errors('Email could not be sent.', 400, false);
+        }
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // BOOKING MAILER PARTNER
+        // ToDo: Slicing email template
+        require base_path("vendor/autoload.php");
+        $mail = new PHPMailer(true);     // Passing `true` enables exceptions
+
+        $partner = Customer::find($data->id_partner);
+        try {
+            $mail->SMTPDebug = 0;
+            $mail->isSMTP();
+            $mail->Host = env('MAIL_HOST');
+            $mail->SMTPAuth = true;
+            $mail->Username = env('MAIL_USERNAME');
+            $mail->Password = env('MAIL_PASSWORD');
+            $mail->SMTPSecure = env('MAIL_ENCRYPTION');
+            $mail->Port = env('MAIL_PORT');
+
+            $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
+            $mail->addAddress($partner->email);
+            $mail->addCC($partner->email);
+            $mail->addBCC($partner->email);
+
+            $mail->isHTML(true);
+
+            $mail->Subject = 'Kyue Mailer';
+            $mail->Body = '  
+                    <body>
+                    <h1>Booking Reschedule by Partner</h1>
+                    </body>
+                ';
+
+            // $mail->AltBody = plain text version of email body;
+
+            if (!$mail->send()) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+        } catch (Exception $e) {
+            return ResultHelpers::errors('Email could not be sent.', 400, false);
+        }
+
         return ResultHelpers::success('Booking rescheduled.', 200, true);
     }
 
@@ -387,32 +467,32 @@ class PartnerHomepageController extends Controller
         if (!$id_booking) return ResultHelpers::errors('ID Booking is required.', 400, false);
 
         $data = Booking::find($id_booking);
-        if(!$data) return ResultHelpers::errors('Booking not found.', 400, false);
-        
+        if (!$data) return ResultHelpers::errors('Booking not found.', 400, false);
+
         $data->status = 3;
         $data->save();
 
         $transaction_history = TransactionHistory::where('id_booking', $id_booking)
             ->where('id_partner', $data->id_partner)
             ->first();
-        
+
         $total_amount = 0;
         $total_profit = 0;
 
-        if(!$transaction_history) {
+        if (!$transaction_history) {
             $transaction_history = new TransactionHistory();
             $partner = Partner::find($data->id_partner);
-            if($partner) {
+            if ($partner) {
                 $total_amount = $data->total_booking;
                 $total_profit = $data->total_payment - $data->total_booking;
                 $partner->balance += $total_amount;
                 $partner->save();
             }
-        }else{
+        } else {
             $total_amount = $transaction_history->amount;
             $total_profit = $transaction_history->profit;
         }
-        
+
         $transaction_history->id_booking = $id_booking;
         $transaction_history->id_partner = $data->id_partner;
         $transaction_history->transaction_type = 1;
@@ -473,12 +553,88 @@ class PartnerHomepageController extends Controller
         if (!$id_booking) return ResultHelpers::errors('ID Booking is required.', 400, false);
 
         $data = Booking::find($id_booking);
-        if(!$data) return ResultHelpers::errors('Booking not found.', 400, false);
-        
+        if (!$data) return ResultHelpers::errors('Booking not found.', 400, false);
+
         $data->status = 4;
         $comment && $data->comment = $comment;
         $data->save();
-        
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // BOOKING MAILER CUSTOMER
+        // ToDo: Slicing email template
+        require base_path("vendor/autoload.php");
+        $mail = new PHPMailer(true);     // Passing `true` enables exceptions
+
+        $customer = Customer::find($data->id_customer);
+        try {
+            $mail->SMTPDebug = 0;
+            $mail->isSMTP();
+            $mail->Host = env('MAIL_HOST');
+            $mail->SMTPAuth = true;
+            $mail->Username = env('MAIL_USERNAME');
+            $mail->Password = env('MAIL_PASSWORD');
+            $mail->SMTPSecure = env('MAIL_ENCRYPTION');
+            $mail->Port = env('MAIL_PORT');
+
+            $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
+            $mail->addAddress($customer->email);
+            $mail->addCC($customer->email);
+            $mail->addBCC($customer->email);
+
+            $mail->isHTML(true);
+
+            $mail->Subject = 'Kyue Mailer';
+            $mail->Body = '  
+                    <body>
+                    <h1>Booking Cancel by Partner</h1>
+                    </body>
+                ';
+
+            // $mail->AltBody = plain text version of email body;
+
+            if (!$mail->send()) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+        } catch (Exception $e) {
+            return ResultHelpers::errors('Email could not be sent.', 400, false);
+        }
+
+        ////////////////////////////////////////////////////////////////////////////////
+        // BOOKING MAILER PARTNER
+        // ToDo: Slicing email template
+        require base_path("vendor/autoload.php");
+        $mail = new PHPMailer(true);     // Passing `true` enables exceptions
+
+        $partner = Customer::find($data->id_partner);
+        try {
+            $mail->SMTPDebug = 0;
+            $mail->isSMTP();
+            $mail->Host = env('MAIL_HOST');
+            $mail->SMTPAuth = true;
+            $mail->Username = env('MAIL_USERNAME');
+            $mail->Password = env('MAIL_PASSWORD');
+            $mail->SMTPSecure = env('MAIL_ENCRYPTION');
+            $mail->Port = env('MAIL_PORT');
+
+            $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
+            $mail->addAddress($partner->email);
+            $mail->addCC($partner->email);
+            $mail->addBCC($partner->email);
+
+            $mail->isHTML(true);
+
+            $mail->Subject = 'Kyue Mailer';
+            $mail->Body = '  
+                    <body>
+                    <h1>Booking Cancel by Partner</h1>
+                    </body>
+                ';
+
+            // $mail->AltBody = plain text version of email body;
+
+            if (!$mail->send()) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+        } catch (Exception $e) {
+            return ResultHelpers::errors('Email could not be sent.', 400, false);
+        }
+
         return ResultHelpers::success('Cancel booking successful.', 200, true);
     }
 
@@ -529,15 +685,15 @@ class PartnerHomepageController extends Controller
         if (!$partner) return ResultHelpers::errors('Partner data not found.', 400, false);
 
         $data = Booking::where('soft_delete', 0)
-            ->where('id_partner' , $id_partner)
+            ->where('id_partner', $id_partner)
             ->select([
-                'id_booking','id_customer','notification','status',
+                'id_booking', 'id_customer', 'notification', 'status',
                 DB::raw('DATE_FORMAT(booking.datetime, "%Y-%m-%d") as formatted_datetime')
             ])
-            ->with(['Customer','ManyBookingService.OnePartnerService'])
+            ->with(['Customer', 'ManyBookingService.OnePartnerService'])
             ->orderBy('booking.datetime', 'DESC')
             ->get();
-        
+
         return ResultHelpers::success($data, 200, true);
     }
 
@@ -590,13 +746,13 @@ class PartnerHomepageController extends Controller
 
         $id_booking = $requestData['id_booking'] ?? null;
 
-        if($id_booking){
+        if ($id_booking) {
             Booking::whereIn('id_booking', $id_booking)
                 ->update([
                     'notification' => 2
                 ]);
         }
-        
+
         return ResultHelpers::success('Booking notification was read successful.', 200, true);
     }
 
@@ -650,7 +806,7 @@ class PartnerHomepageController extends Controller
             ->update([
                 'notification' => 2
             ]);
-        
+
         return ResultHelpers::success('All booking notification was read successful.', 200, true);
     }
 }
