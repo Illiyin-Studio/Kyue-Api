@@ -678,6 +678,11 @@ class BookingController extends Controller
                 $data['detail'] = $th->getMessage();
             }
         } else {
+            if ($booking->status < 1) {
+                $booking->status = 1;
+                $booking->save();
+            }
+
             $data['status'] = "closed";
             $data['paid'] = true;
             $data['expired'] = null;
