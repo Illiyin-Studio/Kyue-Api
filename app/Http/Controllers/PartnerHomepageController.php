@@ -108,6 +108,7 @@ class PartnerHomepageController extends Controller
                     <br> - Remove start_date & end_date for retrieve today data
                     <br> - Remove object if filter is not used
                     <br> - Status (0: Waiting Payment, 1: Waiting Partner Confirm , 2: Confirmed , 3: Completed, 4: Cancelled)
+                    <br> - payment_type (1: credit_card, 2: apple_pay, 3: google_pay, 4: paid_at_venue).
                     <br> - Default filter date: today",
      *          required=true,
      *          @OA\JsonContent(
