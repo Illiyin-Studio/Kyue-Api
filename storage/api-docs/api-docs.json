@@ -3688,7 +3688,7 @@
                 "description": "Returns booking partner homepage data",
                 "operationId": "bookingPartnerHomepage",
                 "requestBody": {
-                    "description": "<b>Note:</b><br> - <b>id_partner</b> is required.\n                    <br> - Remove start_date & end_date for retrieve today data\n                    <br> - Remove object if filter is not used\n                    <br> - Status (0: Waiting Payment, 1: Waiting Partner Confirm , 2: Confirmed , 3: Completed, 4: Cancelled)\n                    <br> - Default filter date: today",
+                    "description": "<b>Note:</b><br> - <b>id_partner</b> is required.\n                    <br> - Remove start_date & end_date for retrieve today data\n                    <br> - Remove object if filter is not used\n                    <br> - Status (0: Waiting Payment, 1: Waiting Partner Confirm , 2: Confirmed , 3: Completed, 4: Cancelled)\n                    <br> - payment_type (1: credit_card, 2: apple_pay, 3: google_pay, 4: paid_at_venue).\n                    <br> - Default filter date: today",
                     "required": true,
                     "content": {
                         "application/json": {
