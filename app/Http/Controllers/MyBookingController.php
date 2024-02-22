@@ -379,9 +379,6 @@ class MyBookingController extends Controller
         $notification->description = "The booking from customer $customer->fullname has been rescheduled";
         $notification->save();
 
-        ////////////////////////////////////////////////////////////////////////////////
-        // BOOKING MAILER CUSTOMER
-        // ToDo: Slicing email template
         require base_path("vendor/autoload.php");
         $mail = new PHPMailer(true);     // Passing `true` enables exceptions
 
@@ -405,10 +402,46 @@ class MyBookingController extends Controller
 
             $mail->Subject = 'Kyue Mailer';
             $mail->Body = '  
-                    <body>
-                    <h1>Booking Reschedule by Customer</h1>
-                    </body>
-                ';
+                <body
+                    style="box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; font-size: 16px; line-height: 1.5em; background: #F8F9FB;">
+                    <div style="box-sizing: border-box; width: 100%; border-top: 4px solid #66C1EE; padding: 40px 20px;">
+                        <div style="box-sizing: border-box; margin-top: 48px auto 0; text-align: center;">
+                        <img src="https://res.cloudinary.com/deeipp8xc/image/upload/v1707983098/kyue/g5lvaa0we3gqxuhmxh2m.png" alt="Logo"
+                            width="110" height="48" style="box-sizing: border-box; width: auto; height: 48px; margin: auto;" />
+                        </div>
+                        <div
+                        style="box-sizing: border-box; width: 100%; padding: 32px; background: #FFF; border-radius: 12px; max-width: 480px; text-align: center; margin: 48px auto 0;">
+                        <div style="box-sizing: border-box; margin: 0 auto; text-align: center;">
+                            <!-- <img src="https://res.cloudinary.com/deeipp8xc/image/upload/v1708490733/kyue/ovamfuf2emnxdvubzs72.png"
+                            alt="Success" width="100" height="100" style="box-sizing: border-box; width: auto; height: 100px;" /> -->
+                            <img src="https://res.cloudinary.com/deeipp8xc/image/upload/v1708490733/kyue/xxd0jlvmwbqyhejjn2rs.png"
+                            alt="Info" width="100" height="100" style="box-sizing: border-box; width: auto; height: 100px;" />
+                            <!-- <img src="https://res.cloudinary.com/deeipp8xc/image/upload/v1708490733/kyue/dgrvu6gzt2h9h0eefmei.png"
+                            alt="Alert" width="100" height="100" style="box-sizing: border-box; width: auto; height: 100px;" /> -->
+                            <div style="box-sizing: border-box; margin-top: 24px;">
+                            <h4 style="box-sizing: border-box; margin: 0; color: #162238; font-size: 24px; font-weight: 600;">Booking Re-scheduled</h4>
+                            <p
+                                style="box-sizing: border-box; margin: 0; font-size: 16px; color: #959EAE; font-weight: 400; margin-top: 16px;">
+                                Your booking has been rescheduled by yourself. Please check our dashboard for further information!</p>
+                            </div>
+                        </div>
+                        <div>
+                            <a type="button" href="' . env("CUSTOMER_URL") . '"
+                            style="box-sizing: border-box; display: inline-block; width: 100%; margin-top: 32px; padding: 14px 32px; border: 1px solid #162238; border-radius: 8px; font-size: 16px; font-weight: 600; background-color: #162238; text-decoration: none; color: #FFF;">
+                            Open Kyue</a>
+                        </div>
+                        </div>
+                        <div style="box-sizing: border-box; margin-top: 48px;">
+                        <p
+                            style="box-sizing: border-box; margin: 0; font-size: 14px; line-height: 1.5em; color: #959EAE; font-weight: 400; text-align: center;">
+                            You\'re receiving this
+                            email because of
+                            your account on <a href="https://kyue.app"
+                            style="box-sizing: border-box; text-decoration: none; color: #66C1EE;">kyue.app</a></p>
+                        </div>
+                    </div>
+                </body>
+            ';
 
             // $mail->AltBody = plain text version of email body;
 
@@ -417,9 +450,6 @@ class MyBookingController extends Controller
             return ResultHelpers::errors('Email could not be sent.', 400, false);
         }
 
-        ////////////////////////////////////////////////////////////////////////////////
-        // BOOKING MAILER PARTNER
-        // ToDo: Slicing email template
         require base_path("vendor/autoload.php");
         $mail = new PHPMailer(true);     // Passing `true` enables exceptions
 
@@ -443,10 +473,46 @@ class MyBookingController extends Controller
 
             $mail->Subject = 'Kyue Mailer';
             $mail->Body = '  
-                    <body>
-                    <h1>Booking Reschedule by Customer</h1>
-                    </body>
-                ';
+                <body
+                    style="box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; font-size: 16px; line-height: 1.5em; background: #F8F9FB;">
+                    <div style="box-sizing: border-box; width: 100%; border-top: 4px solid #66C1EE; padding: 40px 20px;">
+                        <div style="box-sizing: border-box; margin-top: 48px auto 0; text-align: center;">
+                        <img src="https://res.cloudinary.com/deeipp8xc/image/upload/v1707983098/kyue/g5lvaa0we3gqxuhmxh2m.png" alt="Logo"
+                            width="110" height="48" style="box-sizing: border-box; width: auto; height: 48px; margin: auto;" />
+                        </div>
+                        <div
+                        style="box-sizing: border-box; width: 100%; padding: 32px; background: #FFF; border-radius: 12px; max-width: 480px; text-align: center; margin: 48px auto 0;">
+                        <div style="box-sizing: border-box; margin: 0 auto; text-align: center;">
+                            <!-- <img src="https://res.cloudinary.com/deeipp8xc/image/upload/v1708490733/kyue/ovamfuf2emnxdvubzs72.png"
+                            alt="Success" width="100" height="100" style="box-sizing: border-box; width: auto; height: 100px;" /> -->
+                            <img src="https://res.cloudinary.com/deeipp8xc/image/upload/v1708490733/kyue/xxd0jlvmwbqyhejjn2rs.png"
+                            alt="Info" width="100" height="100" style="box-sizing: border-box; width: auto; height: 100px;" />
+                            <!-- <img src="https://res.cloudinary.com/deeipp8xc/image/upload/v1708490733/kyue/dgrvu6gzt2h9h0eefmei.png"
+                            alt="Alert" width="100" height="100" style="box-sizing: border-box; width: auto; height: 100px;" /> -->
+                            <div style="box-sizing: border-box; margin-top: 24px;">
+                            <h4 style="box-sizing: border-box; margin: 0; color: #162238; font-size: 24px; font-weight: 600;">Booking Re-scheduled</h4>
+                            <p
+                                style="box-sizing: border-box; margin: 0; font-size: 16px; color: #959EAE; font-weight: 400; margin-top: 16px;">
+                                One of the booking schedules has been rescheduled by a customer with the name (' . $customer->fullname . '). Please check our dashboard for further information!</p>
+                            </div>
+                        </div>
+                        <div>
+                            <a type="button" href="' . env("CUSTOMER_URL") . '/provider"
+                            style="box-sizing: border-box; display: inline-block; width: 100%; margin-top: 32px; padding: 14px 32px; border: 1px solid #162238; border-radius: 8px; font-size: 16px; font-weight: 600; background-color: #162238; text-decoration: none; color: #FFF;">
+                            Open Kyue</a>
+                        </div>
+                        </div>
+                        <div style="box-sizing: border-box; margin-top: 48px;">
+                        <p
+                            style="box-sizing: border-box; margin: 0; font-size: 14px; line-height: 1.5em; color: #959EAE; font-weight: 400; text-align: center;">
+                            You\'re receiving this
+                            email because of
+                            your account on <a href="https://kyue.app"
+                            style="box-sizing: border-box; text-decoration: none; color: #66C1EE;">kyue.app</a></p>
+                        </div>
+                    </div>
+                </body>
+            ';
 
             // $mail->AltBody = plain text version of email body;
 
@@ -522,9 +588,6 @@ class MyBookingController extends Controller
         $notification->description = "Customer $customer->fullname has canceled the booking.";
         $notification->save();
 
-        ////////////////////////////////////////////////////////////////////////////////
-        // BOOKING MAILER CUSTOMER
-        // ToDo: Slicing email template
         require base_path("vendor/autoload.php");
         $mail = new PHPMailer(true);     // Passing `true` enables exceptions
 
@@ -548,10 +611,46 @@ class MyBookingController extends Controller
 
             $mail->Subject = 'Kyue Mailer';
             $mail->Body = '  
-                    <body>
-                    <h1>Booking Cancel by Customer</h1>
-                    </body>
-                ';
+                <body
+                    style="box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; font-size: 16px; line-height: 1.5em; background: #F8F9FB;">
+                    <div style="box-sizing: border-box; width: 100%; border-top: 4px solid #66C1EE; padding: 40px 20px;">
+                        <div style="box-sizing: border-box; margin-top: 48px auto 0; text-align: center;">
+                        <img src="https://res.cloudinary.com/deeipp8xc/image/upload/v1707983098/kyue/g5lvaa0we3gqxuhmxh2m.png" alt="Logo"
+                            width="110" height="48" style="box-sizing: border-box; width: auto; height: 48px; margin: auto;" />
+                        </div>
+                        <div
+                        style="box-sizing: border-box; width: 100%; padding: 32px; background: #FFF; border-radius: 12px; max-width: 480px; text-align: center; margin: 48px auto 0;">
+                        <div style="box-sizing: border-box; margin: 0 auto; text-align: center;">
+                            <!-- <img src="https://res.cloudinary.com/deeipp8xc/image/upload/v1708490733/kyue/ovamfuf2emnxdvubzs72.png"
+                            alt="Success" width="100" height="100" style="box-sizing: border-box; width: auto; height: 100px;" /> -->
+                            <img src="https://res.cloudinary.com/deeipp8xc/image/upload/v1708490733/kyue/xxd0jlvmwbqyhejjn2rs.png"
+                            alt="Info" width="100" height="100" style="box-sizing: border-box; width: auto; height: 100px;" />
+                            <!-- <img src="https://res.cloudinary.com/deeipp8xc/image/upload/v1708490733/kyue/dgrvu6gzt2h9h0eefmei.png"
+                            alt="Alert" width="100" height="100" style="box-sizing: border-box; width: auto; height: 100px;" /> -->
+                            <div style="box-sizing: border-box; margin-top: 24px;">
+                            <h4 style="box-sizing: border-box; margin: 0; color: #162238; font-size: 24px; font-weight: 600;">Booking Cancelled</h4>
+                            <p
+                                style="box-sizing: border-box; margin: 0; font-size: 16px; color: #959EAE; font-weight: 400; margin-top: 16px;">
+                                Your booking has been cancelled by yourself. Please check our dashboard for further information!</p>
+                            </div>
+                        </div>
+                        <div>
+                            <a type="button" href="' . env("CUSTOMER_URL") . '"
+                            style="box-sizing: border-box; display: inline-block; width: 100%; margin-top: 32px; padding: 14px 32px; border: 1px solid #162238; border-radius: 8px; font-size: 16px; font-weight: 600; background-color: #162238; text-decoration: none; color: #FFF;">
+                            Open Kyue</a>
+                        </div>
+                        </div>
+                        <div style="box-sizing: border-box; margin-top: 48px;">
+                        <p
+                            style="box-sizing: border-box; margin: 0; font-size: 14px; line-height: 1.5em; color: #959EAE; font-weight: 400; text-align: center;">
+                            You\'re receiving this
+                            email because of
+                            your account on <a href="https://kyue.app"
+                            style="box-sizing: border-box; text-decoration: none; color: #66C1EE;">kyue.app</a></p>
+                        </div>
+                    </div>
+                </body>
+            ';
 
             // $mail->AltBody = plain text version of email body;
 
@@ -560,9 +659,6 @@ class MyBookingController extends Controller
             return ResultHelpers::errors('Email could not be sent.', 400, false);
         }
 
-        ////////////////////////////////////////////////////////////////////////////////
-        // BOOKING MAILER PARTNER
-        // ToDo: Slicing email template
         require base_path("vendor/autoload.php");
         $mail = new PHPMailer(true);     // Passing `true` enables exceptions
 
@@ -586,10 +682,46 @@ class MyBookingController extends Controller
 
             $mail->Subject = 'Kyue Mailer';
             $mail->Body = '  
-                    <body>
-                    <h1>Booking Cancel by Customer</h1>
-                    </body>
-                ';
+                <body
+                    style="box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; font-size: 16px; line-height: 1.5em; background: #F8F9FB;">
+                    <div style="box-sizing: border-box; width: 100%; border-top: 4px solid #66C1EE; padding: 40px 20px;">
+                        <div style="box-sizing: border-box; margin-top: 48px auto 0; text-align: center;">
+                        <img src="https://res.cloudinary.com/deeipp8xc/image/upload/v1707983098/kyue/g5lvaa0we3gqxuhmxh2m.png" alt="Logo"
+                            width="110" height="48" style="box-sizing: border-box; width: auto; height: 48px; margin: auto;" />
+                        </div>
+                        <div
+                        style="box-sizing: border-box; width: 100%; padding: 32px; background: #FFF; border-radius: 12px; max-width: 480px; text-align: center; margin: 48px auto 0;">
+                        <div style="box-sizing: border-box; margin: 0 auto; text-align: center;">
+                            <!-- <img src="https://res.cloudinary.com/deeipp8xc/image/upload/v1708490733/kyue/ovamfuf2emnxdvubzs72.png"
+                            alt="Success" width="100" height="100" style="box-sizing: border-box; width: auto; height: 100px;" /> -->
+                            <img src="https://res.cloudinary.com/deeipp8xc/image/upload/v1708490733/kyue/xxd0jlvmwbqyhejjn2rs.png"
+                            alt="Info" width="100" height="100" style="box-sizing: border-box; width: auto; height: 100px;" />
+                            <!-- <img src="https://res.cloudinary.com/deeipp8xc/image/upload/v1708490733/kyue/dgrvu6gzt2h9h0eefmei.png"
+                            alt="Alert" width="100" height="100" style="box-sizing: border-box; width: auto; height: 100px;" /> -->
+                            <div style="box-sizing: border-box; margin-top: 24px;">
+                            <h4 style="box-sizing: border-box; margin: 0; color: #162238; font-size: 24px; font-weight: 600;">Booking Cancelled</h4>
+                            <p
+                                style="box-sizing: border-box; margin: 0; font-size: 16px; color: #959EAE; font-weight: 400; margin-top: 16px;">
+                                One of the booking schedules has been cancelled by a customer with the name (' . $customer->fullname . '). Please check our dashboard for further information!</p>
+                            </div>
+                        </div>
+                        <div>
+                            <a type="button" href="' . env("CUSTOMER_URL") . '/provider"
+                            style="box-sizing: border-box; display: inline-block; width: 100%; margin-top: 32px; padding: 14px 32px; border: 1px solid #162238; border-radius: 8px; font-size: 16px; font-weight: 600; background-color: #162238; text-decoration: none; color: #FFF;">
+                            Open Kyue</a>
+                        </div>
+                        </div>
+                        <div style="box-sizing: border-box; margin-top: 48px;">
+                        <p
+                            style="box-sizing: border-box; margin: 0; font-size: 14px; line-height: 1.5em; color: #959EAE; font-weight: 400; text-align: center;">
+                            You\'re receiving this
+                            email because of
+                            your account on <a href="https://kyue.app"
+                            style="box-sizing: border-box; text-decoration: none; color: #66C1EE;">kyue.app</a></p>
+                        </div>
+                    </div>
+                </body>
+            ';
 
             // $mail->AltBody = plain text version of email body;
 

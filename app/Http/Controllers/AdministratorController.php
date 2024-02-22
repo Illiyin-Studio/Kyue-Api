@@ -301,10 +301,41 @@ class AdministratorController extends Controller
 
                 $mail->Subject = 'Kyue Mailer';
                 $mail->Body = '  
-                    <body>
-                    <h1>Click link below to change your password account</h1>
-                    <p>--------------------------------------------------------------</p>
-                    <p>' . env("PARTNER_URL") . '/forgot-password?u=' . $data->email . '&c=' . $forgot_code . '</p>
+                    <body
+                        style="box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; font-size: 16px; line-height: 1.5em; background: #F8F9FB;">
+                        <div style="box-sizing: border-box; width: 100%; border-top: 4px solid #66C1EE; padding: 40px 20px;">
+                            <div style="box-sizing: border-box; margin-top: 48px auto 0; text-align: center;">
+                            <img src="https://res.cloudinary.com/deeipp8xc/image/upload/v1707983098/kyue/g5lvaa0we3gqxuhmxh2m.png" alt="Logo"
+                                width="110" height="48" style="box-sizing: border-box; width: auto; height: 48px; margin: auto;" />
+                            </div>
+                            <div
+                            style="box-sizing: border-box; width: 100%; padding: 32px; background: #FFF; border-radius: 12px; max-width: 480px; text-align: center; margin: 48px auto 0;">
+                            <div style="box-sizing: border-box; margin: 0 auto;">
+                                <div style="box-sizing: border-box;">
+                                <h4 style="box-sizing: border-box; margin: 0; color: #162238; font-size: 24px; font-weight: 600;">
+                                Forgot Password Code</h4>
+                                <h3
+                                    style="box-sizing: border-box; display: inline-block; width: 100%; max-width: 200px; margin: 32px 0 16px; color: #162238; font-size: 32px; font-weight: 600; padding: 20px; border-radius: 8px; background: #EFF9FF; text-align: center;">
+                                    ' . $forgot_code . '</h3>
+                                <p style="box-sizing: border-box; margin: 0; font-size: 16px; color: #959EAE; font-weight: 400;">Before you
+                                    change password, we need to verify
+                                    your identity. Enter the following code on the forgot password page or click the button below.</p>
+                                </div>
+                            </div>
+                            <div>
+                                <a type="button" href="' . env("ADMINISTRATOR_URL") . '/reset-password/' . $forgot_code . '"
+                                style="box-sizing: border-box; display: inline-block; width: 100%; margin-top: 32px; padding: 14px 32px; border: 1px solid #162238; border-radius: 8px; font-size: 16px; font-weight: 600; background-color: #162238; text-decoration: none; color: #FFF;">Verify</a>
+                            </div>
+                            </div>
+                            <div style="box-sizing: border-box; margin-top: 48px;">
+                            <p
+                                style="box-sizing: border-box; margin: 0; font-size: 14px; line-height: 1.5em; color: #959EAE; font-weight: 400; text-align: center;">
+                                You\'re receiving this
+                                email because of
+                                your account on <a href="https://kyue.app"
+                                style="box-sizing: border-box; text-decoration: none; color: #66C1EE;">kyue.app</a></p>
+                            </div>
+                        </div>
                     </body>
                 ';
 
