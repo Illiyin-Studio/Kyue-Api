@@ -678,7 +678,8 @@ class BookingController extends Controller
         $id_booking = $requestData['id_booking'] ?? null;
         $payment_type = $requestData['payment_type'] ?? null;
         if (!$id_booking || !$payment_type) return ResultHelpers::errors('ID Booking & Payment Type is required.', false, 400);
-        $booking = Booking::find($id_booking);
+        $booking = Booking::with('Partner', 'Customer', 'Staff', 'ManyBookingService.OnePartnerService')
+            ->find($id_booking);
         if (!$booking) return ResultHelpers::errors('Booking not found.', false, 400);
         $payment_type && $booking->payment_type = $payment_type;
         $booking->save();
@@ -714,6 +715,195 @@ class BookingController extends Controller
             if ($booking->status < 1) {
                 $booking->status = 1;
                 $booking->save();
+
+                $hour_duration = floor(Carbon::parse($booking->datetime)->diffInMinutes(Carbon::parse($booking->end_datetime)) / 60);
+                $minutes_duration = Carbon::parse($booking->datetime)->diffInMinutes(Carbon::parse($booking->end_datetime)) % 60;
+                $hour_label = $hour_duration > 0 ? $hour_duration . 'h ' : '';
+                $minutes_label = $minutes_duration > 0 ? $minutes_duration . 'm' : '';
+                $duration_label = $hour_label . $minutes_label;
+
+                $label_service = '';
+                foreach ($booking->ManyBookingService as $key => $value) {
+                    $label_service .= '
+                    <div style="display: table; clear: both; width: 100%; margin-top: ' . ($key != 0 ? "12px" : "0px") . ';">
+                        <div style="display: block;float: left;">
+                        <p style="color: #162238;font-weight: 600;font-size: 14px;line-height: 18px;margin: 0 0 4px;">' . $value->OnePartnerService->name_service . '</p>
+                        <div style="display: block;">
+                            <p style="color: #959EAE;margin: 0;font-size: 14px;line-height: 18px;display: inline;">' . $value->range_time . '</p>
+                            <span style="width: 4px;height: 4px;border-radius: 100%;background-color: #959EAE;margin: auto 8px;display: inline-block;position: relative;top: -3px;"></span>
+                            <p style="color: #959EAE;margin: 0;font-size: 14px;line-height: 18px;display: inline;">' . $value->OnePartnerService->duration . 'm</p>
+                        </div>
+                        </div>
+                        <p style="color: #162238;font-weight: 600;font-size: 14px;line-height: 18px;margin: 0;display: block;float: right;">£' . number_format((float)$value->OnePartnerService->price, 2, '.', '') . '</p>
+                    </div>';
+                }
+
+                require base_path("vendor/autoload.php");
+                $mail = new PHPMailer(true);     // Passing `true` enables exceptions
+
+                try {
+                    $mail->SMTPDebug = 0;
+                    $mail->isSMTP();
+                    $mail->Host = env('MAIL_HOST');
+                    $mail->SMTPAuth = true;
+                    $mail->Username = env('MAIL_USERNAME');
+                    $mail->Password = env('MAIL_PASSWORD');
+                    $mail->SMTPSecure = env('MAIL_ENCRYPTION');
+                    $mail->Port = env('MAIL_PORT');
+
+                    $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
+                    $mail->addAddress($booking->Customer->email);
+                    $mail->addCC($booking->Customer->email);
+                    $mail->addBCC($booking->Customer->email);
+
+                    $mail->isHTML(true);
+
+                    $mail->Subject = 'Kyue Mailer';
+                    $mail->Body = '  
+                        <body style="margin: 0; padding: 0; font-family: sans-serif; font-size: 16px; line-height: 1.5em; background: #F8F9FB;display: block;">
+                            <div style="border-top: 4px solid #66C1EE; padding: 40px 20px; display: block; margin: 0 auto; width: 100%;">
+                            <div style="display: block; margin: 0 auto;">
+                                <img src="https://res.cloudinary.com/deeipp8xc/image/upload/v1707983098/kyue/g5lvaa0we3gqxuhmxh2m.png" alt="Logo"
+                                width="110" height="48" style="width: auto; height: 48px;display: block;margin: 0 auto;" />
+                            <div
+                                style="width: 100%; display: block; margin: 40px auto 0; padding: 32px; background: #FFF; border-radius: 12px; max-width: 480px; text-align: center; border-top: 2px solid #66C1EE;">
+                                <div style="display: block; margin: 0 auto; row-gap: 24px;width: 100%;">
+                                <img src="https://res.cloudinary.com/dcuclssha/image/upload/v1708917858/Date_Success_vjfnzz.png" alt="Success" width="100" height="100" style="width: auto; height: 100px; margin: 0 auto;" />
+                                <div style="display: block;width: 100%; margin-top: 12px;">
+                                    <h4 style="margin: 0 auto 32px; color: #162238; font-size: 24px; font-weight: 600;">Payment Success!</h4>
+                                    <p style="margin: 0 0 16px; font-size: 20px; color: #162238; font-weight: 400; text-align: left;">Dear <span style="font-weight: 600;">' . $booking->Customer->fullname . '</span>,</p>
+                                    <p style="margin: 0; font-size: 18px; color: #162238; font-weight: 400; text-align: left;">Your booking reservation has been successfully confirmed. Receipt details are provided below.</p>
+                                    <div style="height: max-content;border-top: 2px dashed #E0E3EB;margin: 24px 0 24px;"></div>
+                                    <div style="display:block; padding:20px 16px;border-radius:12px;background:#F3F5F8;text-align: left;">
+                                    <div style="display: block;">
+                                        <p style="color: #162238;font-weight: 600;font-size: 18px;line-height: 22px;margin: 0 0 4px;">' . Carbon::parse($booking->datetime)->format('d M Y') . ' at ' . Carbon::parse($booking->datetime)->format('H:i') . '</p>
+                                        <p style="color: #959EAE;margin: 0;">Booking ref: <span style="margin-left: 8px;display: inline-block;color: #162238;font-weight: 600;">#' . $booking->booking_code . '</span></p>
+                                    </div>
+                                    <div style="height: max-content;border-top: #E0E3EB 1px solid;margin: 16px 0;"></div>
+                                    <div style="display: block;">
+                                        <div style="display: table; clear: both; width: 100%; margin-bottom: 12px;">
+                                        <div style="display: inline;float: left;">
+                                            <img src="https://res.cloudinary.com/dcuclssha/image/upload/v1708483207/oveeugyovempefugcrba.png" width="22" height="22" style="object-fit: cover;border-radius: 100%;display: inline;position: relative;top: 4px;">
+                                            <p style="color: #162238;font-weight: 600;font-size: 16px;line-height: 20px;margin: 0;display: inline;">' . $booking->Partner->company_name . '</p>
+                                        </div>
+                                        <span style="display: inline;background-color: #66C1EE;color: white;font-size: 12px;line-height: 16px;padding: 4px 8px;border-radius: 64px;margin-top: 8px;float: right;">' . ($booking->status == 1 ? "Need Acc" : "Confirmed") . '</span>
+                                        </div>
+                                        <div style="display: table; clear: both; width: 100%; margin-bottom: 12px;">
+                                        <div style="display: inline; float: left;">
+                                            <p style="color: #959EAE;margin: 0 0 4px;font-size: 14px;line-height: 18px;">Specialist</p>
+                                            <p style="color: #162238;font-weight: 600;font-size: 14px;line-height: 18px;margin: 0;">' . $booking->Staff->name . '</p>
+                                        </div>
+                                        <div style="display: inline; float: right;">
+                                            <p style="color: #959EAE;margin: 0 0 4px;font-size: 14px;line-height: 18px;">Total Duration</p>
+                                            <p style="color: #162238;font-weight: 600;font-size: 14px;line-height: 18px;margin: 0;">' . $duration_label . '</p>
+                                        </div>
+                                        </div>
+                                    </div>
+                                    <div style="height: max-content;border-top: #E0E3EB 1px solid;margin: 16px 0;"></div>
+                                    ' . $label_service . '
+                                    <div style="background-color: white;border: 1px solid #E0E3EB;border-radius: 12px;padding: 12px 16px;font-size: 14px;line-height: 18px;margin: 20px auto;">
+                                        ' . $booking->comment . '
+                                    </div>
+                                    <div style="height: max-content;border-top: #E0E3EB 1px solid;margin: 16px 0;"></div>
+                                    <div style="display: table;clear: both;width: 100%;">
+                                        <p style="color: #162238;font-weight: 600;font-size: 14px;line-height: 18px;margin: 0;float: left;">Tax</p>
+                                        <p style="color: #162238;font-weight: 600;font-size: 14px;line-height: 18px;margin: 0;float: right;">£' . number_format((float)$booking->tax, 2, '.', '') . '</p>
+                                    </div>
+                                    <div style="display: table;clear: both;width: 100%; margin-top: 12px;">
+                                        <p style="color: #162238;font-weight: 600;font-size: 18px;line-height: 22px;margin: 0;float: left;">Total</p>
+                                        <p style="color: #66C1EE;font-weight: 600;font-size: 18px;line-height: 22px;margin: 0;float: right;">£' . number_format((float)$booking->total_payment, 2, '.', '') . '</p>
+                                    </div>
+                                    </div>
+                                </div>
+                                </div>
+                                <a type="button" href="' . env("CUSTOMER_URL") . '/account/bookings"
+                                style="display: block; padding: 14px 32px; gap: 8px; border: 1px solid #162238; border-radius: 8px; font-size: 16px; font-weight: 600; background-color: #162238; text-decoration: none; color: #FFF;margin-top: 32px;">View my Bookings</a>
+                            </div>
+                            <div>
+                                <p style="display:block; text-align: center; margin: 0 auto; font-size: 14px; line-height: 1.5em; color: #959EAE; font-weight: 400;">You\'re receiving this
+                                email because of
+                                your account on <a href="https://kyue.app" style="text-decoration: none; color: #66C1EE;">kyue.app</a></p>
+                            </div>
+                            </div>
+                        </body>
+                    ';
+
+                    // $mail->AltBody = plain text version of email body;
+
+                    if (!$mail->send()) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+                } catch (Exception $e) {
+                    return ResultHelpers::errors('Email could not be sent.', 400, false);
+                }
+
+                require base_path("vendor/autoload.php");
+                $mail = new PHPMailer(true);     // Passing `true` enables exceptions
+
+                try {
+                    $mail->SMTPDebug = 0;
+                    $mail->isSMTP();
+                    $mail->Host = env('MAIL_HOST');
+                    $mail->SMTPAuth = true;
+                    $mail->Username = env('MAIL_USERNAME');
+                    $mail->Password = env('MAIL_PASSWORD');
+                    $mail->SMTPSecure = env('MAIL_ENCRYPTION');
+                    $mail->Port = env('MAIL_PORT');
+
+                    $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
+                    $mail->addAddress($booking->Partner->email);
+                    $mail->addCC($booking->Partner->email);
+                    $mail->addBCC($booking->Partner->email);
+
+                    $mail->isHTML(true);
+
+                    $mail->Subject = 'Kyue Mailer';
+                    $mail->Body = '  
+                    <body
+                        style="box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; font-size: 16px; line-height: 1.5em; background: #F8F9FB;">
+                        <div style="box-sizing: border-box; width: 100%; border-top: 4px solid #66C1EE; padding: 40px 20px;">
+                            <div style="box-sizing: border-box; margin-top: 48px auto 0; text-align: center;">
+                            <img src="https://res.cloudinary.com/deeipp8xc/image/upload/v1707983098/kyue/g5lvaa0we3gqxuhmxh2m.png" alt="Logo"
+                                width="110" height="48" style="box-sizing: border-box; width: auto; height: 48px; margin: auto;" />
+                            </div>
+                            <div
+                            style="box-sizing: border-box; width: 100%; padding: 32px; background: #FFF; border-radius: 12px; max-width: 480px; text-align: center; margin: 48px auto 0;">
+                            <div style="box-sizing: border-box; margin: 0 auto; text-align: center;">
+                                <!-- <img src="https://res.cloudinary.com/deeipp8xc/image/upload/v1708490733/kyue/ovamfuf2emnxdvubzs72.png"
+                                alt="Success" width="100" height="100" style="box-sizing: border-box; width: auto; height: 100px;" /> -->
+                                <img src="https://res.cloudinary.com/deeipp8xc/image/upload/v1708490733/kyue/xxd0jlvmwbqyhejjn2rs.png"
+                                alt="Info" width="100" height="100" style="box-sizing: border-box; width: auto; height: 100px;" /> 
+                                <!-- <img src="https://res.cloudinary.com/deeipp8xc/image/upload/v1708490733/kyue/dgrvu6gzt2h9h0eefmei.png"
+                                alt="Alert" width="100" height="100" style="box-sizing: border-box; width: auto; height: 100px;" /> -->
+                                <div style="box-sizing: border-box; margin-top: 24px;">
+                                <h4 style="box-sizing: border-box; margin: 0; color: #162238; font-size: 24px; font-weight: 600;">New Booking Coming</h4>
+                                <p
+                                    style="box-sizing: border-box; margin: 0; font-size: 16px; color: #959EAE; font-weight: 400; margin-top: 16px;">
+                                    A new booking has been made by a customer. Kindly check your dashboard and accept the booking to proceed with the booking process!</p>
+                                </div>
+                            </div>
+                            <div>
+                                <a type="button" href="' . env("CUSTOMER_URL") . '/provider"
+                                style="box-sizing: border-box; display: inline-block; width: 100%; margin-top: 32px; padding: 14px 32px; border: 1px solid #162238; border-radius: 8px; font-size: 16px; font-weight: 600; background-color: #162238; text-decoration: none; color: #FFF;">
+                                Open Kyue</a>
+                            </div>
+                            </div>
+                            <div style="box-sizing: border-box; margin-top: 48px;">
+                            <p
+                                style="box-sizing: border-box; margin: 0; font-size: 14px; line-height: 1.5em; color: #959EAE; font-weight: 400; text-align: center;">
+                                You\'re receiving this
+                                email because of
+                                your account on <a href="https://kyue.app"
+                                style="box-sizing: border-box; text-decoration: none; color: #66C1EE;">kyue.app</a></p>
+                            </div>
+                        </div>
+                    </body>
+                ';
+
+                    // $mail->AltBody = plain text version of email body;
+
+                    if (!$mail->send()) return ResultHelpers::errors($mail->ErrorInfo, 400, false);
+                } catch (Exception $e) {
+                    return ResultHelpers::errors('Email could not be sent.', 400, false);
+                }
             }
 
             $data['status'] = "closed";
@@ -769,7 +959,7 @@ class BookingController extends Controller
 
         $id_booking = $requestData['id_booking'] ?? null;
         $payment_ref = $requestData['payment_ref'] ?? null;
-        $data = Booking::with('BookingService')
+        $data = Booking::with('Partner', 'Customer', 'Staff', 'ManyBookingService.OnePartnerService')
             ->find($id_booking);
         if (!$data) return ResultHelpers::errors('Booking not found.', false, 400);
         if (!$data->payment_type) return ResultHelpers::errors('Payment has not been selected, please select the payment first.', false, 400);
@@ -786,13 +976,31 @@ class BookingController extends Controller
             $data->status = 1;
             $data->save();
 
-            ////////////////////////////////////////////////////////////////////////////////
-            // PURCHASE RECEIPT MAILER CUSTOMER
-            // ToDo: Slicing email template
+            $hour_duration = floor(Carbon::parse($data->datetime)->diffInMinutes(Carbon::parse($data->end_datetime)) / 60);
+            $minutes_duration = Carbon::parse($data->datetime)->diffInMinutes(Carbon::parse($data->end_datetime)) % 60;
+            $hour_label = $hour_duration > 0 ? $hour_duration . 'h ' : '';
+            $minutes_label = $minutes_duration > 0 ? $minutes_duration . 'm' : '';
+            $duration_label = $hour_label . $minutes_label;
+
+            $label_service = '';
+            foreach ($data->ManyBookingService as $key => $value) {
+                $label_service .= '
+                    <div style="display: table; clear: both; width: 100%; margin-top: ' . ($key != 0 ? "12px" : "0px") . ';">
+                        <div style="display: block;float: left;">
+                        <p style="color: #162238;font-weight: 600;font-size: 14px;line-height: 18px;margin: 0 0 4px;">' . $value->OnePartnerService->name_service . '</p>
+                        <div style="display: block;">
+                            <p style="color: #959EAE;margin: 0;font-size: 14px;line-height: 18px;display: inline;">' . $value->range_time . '</p>
+                            <span style="width: 4px;height: 4px;border-radius: 100%;background-color: #959EAE;margin: auto 8px;display: inline-block;position: relative;top: -3px;"></span>
+                            <p style="color: #959EAE;margin: 0;font-size: 14px;line-height: 18px;display: inline;">' . $value->OnePartnerService->duration . 'm</p>
+                        </div>
+                        </div>
+                        <p style="color: #162238;font-weight: 600;font-size: 14px;line-height: 18px;margin: 0;display: block;float: right;">£' . number_format((float)$value->OnePartnerService->price, 2, '.', '') . '</p>
+                    </div>';
+            }
+
             require base_path("vendor/autoload.php");
             $mail = new PHPMailer(true);     // Passing `true` enables exceptions
 
-            $customer = Customer::find($data->id_customer);
             try {
                 $mail->SMTPDebug = 0;
                 $mail->isSMTP();
@@ -804,16 +1012,79 @@ class BookingController extends Controller
                 $mail->Port = env('MAIL_PORT');
 
                 $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
-                $mail->addAddress($customer->email);
-                $mail->addCC($customer->email);
-                $mail->addBCC($customer->email);
+                $mail->addAddress($data->Customer->email);
+                $mail->addCC($data->Customer->email);
+                $mail->addBCC($data->Customer->email);
 
                 $mail->isHTML(true);
 
                 $mail->Subject = 'Kyue Mailer';
                 $mail->Body = '  
-                    <body>
-                    <h1>Purchase Receipt Booking</h1>
+                    <body style="margin: 0; padding: 0; font-family: sans-serif; font-size: 16px; line-height: 1.5em; background: #F8F9FB;display: block;">
+                        <div style="border-top: 4px solid #66C1EE; padding: 40px 20px; display: block; margin: 0 auto; width: 100%;">
+                        <div style="display: block; margin: 0 auto;">
+                            <img src="https://res.cloudinary.com/deeipp8xc/image/upload/v1707983098/kyue/g5lvaa0we3gqxuhmxh2m.png" alt="Logo"
+                            width="110" height="48" style="width: auto; height: 48px;display: block;margin: 0 auto;" />
+                        <div
+                            style="width: 100%; display: block; margin: 40px auto 0; padding: 32px; background: #FFF; border-radius: 12px; max-width: 480px; text-align: center; border-top: 2px solid #66C1EE;">
+                            <div style="display: block; margin: 0 auto; row-gap: 24px;width: 100%;">
+                            <img src="https://res.cloudinary.com/dcuclssha/image/upload/v1708917858/Date_Success_vjfnzz.png" alt="Success" width="100" height="100" style="width: auto; height: 100px; margin: 0 auto;" />
+                            <div style="display: block;width: 100%; margin-top: 12px;">
+                                <h4 style="margin: 0 auto 32px; color: #162238; font-size: 24px; font-weight: 600;">Payment Success!</h4>
+                                <p style="margin: 0 0 16px; font-size: 20px; color: #162238; font-weight: 400; text-align: left;">Dear <span style="font-weight: 600;">' . $data->Customer->fullname . '</span>,</p>
+                                <p style="margin: 0; font-size: 18px; color: #162238; font-weight: 400; text-align: left;">Your booking reservation has been successfully confirmed. Receipt details are provided below.</p>
+                                <div style="height: max-content;border-top: 2px dashed #E0E3EB;margin: 24px 0 24px;"></div>
+                                <div style="display:block; padding:20px 16px;border-radius:12px;background:#F3F5F8;text-align: left;">
+                                <div style="display: block;">
+                                    <p style="color: #162238;font-weight: 600;font-size: 18px;line-height: 22px;margin: 0 0 4px;">' . Carbon::parse($data->datetime)->format('d M Y') . ' at ' . Carbon::parse($data->datetime)->format('H:i') . '</p>
+                                    <p style="color: #959EAE;margin: 0;">Booking ref: <span style="margin-left: 8px;display: inline-block;color: #162238;font-weight: 600;">#' . $data->booking_code . '</span></p>
+                                </div>
+                                <div style="height: max-content;border-top: #E0E3EB 1px solid;margin: 16px 0;"></div>
+                                <div style="display: block;">
+                                    <div style="display: table; clear: both; width: 100%; margin-bottom: 12px;">
+                                    <div style="display: inline;float: left;">
+                                        <img src="https://res.cloudinary.com/dcuclssha/image/upload/v1708483207/oveeugyovempefugcrba.png" width="22" height="22" style="object-fit: cover;border-radius: 100%;display: inline;position: relative;top: 4px;">
+                                        <p style="color: #162238;font-weight: 600;font-size: 16px;line-height: 20px;margin: 0;display: inline;">' . $data->Partner->company_name . '</p>
+                                    </div>
+                                    <span style="display: inline;background-color: #66C1EE;color: white;font-size: 12px;line-height: 16px;padding: 4px 8px;border-radius: 64px;margin-top: 8px;float: right;">' . ($data->status == 1 ? "Need Acc" : "Confirmed") . '</span>
+                                    </div>
+                                    <div style="display: table; clear: both; width: 100%; margin-bottom: 12px;">
+                                    <div style="display: inline; float: left;">
+                                        <p style="color: #959EAE;margin: 0 0 4px;font-size: 14px;line-height: 18px;">Specialist</p>
+                                        <p style="color: #162238;font-weight: 600;font-size: 14px;line-height: 18px;margin: 0;">' . $data->Staff->name . '</p>
+                                    </div>
+                                    <div style="display: inline; float: right;">
+                                        <p style="color: #959EAE;margin: 0 0 4px;font-size: 14px;line-height: 18px;">Total Duration</p>
+                                        <p style="color: #162238;font-weight: 600;font-size: 14px;line-height: 18px;margin: 0;">' . $duration_label . '</p>
+                                    </div>
+                                    </div>
+                                </div>
+                                <div style="height: max-content;border-top: #E0E3EB 1px solid;margin: 16px 0;"></div>
+                                ' . $label_service . '
+                                <div style="background-color: white;border: 1px solid #E0E3EB;border-radius: 12px;padding: 12px 16px;font-size: 14px;line-height: 18px;margin: 20px auto;">
+                                    ' . $data->comment . '
+                                </div>
+                                <div style="height: max-content;border-top: #E0E3EB 1px solid;margin: 16px 0;"></div>
+                                <div style="display: table;clear: both;width: 100%;">
+                                    <p style="color: #162238;font-weight: 600;font-size: 14px;line-height: 18px;margin: 0;float: left;">Tax</p>
+                                    <p style="color: #162238;font-weight: 600;font-size: 14px;line-height: 18px;margin: 0;float: right;">£' . number_format((float)$data->tax, 2, '.', '') . '</p>
+                                </div>
+                                <div style="display: table;clear: both;width: 100%; margin-top: 12px;">
+                                    <p style="color: #162238;font-weight: 600;font-size: 18px;line-height: 22px;margin: 0;float: left;">Total</p>
+                                    <p style="color: #66C1EE;font-weight: 600;font-size: 18px;line-height: 22px;margin: 0;float: right;">£' . number_format((float)$data->total_payment, 2, '.', '') . '</p>
+                                </div>
+                                </div>
+                            </div>
+                            </div>
+                            <a type="button" href="' . env("CUSTOMER_URL") . '/account/bookings"
+                            style="display: block; padding: 14px 32px; gap: 8px; border: 1px solid #162238; border-radius: 8px; font-size: 16px; font-weight: 600; background-color: #162238; text-decoration: none; color: #FFF;margin-top: 32px;">View my Bookings</a>
+                        </div>
+                        <div>
+                            <p style="display:block; text-align: center; margin: 0 auto; font-size: 14px; line-height: 1.5em; color: #959EAE; font-weight: 400;">You\'re receiving this
+                            email because of
+                            your account on <a href="https://kyue.app" style="text-decoration: none; color: #66C1EE;">kyue.app</a></p>
+                        </div>
+                        </div>
                     </body>
                 ';
 
@@ -827,7 +1098,6 @@ class BookingController extends Controller
             require base_path("vendor/autoload.php");
             $mail = new PHPMailer(true);     // Passing `true` enables exceptions
 
-            $partner = Customer::find($data->id_partner);
             try {
                 $mail->SMTPDebug = 0;
                 $mail->isSMTP();
@@ -839,9 +1109,9 @@ class BookingController extends Controller
                 $mail->Port = env('MAIL_PORT');
 
                 $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
-                $mail->addAddress($partner->email);
-                $mail->addCC($partner->email);
-                $mail->addBCC($partner->email);
+                $mail->addAddress($data->Partner->email);
+                $mail->addCC($data->Partner->email);
+                $mail->addBCC($data->Partner->email);
 
                 $mail->isHTML(true);
 
