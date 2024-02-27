@@ -15,6 +15,213 @@
         }
     ],
     "paths": {
+        "/additional-pages/terms-show": {
+            "get": {
+                "tags": [
+                    "Additional Pages"
+                ],
+                "summary": "Show terms additional pages",
+                "description": "Returns terms additional pages",
+                "operationId": "termsShowAdditionalPages",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/additional-pages/terms-update": {
+            "post": {
+                "tags": [
+                    "Additional Pages"
+                ],
+                "summary": "Update terms additional pages",
+                "description": "Returns terms additional pages",
+                "operationId": "termsUpdateAdditionalPages",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - title and content is required for first update.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "title": {
+                                        "type": "string",
+                                        "example": "Terms of Service"
+                                    },
+                                    "content": {
+                                        "type": "string",
+                                        "example": "Lorem ipsum"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/additional-pages/cookie-show": {
+            "get": {
+                "tags": [
+                    "Additional Pages"
+                ],
+                "summary": "Show cookie additional pages",
+                "description": "Returns cookie additional pages",
+                "operationId": "cookieShowAdditionalPages",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/additional-pages/cookie-update": {
+            "post": {
+                "tags": [
+                    "Additional Pages"
+                ],
+                "summary": "Update cookie additional pages",
+                "description": "Returns cookie additional pages",
+                "operationId": "cookieUpdateAdditionalPages",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - title and content is required for first update.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "title": {
+                                        "type": "string",
+                                        "example": "Cookie Policy"
+                                    },
+                                    "content": {
+                                        "type": "string",
+                                        "example": "Lorem ipsum"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/additional-pages/privacy-show": {
+            "get": {
+                "tags": [
+                    "Additional Pages"
+                ],
+                "summary": "Show privacy additional pages",
+                "description": "Returns privacy additional pages",
+                "operationId": "privacyShowAdditionalPages",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/additional-pages/privacy-update": {
+            "post": {
+                "tags": [
+                    "Additional Pages"
+                ],
+                "summary": "Update privacy additional pages",
+                "description": "Returns privacy additional pages",
+                "operationId": "privacyUpdateAdditionalPages",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - title and content is required for first update.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "title": {
+                                        "type": "string",
+                                        "example": "Privacy Policy"
+                                    },
+                                    "content": {
+                                        "type": "string",
+                                        "example": "Lorem ipsum"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/admin-dashboard/summary": {
             "get": {
                 "tags": [
