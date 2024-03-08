@@ -75,12 +75,12 @@ class PartnerClientController extends Controller
             ->get();
 
         foreach ($data as $key => $value) {
-            if($value->profile_icon){
+            if ($value->profile_icon) {
                 $url_icon = Storage::disk('public')->url($value->profile_icon);
                 $value['profile_icon'] = $url_icon;
             }
         }
-        
+
         return ResultHelpers::success($data, 200, true);
     }
 
@@ -134,15 +134,16 @@ class PartnerClientController extends Controller
         if (!$partner) return ResultHelpers::errors('Partner data not found.', 400, false);
 
         $customer = Customer::select(
-            'id_customer','fullname','email','phone','profile_icon','birth'
+            'id_customer',
+            'fullname',
+            'email',
+            'phone',
+            'profile_icon',
+            'birth'
         )
             ->find($id_customer);
         if (!$customer) return ResultHelpers::errors('Customer data not found.', 400, false);
         $customer['age'] = $customer->age;
-        if($customer->profile_icon){
-            $url_icon = Storage::disk('public')->url($customer->profile_icon);
-            $customer['profile_icon'] = $url_icon;
-        }
 
         $purchases_history = BookingService::rightJoin('partner_service', 'partner_service.id_partner_service', 'booking_service.id_partner_service')
             ->rightJoin('booking', 'booking.id_booking', 'booking_service.id_booking')
@@ -163,12 +164,12 @@ class PartnerClientController extends Controller
 
         $bookings = Booking::where('soft_delete', 0)
             ->select([
-                'id_booking','id_customer','id_staff','datetime','end_datetime','comment',
-                'total_payment','status','booking_code','payment_type','payment_ref',
+                'id_booking', 'id_customer', 'id_staff', 'datetime', 'end_datetime', 'comment',
+                'total_payment', 'status', 'booking_code', 'payment_type', 'payment_ref',
             ])
             ->where('id_customer', $id_customer)
             ->where('id_partner', $id_partner)
-            ->with(['Customer','Staff','ManyBookingService.OnePartnerService'])
+            ->with(['Customer', 'Staff', 'ManyBookingService.OnePartnerService'])
             ->orderBy('id_booking', 'DESC')
             ->get();
 
@@ -176,7 +177,7 @@ class PartnerClientController extends Controller
         $data['purchases_history'] = $purchases_history;
         $data['bookings'] = $bookings;
 
-        
+
         return ResultHelpers::success($data, 200, true);
     }
 }
