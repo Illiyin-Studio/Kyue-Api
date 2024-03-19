@@ -453,7 +453,7 @@ class MyBookingController extends Controller
         require base_path("vendor/autoload.php");
         $mail = new PHPMailer(true);     // Passing `true` enables exceptions
 
-        $partner = Customer::find($data->id_partner);
+        $partner = Partner::find($data->id_partner);
         try {
             $mail->SMTPDebug = 0;
             $mail->isSMTP();
@@ -662,7 +662,7 @@ class MyBookingController extends Controller
         require base_path("vendor/autoload.php");
         $mail = new PHPMailer(true);     // Passing `true` enables exceptions
 
-        $partner = Customer::find($data->id_partner);
+        $partner = Partner::find($data->id_partner);
         try {
             $mail->SMTPDebug = 0;
             $mail->isSMTP();
