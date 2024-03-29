@@ -558,7 +558,7 @@ class PartnerHomepageController extends Controller
             if ($partner) {
                 $total_amount = $data->total_booking;
                 $total_profit = $data->total_payment - $data->total_booking;
-                $partner->balance += $total_amount;
+                if ($data->payment_type != 4) $partner->balance += $total_amount;
                 $partner->save();
             }
         } else {
