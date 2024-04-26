@@ -456,7 +456,7 @@ class BookingController extends Controller
             $mail->SMTPSecure = env('MAIL_ENCRYPTION');
             $mail->Port = env('MAIL_PORT');
 
-            $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
+            $mail->setFrom(env('MAIL_FROM_NAME'));
             $mail->addAddress($customer->email);
             $mail->addCC($customer->email);
             $mail->addBCC($customer->email);
@@ -751,7 +751,7 @@ class BookingController extends Controller
                     $mail->SMTPSecure = env('MAIL_ENCRYPTION');
                     $mail->Port = env('MAIL_PORT');
 
-                    $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
+                    $mail->setFrom(env('MAIL_FROM_NAME'));
                     $mail->addAddress($booking->Customer->email);
                     $mail->addCC($booking->Customer->email);
                     $mail->addBCC($booking->Customer->email);
@@ -848,7 +848,7 @@ class BookingController extends Controller
                     $mail->SMTPSecure = env('MAIL_ENCRYPTION');
                     $mail->Port = env('MAIL_PORT');
 
-                    $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
+                    $mail->setFrom(env('MAIL_FROM_NAME'));
                     $mail->addAddress($booking->Partner->email);
                     $mail->addCC($booking->Partner->email);
                     $mail->addBCC($booking->Partner->email);
@@ -1011,7 +1011,7 @@ class BookingController extends Controller
                 $mail->SMTPSecure = env('MAIL_ENCRYPTION');
                 $mail->Port = env('MAIL_PORT');
 
-                $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
+                $mail->setFrom(env('MAIL_FROM_NAME'));
                 $mail->addAddress($data->Customer->email);
                 $mail->addCC($data->Customer->email);
                 $mail->addBCC($data->Customer->email);
@@ -1108,7 +1108,7 @@ class BookingController extends Controller
                 $mail->SMTPSecure = env('MAIL_ENCRYPTION');
                 $mail->Port = env('MAIL_PORT');
 
-                $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
+                $mail->setFrom(env('MAIL_FROM_NAME'));
                 $mail->addAddress($data->Partner->email);
                 $mail->addCC($data->Partner->email);
                 $mail->addBCC($data->Partner->email);

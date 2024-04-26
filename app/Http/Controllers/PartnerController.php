@@ -239,7 +239,7 @@ class PartnerController extends Controller
                 $mail->SMTPSecure = env('MAIL_ENCRYPTION');
                 $mail->Port = env('MAIL_PORT');
 
-                $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
+                $mail->setFrom(env('MAIL_FROM_NAME'));
                 $mail->addAddress($data->email);
                 $mail->addCC($data->email);
                 $mail->addBCC($data->email);
@@ -374,7 +374,7 @@ class PartnerController extends Controller
                 $mail->SMTPSecure = env('MAIL_ENCRYPTION');
                 $mail->Port = env('MAIL_PORT');
 
-                $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
+                $mail->setFrom(env('MAIL_FROM_NAME'));
                 $mail->addAddress($data->email);
                 $mail->addCC($data->email);
                 $mail->addBCC($data->email);
@@ -941,7 +941,7 @@ class PartnerController extends Controller
                 $mail->SMTPSecure = env('MAIL_ENCRYPTION');
                 $mail->Port = env('MAIL_PORT');
 
-                $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
+                $mail->setFrom(env('MAIL_FROM_NAME'));
                 $mail->addAddress($data->email);
                 $mail->addCC($data->email);
                 $mail->addBCC($data->email);
