@@ -463,7 +463,7 @@ class BookingController extends Controller
 
             $mail->isHTML(true);
 
-            $mail->Subject = 'Kyue Mailer';
+            $mail->Subject = 'Thanks For Booking';
             $mail->Body = '  
                 <body
                     style="box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; font-size: 16px; line-height: 1.5em; background: #F8F9FB;">
@@ -758,7 +758,7 @@ class BookingController extends Controller
 
                     $mail->isHTML(true);
 
-                    $mail->Subject = 'Kyue Mailer';
+                    $mail->Subject = 'Booking Receipt';
                     $mail->Body = '  
                         <body style="margin: 0; padding: 0; font-family: sans-serif; font-size: 16px; line-height: 1.5em; background: #F8F9FB;display: block;">
                             <div style="border-top: 4px solid #66C1EE; padding: 40px 20px; display: block; margin: 0 auto; width: 100%;">
@@ -855,7 +855,7 @@ class BookingController extends Controller
 
                     $mail->isHTML(true);
 
-                    $mail->Subject = 'Kyue Mailer';
+                    $mail->Subject = 'New Booking by Customer';
                     $mail->Body = '  
                     <body
                         style="box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; font-size: 16px; line-height: 1.5em; background: #F8F9FB;">
@@ -1018,7 +1018,7 @@ class BookingController extends Controller
 
                 $mail->isHTML(true);
 
-                $mail->Subject = 'Kyue Mailer';
+                $mail->Subject = 'Payment Success';
                 $mail->Body = '  
                     <body style="margin: 0; padding: 0; font-family: sans-serif; font-size: 16px; line-height: 1.5em; background: #F8F9FB;display: block;">
                         <div style="border-top: 4px solid #66C1EE; padding: 40px 20px; display: block; margin: 0 auto; width: 100%;">
@@ -1115,7 +1115,7 @@ class BookingController extends Controller
 
                 $mail->isHTML(true);
 
-                $mail->Subject = 'Kyue Mailer';
+                $mail->Subject = 'New Booking Coming';
                 $mail->Body = '  
                     <body
                         style="box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; font-size: 16px; line-height: 1.5em; background: #F8F9FB;">

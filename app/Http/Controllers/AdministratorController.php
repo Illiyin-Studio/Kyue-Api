@@ -299,7 +299,7 @@ class AdministratorController extends Controller
 
                 $mail->isHTML(true);
 
-                $mail->Subject = 'Kyue Mailer';
+                $mail->Subject = 'Forgot Password Code';
                 $mail->Body = '  
                     <body
                         style="box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; font-size: 16px; line-height: 1.5em; background: #F8F9FB;">
