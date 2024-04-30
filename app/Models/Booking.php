@@ -67,6 +67,7 @@ class Booking extends Model
                 'email',
                 'company_name',
                 'address',
+                'about',
                 'fullname',
                 'profile_icon'
             );
