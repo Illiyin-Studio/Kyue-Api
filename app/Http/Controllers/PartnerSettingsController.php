@@ -284,6 +284,7 @@ class PartnerSettingsController extends Controller
      *              @OA\Property(property="id_partner", type="int", example="1"),
      *              @OA\Property(property="company_name", type="string", example="Nihala Beauty Salon"),
      *              @OA\Property(property="address", type="string", example="16 Newgate Street, United Kingdom"),
+     *              @OA\Property(property="about", type="string", example="A beauty salon is a business that deals with cosmetic, facial, and hair care for both men and women."),
      *              @OA\Property(property="postcode", type="string", example="1513151"),
      *              @OA\Property(property="country", type="string", example="Indonesia"),
      *              @OA\Property(property="profile_icon", type="string", example="base64_image"),
@@ -313,6 +314,7 @@ class PartnerSettingsController extends Controller
             'id_partner',
             'company_name',
             'address',
+            'about',
             'postcode',
             'country',
             'email',
@@ -322,6 +324,7 @@ class PartnerSettingsController extends Controller
         $id_partner = $requestData['id_partner'] ?? null;
         $company_name = $requestData['company_name'] ?? null;
         $address = $requestData['address'] ?? null;
+        $about = $requestData['about'] ?? null;
         $postcode = $requestData['postcode'] ?? null;
         $country = $requestData['country'] ?? null;
         $profile_icon = $requestData['profile_icon'] ?? null;
@@ -332,6 +335,7 @@ class PartnerSettingsController extends Controller
                 'id_partner',
                 'company_name',
                 'address',
+                'about',
                 'postcode',
                 'country',
             ])
@@ -341,6 +345,7 @@ class PartnerSettingsController extends Controller
                 'id_partner',
                 'company_name',
                 'address',
+                'about',
                 'postcode',
                 'country',
             ])
@@ -355,6 +360,7 @@ class PartnerSettingsController extends Controller
             $data->country = $country;
         }
 
+        $about && $data->about = $about;
         $company_name && $data->company_name = $company_name;
         $address && $data->address = $address;
         $postcode && $data->postcode = $postcode;

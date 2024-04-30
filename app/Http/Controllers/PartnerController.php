@@ -625,7 +625,6 @@ class PartnerController extends Controller
      *              @OA\Property(property="email", type="string", example="solikin@test.co"),
      *              @OA\Property(property="company_name", type="string", example="Nihala Beauty Salon"),
      *              @OA\Property(property="address", type="string", example="16 Newgate Street, United Kingdom"),
-     *              @OA\Property(property="about", type="string", example="A beauty salon is a business that deals with cosmetic, facial, and hair care for both men and women."),
      *              @OA\Property(property="postcode", type="string", example="1513151"),
      *              @OA\Property(property="city", type="string", example="Manchester"),
      *              @OA\Property(property="country", type="string", example="United Kingdom"),
@@ -664,7 +663,6 @@ class PartnerController extends Controller
             'email',
             'company_name',
             'address',
-            'about',
             'postcode',
             'city',
             'country',
@@ -681,7 +679,6 @@ class PartnerController extends Controller
         $email = $requestData['email'] ?? null;
         $company_name = $requestData['company_name'] ?? null;
         $address = $requestData['address'] ?? null;
-        $about = $requestData['about'] ?? null;
         $postcode = $requestData['postcode'] ?? null;
         $city = $requestData['city'] ?? null;
         $country = $requestData['country'] ?? null;
@@ -703,7 +700,6 @@ class PartnerController extends Controller
         $email && $data->email = $email;
         $company_name && $data->company_name = $company_name;
         $address && $data->address = $address;
-        $about && $data->about = $about;
         $postcode && $data->postcode = $postcode;
         $city && $data->city = $city;
         $country && $data->country = $country;
