@@ -112,6 +112,7 @@ class HomepageController extends Controller
                 'star_rating',
                 'profile_icon',
             ])
+            ->where('company_name', '!=', null)
             ->selectRaw("( 3959 * acos( cos( radians($lat) ) * cos( radians( latitude ) ) * cos( radians( longitude ) - radians($lng) ) + sin( radians($lat) ) * sin( radians( latitude ) ) ) ) AS distance")
             ->orderBy('distance', 'ASC')
             ->get();
@@ -179,6 +180,7 @@ class HomepageController extends Controller
                 'star_rating',
                 'profile_icon',
             ])
+            ->where('company_name', '!=', null)
             ->selectRaw("( 3959 * acos( cos( radians($lat) ) * cos( radians( latitude ) ) * cos( radians( longitude ) - radians($lng) ) + sin( radians($lat) ) * sin( radians( latitude ) ) ) ) AS distance")
             ->having('distance', '<=', '25')
             ->orderBy('star_rating', 'DESC')
@@ -253,6 +255,7 @@ class HomepageController extends Controller
                 'star_rating',
                 'profile_icon',
             ])
+            ->where('company_name', '!=', null)
             ->selectRaw("( 3959 * acos( cos( radians($lat) ) * cos( radians( latitude ) ) * cos( radians( longitude ) - radians($lng) ) + sin( radians($lat) ) * sin( radians( latitude ) ) ) ) AS distance")
             ->whereIn('id_partner', $id_partner)
             ->orderByRaw("FIELD(id_partner, $string_id_partner)")
@@ -335,6 +338,7 @@ class HomepageController extends Controller
                 'partner.profile_icon',
                 'partner.star_rating'
             ])
+            ->where('partner.company_name', '!=', null)
             ->groupBy('partner.id_partner')
             ->selectRaw("( 3959 * acos( cos( radians($lat) ) * cos( radians( latitude ) ) * cos( radians( longitude ) - radians($lng) ) + sin( radians($lat) ) * sin( radians( latitude ) ) ) ) AS distance")
             ->get();
@@ -427,6 +431,7 @@ class HomepageController extends Controller
                     'partner.profile_icon',
                     'partner.star_rating'
                 ])
+                ->where('partner.company_name', '!=', null)
                 ->selectRaw("( 3959 * acos( cos( radians($lat) ) * cos( radians( latitude ) ) * cos( radians( longitude ) - radians($lng) ) + sin( radians($lat) ) * sin( radians( latitude ) ) ) ) AS distance")
                 ->get();
             $newData = [

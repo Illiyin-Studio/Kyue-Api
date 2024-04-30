@@ -81,6 +81,7 @@ class SearchController extends Controller
                 'partner.longitude',
                 'partner.created_at AS registered_date',
             ])
+            ->where('partner.company_name', '!=', null)
             ->leftJoin('partner_category', 'partner.id_partner', '=', 'partner_category.id_partner')
             ->leftJoin('partner_service', 'partner_category.id_partner_category', '=', 'partner_service.id_partner_category')
             ->where(function ($q) use ($city) {
@@ -210,6 +211,7 @@ class SearchController extends Controller
                 'partner.longitude',
                 'partner.created_at AS registered_date',
             ])
+            ->where('partner.company_name', '!=', null)
             ->leftJoin('partner_category', 'partner.id_partner', '=', 'partner_category.id_partner')
             ->leftJoin('partner_service', 'partner_category.id_partner_category', '=', 'partner_service.id_partner_category')
             ->selectRaw("( 3959 * acos( cos( radians($lat) ) * cos( radians( latitude ) ) * cos( radians( longitude ) - radians($lng) ) + sin( radians($lat) ) * sin( radians( latitude ) ) ) ) AS distance")
@@ -304,6 +306,7 @@ class SearchController extends Controller
                 'partner.longitude',
                 'partner.created_at AS registered_date',
             ])
+            ->where('partner.company_name', '!=', null)
             ->selectRaw("( 3959 * acos( cos( radians($lat) ) * cos( radians( latitude ) ) * cos( radians( longitude ) - radians($lng) ) + sin( radians($lat) ) * sin( radians( latitude ) ) ) ) AS distance")
             ->with(['PartnerAvailability', 'Staff', 'PartnerCategory.Categories', 'PartnerCategory.PartnerServices'])
             ->where('partner.uuid', $uuid)
