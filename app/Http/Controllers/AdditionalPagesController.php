@@ -364,7 +364,7 @@ class AdditionalPagesController extends Controller
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
-     *              @OA\Property(property="title", type="string", example="Terms of Service"),
+     *              @OA\Property(property="title", type="string", example="Terms of Use"),
      *              @OA\Property(property="content", type="string", example="Lorem ipsum"),
      *          )
      *      ),
