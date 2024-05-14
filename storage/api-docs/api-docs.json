@@ -4629,6 +4629,10 @@
                                         "type": "string",
                                         "example": "16 Newgate Street, United Kingdom"
                                     },
+                                    "about": {
+                                        "type": "string",
+                                        "example": "A beauty salon is a business that deals with cosmetic, facial, and hair care for both men and women."
+                                    },
                                     "postcode": {
                                         "type": "string",
                                         "example": "1513151"

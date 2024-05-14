@@ -97,9 +97,10 @@ Route::post('/booking/staff-hour-booked', [BookingController::class, 'staffHourB
 Route::get('/cronjob/appointment-reminders', [CronJobController::class, 'appointmentReminders'])->name('cronjob--appointment-reminders');
 Route::get('/cronjob/no-show', [CronJobController::class, 'noShow'])->name('cronjob--no-show');
 
-Route::get('/additional-pages/terms-show', [AdditionalPagesController::class, 'termsShow'])->name('additional-pages-terms-show');
-Route::get('/additional-pages/cookie-show', [AdditionalPagesController::class, 'cookieShow'])->name('additional-pages-cookie-show');
-Route::get('/additional-pages/privacy-show', [AdditionalPagesController::class, 'privacyShow'])->name('additional-pages-privacy-show');
+Route::get('/additional-pages/terms-show', [AdditionalPagesController::class, 'termsShow'])->name('additional-pages--terms-show');
+Route::get('/additional-pages/cookie-show', [AdditionalPagesController::class, 'cookieShow'])->name('additional-pages--cookie-show');
+Route::get('/additional-pages/privacy-show', [AdditionalPagesController::class, 'privacyShow'])->name('additional-pages--privacy-show');
+Route::get('/additional-pages/terms-use-show', [AdditionalPagesController::class, 'termsUseShow'])->name('additional-pages--terms-use-show');
 
 
 
@@ -208,9 +209,10 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
 
     Route::get('/withdraw/show-all', [WithdrawController::class, 'showAll'])->name('withdraw-show-all');
 
-    Route::post('/additional-pages/terms-update', [AdditionalPagesController::class, 'termsUpdate'])->name('additional-pages-terms-update');
-    Route::post('/additional-pages/cookie-update', [AdditionalPagesController::class, 'cookieUpdate'])->name('additional-pages-cookie-update');
-    Route::post('/additional-pages/privacy-update', [AdditionalPagesController::class, 'privacyUpdate'])->name('additional-pages-privacy-update');
+    Route::post('/additional-pages/terms-update', [AdditionalPagesController::class, 'termsUpdate'])->name('additional-pages--terms-update');
+    Route::post('/additional-pages/cookie-update', [AdditionalPagesController::class, 'cookieUpdate'])->name('additional-pages--cookie-update');
+    Route::post('/additional-pages/privacy-update', [AdditionalPagesController::class, 'privacyUpdate'])->name('additional-pages--privacy-update');
+    Route::post('/additional-pages/terms-use-update', [AdditionalPagesController::class, 'termsUseUpdate'])->name('additional-pages--terms-use-update');
 });
 Route::get('/mollie/success', [MollieController::class, 'success'])->name('mollie--success');
 ///////////////////////////////////////////////////////////////////////////////////////////

@@ -239,77 +239,179 @@ class AdditionalPagesController extends Controller
      * )
      */
 
-     public function privacyShow()
-     {
-         $data = AdditionalPages::where('page', 'privacy')
-             ->first();
- 
-         if (!$data) return ResultHelpers::errors('Privacy page has not been setup.', 400, false);
-         return ResultHelpers::success($data, 200, true);
-     }
- 
- 
-     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-     /**
-      * @OA\Post(
-      *      path="/additional-pages/privacy-update",
-      *      operationId="privacyUpdateAdditionalPages",
-      *      tags={"Additional Pages"},
-      *      summary="Update privacy additional pages",
-      *      description="Returns privacy additional pages",
-      *      @OA\RequestBody(
-      *          description="<b>Note:</b><br> - title and content is required for first update.",
-      *          required=true,
-      *          @OA\JsonContent(
-      *              type="object",
-      *              @OA\Property(property="title", type="string", example="Privacy Policy"),
-      *              @OA\Property(property="content", type="string", example="Lorem ipsum"),
-      *          )
-      *      ),
-      *      @OA\Response(
-      *          response=200,
-      *          description="Successful Operation",
-      *       ),
-      *      @OA\Response(
-      *          response=400,
-      *          description="Bad Request"
-      *      ),
-      *      @OA\Response(
-      *          response=401,
-      *          description="Unauthorized",
-      *      ),
-      *      @OA\Response(
-      *          response=500,
-      *          description="Server Error"
-      *      )
-      * )
-      */
- 
-     public function privacyUpdate(Request $request)
-     {
-         $requestData = $request->only([
-             'title',
-             'content',
-         ]);
- 
-         $title = $requestData['title'] ?? null;
-         $content = $requestData['content'] ?? null;
- 
-         $data = AdditionalPages::where('page', 'privacy')
-             ->first();
- 
-         if (!$data) {
-             if (!$title) return ResultHelpers::errors('Title is required.', 400, false);
-             if (!$content) return ResultHelpers::errors('Content is required.', 400, false);
- 
-             $data = new AdditionalPages();
-             $data->page = 'privacy';
-         }
- 
-         $title && $data->title = $title;
-         $content && $data->content = $content;
-         $data->save();
- 
-         return ResultHelpers::success($data, 200, true);
-     }
+    public function privacyShow()
+    {
+        $data = AdditionalPages::where('page', 'privacy')
+            ->first();
+
+        if (!$data) return ResultHelpers::errors('Privacy page has not been setup.', 400, false);
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/additional-pages/privacy-update",
+     *      operationId="privacyUpdateAdditionalPages",
+     *      tags={"Additional Pages"},
+     *      summary="Update privacy additional pages",
+     *      description="Returns privacy additional pages",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - title and content is required for first update.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="title", type="string", example="Privacy Policy"),
+     *              @OA\Property(property="content", type="string", example="Lorem ipsum"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function privacyUpdate(Request $request)
+    {
+        $requestData = $request->only([
+            'title',
+            'content',
+        ]);
+
+        $title = $requestData['title'] ?? null;
+        $content = $requestData['content'] ?? null;
+
+        $data = AdditionalPages::where('page', 'privacy')
+            ->first();
+
+        if (!$data) {
+            if (!$title) return ResultHelpers::errors('Title is required.', 400, false);
+            if (!$content) return ResultHelpers::errors('Content is required.', 400, false);
+
+            $data = new AdditionalPages();
+            $data->page = 'privacy';
+        }
+
+        $title && $data->title = $title;
+        $content && $data->content = $content;
+        $data->save();
+
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Get(
+     *      path="/additional-pages/terms-use-show",
+     *      operationId="termsUseShowAdditionalPages",
+     *      tags={"Additional Pages"},
+     *      summary="Show terms use additional pages",
+     *      description="Returns terms use additional pages",
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function termsUseShow()
+    {
+        $data = AdditionalPages::where('page', 'terms-use')
+            ->first();
+
+        if (!$data) return ResultHelpers::errors('Terms use page has not been setup.', 400, false);
+        return ResultHelpers::success($data, 200, true);
+    }
+
+
+    /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    /**
+     * @OA\Post(
+     *      path="/additional-pages/terms-use-update",
+     *      operationId="termsUseUpdateAdditionalPages",
+     *      tags={"Additional Pages"},
+     *      summary="Update terms use additional pages",
+     *      description="Returns terms use additional pages",
+     *      @OA\RequestBody(
+     *          description="<b>Note:</b><br> - title and content is required for first update.",
+     *          required=true,
+     *          @OA\JsonContent(
+     *              type="object",
+     *              @OA\Property(property="title", type="string", example="Terms of Service"),
+     *              @OA\Property(property="content", type="string", example="Lorem ipsum"),
+     *          )
+     *      ),
+     *      @OA\Response(
+     *          response=200,
+     *          description="Successful Operation",
+     *       ),
+     *      @OA\Response(
+     *          response=400,
+     *          description="Bad Request"
+     *      ),
+     *      @OA\Response(
+     *          response=401,
+     *          description="Unauthorized",
+     *      ),
+     *      @OA\Response(
+     *          response=500,
+     *          description="Server Error"
+     *      )
+     * )
+     */
+
+    public function termsUseUpdate(Request $request)
+    {
+        $requestData = $request->only([
+            'title',
+            'content',
+        ]);
+
+        $title = $requestData['title'] ?? null;
+        $content = $requestData['content'] ?? null;
+
+        $data = AdditionalPages::where('page', 'terms-use')
+            ->first();
+
+        if (!$data) {
+            if (!$title) return ResultHelpers::errors('Title is required.', 400, false);
+            if (!$content) return ResultHelpers::errors('Content is required.', 400, false);
+
+            $data = new AdditionalPages();
+            $data->page = 'terms-use';
+        }
+
+        $title && $data->title = $title;
+        $content && $data->content = $content;
+        $data->save();
+
+        return ResultHelpers::success($data, 200, true);
+    }
 }
