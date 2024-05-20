@@ -288,6 +288,7 @@ class PartnerSettingsController extends Controller
      *              @OA\Property(property="postcode", type="string", example="1513151"),
      *              @OA\Property(property="country", type="string", example="Indonesia"),
      *              @OA\Property(property="profile_icon", type="string", example="base64_image"),
+     *              @OA\Property(property="slug", type="string", example="nihala-beauty"),
      *          )
      *      ),
      *      @OA\Response(
@@ -318,7 +319,8 @@ class PartnerSettingsController extends Controller
             'postcode',
             'country',
             'email',
-            'profile_icon'
+            'profile_icon',
+            'slug'
         ]);
 
         $id_partner = $requestData['id_partner'] ?? null;
@@ -329,6 +331,7 @@ class PartnerSettingsController extends Controller
         $country = $requestData['country'] ?? null;
         $profile_icon = $requestData['profile_icon'] ?? null;
         $email = $requestData['email'] ?? null;
+        $slug = $requestData['slug'] ?? null;
 
         if ($id_partner) $data = Partner::where('soft_delete', 0)
             ->select([
@@ -338,6 +341,7 @@ class PartnerSettingsController extends Controller
                 'about',
                 'postcode',
                 'country',
+                'slug',
             ])
             ->find($id_partner);
         else $data = Partner::where('email', $email)
@@ -348,6 +352,7 @@ class PartnerSettingsController extends Controller
                 'about',
                 'postcode',
                 'country',
+                'slug',
             ])
             ->first();
         if (!$data) return ResultHelpers::errors('Partner data not found.', 400, false);
@@ -364,6 +369,17 @@ class PartnerSettingsController extends Controller
         $company_name && $data->company_name = $company_name;
         $address && $data->address = $address;
         $postcode && $data->postcode = $postcode;
+        if ($slug) {
+            if (str_contains($slug, ' ')) return ResultHelpers::errors('Slug names cannot contain spaces.', 400, false);
+            $slug = strtolower($slug);
+
+            $used_slug = Partner::where('slug', $slug)
+                ->where('id_partner', '!=', $data->id_partner)
+                ->first();
+            if ($used_slug) return ResultHelpers::errors('Slug names already used by other service provider.', 400, false);
+
+            $data->slug = $slug;
+        }
 
         if ($profile_icon) {
             try {
@@ -394,9 +410,7 @@ class PartnerSettingsController extends Controller
             }
         }
 
-
         $data->save();
-
         return ResultHelpers::success($data, 200, true);
     }
 
@@ -950,6 +964,5 @@ class PartnerSettingsController extends Controller
 
         $data->save();
         return ResultHelpers::success($data, 200, true);
-
     }
 }

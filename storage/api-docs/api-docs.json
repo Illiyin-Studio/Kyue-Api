@@ -222,6 +222,75 @@
                 }
             }
         },
+        "/additional-pages/terms-use-show": {
+            "get": {
+                "tags": [
+                    "Additional Pages"
+                ],
+                "summary": "Show terms use additional pages",
+                "description": "Returns terms use additional pages",
+                "operationId": "termsUseShowAdditionalPages",
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
+        "/additional-pages/terms-use-update": {
+            "post": {
+                "tags": [
+                    "Additional Pages"
+                ],
+                "summary": "Update terms use additional pages",
+                "description": "Returns terms use additional pages",
+                "operationId": "termsUseUpdateAdditionalPages",
+                "requestBody": {
+                    "description": "<b>Note:</b><br> - title and content is required for first update.",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "title": {
+                                        "type": "string",
+                                        "example": "Terms of Use"
+                                    },
+                                    "content": {
+                                        "type": "string",
+                                        "example": "Lorem ipsum"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Operation"
+                    },
+                    "400": {
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Server Error"
+                    }
+                }
+            }
+        },
         "/admin-dashboard/summary": {
             "get": {
                 "tags": [
@@ -3109,6 +3178,10 @@
                                     "uuid": {
                                         "type": "string",
                                         "example": "25digittoken"
+                                    },
+                                    "slug": {
+                                        "type": "string",
+                                        "example": "nihala-beauty"
                                     }
                                 },
                                 "type": "object"
@@ -4644,6 +4717,10 @@
                                     "profile_icon": {
                                         "type": "string",
                                         "example": "base64_image"
+                                    },
+                                    "slug": {
+                                        "type": "string",
+                                        "example": "nihala-beauty"
                                     }
                                 },
                                 "type": "object"

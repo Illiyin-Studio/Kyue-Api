@@ -14,8 +14,8 @@ class Partner extends Model
     protected $table = 'partner';
     protected $primaryKey = 'id_partner';
     protected $fillable = [
-        'id_partner', 'uuid', 'email', 'company_name', 'address', 'about', 'postcode', 'city', 'country', 'fullname',
-        'phone', 'birth', 'password', 'latitude', 'longitude', 'balance', 'star_rating', 'status',
+        'id_partner', 'uuid', 'slug', 'email', 'company_name', 'address', 'about', 'postcode', 'city', 'country',
+        'fullname', 'phone', 'birth', 'password', 'latitude', 'longitude', 'balance', 'star_rating', 'status',
         'tax_percentage', 'tax_peni', 'cancellation_policy', 'other_policy', 'email_code', 'profile_icon',
         'forgot_password', 'token', 'soft_delete'
     ];

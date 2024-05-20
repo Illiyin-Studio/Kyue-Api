@@ -507,6 +507,7 @@ class PartnerController extends Controller
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="uuid", type="string", example="25digittoken"),
+     *              @OA\Property(property="slug", type="string", example="nihala-beauty"),
      *          )
      *      ),
      *      @OA\Response(
@@ -531,11 +532,13 @@ class PartnerController extends Controller
     {
         $requestData = $request->only([
             'uuid',
+            'slug',
         ]);
 
         $uuid = $requestData['uuid'] ?? null;
+        $slug = $requestData['slug'] ?? null;
 
-        $data = Partner::where('uuid', $uuid)->first();
+        $data = Partner::where('uuid', $uuid)->orWhere('slug', $slug)->first();
         if (!$data) return ResultHelpers::errors('Partner with that uuid is not found.', 400, false);
 
         return ResultHelpers::success($data, 200, true);
