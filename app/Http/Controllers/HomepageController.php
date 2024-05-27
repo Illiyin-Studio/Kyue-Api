@@ -334,6 +334,8 @@ class HomepageController extends Controller
                 'partner.uuid',
                 'categories.id_category',
                 'partner.company_name',
+                'partner.slug',
+                'partner.about',
                 'partner.address',
                 'partner.profile_icon',
                 'partner.star_rating'
@@ -428,6 +430,8 @@ class HomepageController extends Controller
                     'categories.category as category_name',
                     'partner.company_name',
                     'partner.address',
+                    'partner.slug',
+                    'partner.about',
                     'partner.profile_icon',
                     'partner.star_rating'
                 ])

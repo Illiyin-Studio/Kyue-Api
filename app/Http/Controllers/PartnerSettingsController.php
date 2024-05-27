@@ -67,6 +67,8 @@ class PartnerSettingsController extends Controller
                 'partner.address',
                 'partner.postcode',
                 'partner.city',
+                'partner.slug',
+                'partner.about',
                 'partner.country',
                 'partner.fullname',
                 'partner.phone',
