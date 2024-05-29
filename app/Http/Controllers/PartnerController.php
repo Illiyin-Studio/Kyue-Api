@@ -542,10 +542,10 @@ class PartnerController extends Controller
 
         $data = Partner::where('soft_delete', 0)
             ->where(function ($q) use ($uuid, $slug) {
-                $uuid && $q->where('uuid', $uuid);
-                $slug && $q->where('slug', $slug);
+                $uuid && $q->orwhere('uuid', $uuid);
+                $slug && $q->orwhere('slug', $slug);
             })->first();
-        if (!$data) return ResultHelpers::errors('Partner with that uuid is not found.', 400, false);
+        if (!$data) return ResultHelpers::errors('Partner with that uuid or slug is not found.', 400, false);
 
         return ResultHelpers::success($data, 200, true);
     }
