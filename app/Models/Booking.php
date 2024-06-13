@@ -69,7 +69,9 @@ class Booking extends Model
                 'address',
                 'about',
                 'fullname',
-                'profile_icon'
+                'profile_icon',
+                'cancellation_policy',
+                'other_policy',
             );
     }
 
