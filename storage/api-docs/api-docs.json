@@ -5072,11 +5072,11 @@
                                         "type": "string",
                                         "example": "1"
                                     },
-                                    "tax_percentage": {
+                                    "fee_percentage": {
                                         "type": "number",
                                         "example": 0.75
                                     },
-                                    "tax_peni": {
+                                    "fee_peni": {
                                         "type": "number",
                                         "example": 50
                                     },

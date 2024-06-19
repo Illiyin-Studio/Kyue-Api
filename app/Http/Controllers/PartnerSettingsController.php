@@ -884,8 +884,8 @@ class PartnerSettingsController extends Controller
         $data = Partner::select(
             'id_partner',
             'uuid',
-            'tax_percentage',
-            'tax_peni',
+            'fee_percentage',
+            'fee_peni',
             'cancellation_policy',
             'other_policy',
         )->find($id_partner);
@@ -908,8 +908,8 @@ class PartnerSettingsController extends Controller
      *          @OA\JsonContent(
      *              type="object",
      *              @OA\Property(property="id_partner", type="string", example="1"),
-     *              @OA\Property(property="tax_percentage", type="number", example=0.75),
-     *              @OA\Property(property="tax_peni", type="number", example=50),
+     *              @OA\Property(property="fee_percentage", type="number", example=0.75),
+     *              @OA\Property(property="fee_peni", type="number", example=50),
      *              @OA\Property(property="cancellation_policy", type="number", example="12"),
      *              @OA\Property(property="other_policy", type="string", example=""),
      *          )
@@ -936,31 +936,31 @@ class PartnerSettingsController extends Controller
     {
         $requestData = $request->only([
             'id_partner',
-            'tax_percentage',
-            'tax_peni',
+            'fee_percentage',
+            'fee_peni',
             'cancellation_policy',
             'other_policy',
 
         ]);
 
         $id_partner = $requestData['id_partner'] ?? null;
-        $tax_percentage = $requestData['tax_percentage'] ?? null;
-        $tax_peni = $requestData['tax_peni'] ?? null;
+        $fee_percentage = $requestData['fee_percentage'] ?? null;
+        $fee_peni = $requestData['fee_peni'] ?? null;
         $cancellation_policy = $requestData['cancellation_policy'] ?? null;
         $other_policy = $requestData['other_policy'] ?? null;
 
         $data = Partner::select(
             'id_partner',
             'uuid',
-            'tax_percentage',
-            'tax_peni',
+            'fee_percentage',
+            'fee_peni',
             'cancellation_policy',
             'other_policy',
         )->find($id_partner);
         if (!$data) return ResultHelpers::errors('Partner data not found.', 400, false);
 
-        $tax_percentage && $data->tax_percentage = $tax_percentage;
-        $tax_peni && $data->tax_peni = $tax_peni;
+        $fee_percentage && $data->fee_percentage = $fee_percentage;
+        $fee_peni && $data->fee_peni = $fee_peni;
         $cancellation_policy && $data->cancellation_policy = $cancellation_policy;
         $other_policy && $data->other_policy = $other_policy;
 

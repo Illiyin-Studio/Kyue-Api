@@ -16,7 +16,7 @@ class Partner extends Model
     protected $fillable = [
         'id_partner', 'uuid', 'slug', 'email', 'company_name', 'address', 'about', 'postcode', 'city', 'country',
         'fullname', 'phone', 'birth', 'password', 'latitude', 'longitude', 'balance', 'star_rating', 'status',
-        'tax_percentage', 'tax_peni', 'cancellation_policy', 'other_policy', 'email_code', 'profile_icon',
+        'fee_percentage', 'fee_peni', 'cancellation_policy', 'other_policy', 'email_code', 'profile_icon',
         'forgot_password', 'token', 'soft_delete'
     ];
 

@@ -380,13 +380,20 @@ class BookingController extends Controller
                 ->sum('price');
 
             if ($total_booking > 0) {
+                // Tax 20%
+                $tax = (0.2 * $total_booking);
+                $total_booking = $total_booking - $tax;
+                $data->tax = $tax;
+
+                // Payment calculation
                 $data->total_booking = $total_booking;
                 $total_payment = $total_booking - $discount;
-                $tax = round(($total_payment * ($partner->tax_percentage / 100)) + ($partner->tax_peni / 100), 2);
+                // Warning: Fee is commented because now is pay at venue
+                // $fee = round(($total_payment * ($partner->fee_percentage / 100)) + ($partner->fee_peni / 100), 2);
+                // $data->fee = $fee;
 
-                // if ($tax < 1) $tax = 1;
+                // $total_payment += $fee;
                 $total_payment += $tax;
-                $data->tax = $tax;
                 $data->total_payment = round($total_payment, 2);
             }
         }
@@ -619,6 +626,8 @@ class BookingController extends Controller
         $data = Booking::where('id_staff', $id_staff)
             ->whereDate('datetime', $date)
             ->where('soft_delete', 0)
+            ->where('status', '>', 0)
+            ->where('status', '<', 4)
             ->select([
                 'id_booking',
                 'id_staff',
