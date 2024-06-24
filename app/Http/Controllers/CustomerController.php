@@ -243,7 +243,7 @@ class CustomerController extends Controller
             $notification = new AdminNotifications();
             $notification->status = 0;
             $notification->name = 'New Customer';
-            $notification->description = 'New customers have registered';
+            $notification->description = "New customer named $data->fullname has registered.";
             $notification->save();
         }
         return ResultHelpers::success($data, 200, true);
@@ -837,7 +837,7 @@ class CustomerController extends Controller
                     $notification = new AdminNotifications();
                     $notification->status = 0;
                     $notification->name = 'Customer (Password)';
-                    $notification->description = "Customer has requested a password reset.";
+                    $notification->description = "$data->fullname has requested a password reset.";
                     $notification->save();
 
                     return ResultHelpers::success('Email has been sent.', 200, true);
@@ -968,7 +968,7 @@ class CustomerController extends Controller
         $notification = new AdminNotifications();
         $notification->status = 0;
         $notification->name = 'Customer (Password)';
-        $notification->description = "customer $data->fullname has changed their password";
+        $notification->description = "Customer $data->fullname has changed their password.";
         $notification->save();
 
         return ResultHelpers::success('Password has been changed.', 200, true);

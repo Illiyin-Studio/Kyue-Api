@@ -5150,8 +5150,15 @@
                             "schema": {
                                 "properties": {
                                     "id_partner_category": {
-                                        "type": "integer",
-                                        "example": "1"
+                                        "type": "array",
+                                        "items": {
+                                            "type": "number",
+                                            "format": "integer"
+                                        },
+                                        "example": [
+                                            1,
+                                            2
+                                        ]
                                     }
                                 },
                                 "type": "object"

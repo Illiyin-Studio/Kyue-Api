@@ -73,7 +73,12 @@ class PartnerStaffController extends Controller
      *          required=true,
      *          @OA\JsonContent(
      *              type="object",
-     *              @OA\Property(property="id_partner_category", type="int", example="1")
+     *              @OA\Property(
+     *                  property="id_partner_category",
+     *                  type="array",
+     *                  example={1, 2},
+     *                  @OA\Items(type="number", format="integer"),
+     *              ),
      *          )
      *      ),
      *      @OA\Response(
@@ -102,7 +107,7 @@ class PartnerStaffController extends Controller
 
         $id_partner_category = $requestData['id_partner_category'] ?? null;
         $data = StaffSpecialization::where('staff_specialization.soft_delete', 0)
-            ->where('staff_specialization.id_partner_category', $id_partner_category)
+            ->whereIn('staff_specialization.id_partner_category', $id_partner_category)
             ->rightJoin('staff', 'staff.id_staff', '=', 'staff_specialization.id_staff')
             ->where('staff.soft_delete', 0)
             ->with('StaffDetail')

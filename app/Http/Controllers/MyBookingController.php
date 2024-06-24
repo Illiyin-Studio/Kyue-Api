@@ -231,7 +231,7 @@ class MyBookingController extends Controller
         $notification = new AdminNotifications();
         $notification->status = 0;
         $notification->name = 'Customer (Review Leaved)';
-        $notification->description = "Customer $customer->fullname has left a review.";
+        $notification->description = "$customer->fullname has left a review.";
         $notification->save();
 
         if ($assets != null) {
@@ -371,18 +371,18 @@ class MyBookingController extends Controller
         }
 
         $customer = Customer::find($data->id_customer);
+        $partner = Partner::find($data->id_partner);
 
         // add notifications admin
         $notification = new AdminNotifications();
         $notification->status = 0;
         $notification->name = 'Customer (Booking Rescheduled)';
-        $notification->description = "The booking from customer $customer->fullname has been rescheduled";
+        $notification->description = "The booking from $customer->fullname at $partner->company_name has been rescheduled.";
         $notification->save();
 
         require base_path("vendor/autoload.php");
         $mail = new PHPMailer(true);     // Passing `true` enables exceptions
 
-        $customer = Customer::find($data->id_customer);
         try {
             $mail->SMTPDebug = 0;
             $mail->isSMTP();
@@ -580,18 +580,18 @@ class MyBookingController extends Controller
         $data->save();
 
         $customer = Customer::find($data->id_customer);
+        $partner = Partner::find($data->id_partner);
 
         // add notifications admin
         $notification = new AdminNotifications();
         $notification->status = 0;
         $notification->name = 'Customer (Booking Canceled)';
-        $notification->description = "Customer $customer->fullname has canceled the booking.";
+        $notification->description = "The booking from $customer->fullname at $partner->company_name has been canceled.";
         $notification->save();
 
         require base_path("vendor/autoload.php");
         $mail = new PHPMailer(true);     // Passing `true` enables exceptions
 
-        $customer = Customer::find($data->id_customer);
         try {
             $mail->SMTPDebug = 0;
             $mail->isSMTP();

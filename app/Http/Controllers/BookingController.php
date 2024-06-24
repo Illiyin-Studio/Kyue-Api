@@ -423,7 +423,7 @@ class BookingController extends Controller
             $notification = new AdminNotifications();
             $notification->status = 0;
             $notification->name = 'Customer (Service Booked)';
-            $notification->description = " Customer Has Successfully Booked New Services.";
+            $notification->description = "$customer->fullname has successfully booked new services at the $partner->company_name.";
             $notification->save();
         }
 
