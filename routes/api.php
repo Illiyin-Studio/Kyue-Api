@@ -73,6 +73,8 @@ Route::post('/partner/forgot-password/submit', [PartnerController::class, 'forgo
 Route::post('/partner/hear-about/store', [PartnerController::class, 'hearAboutStore'])->name('partner--hear-about-store');
 Route::post('/partner/check', [PartnerController::class, 'check'])->name('partner--check');
 
+Route::post('/partner-staff/show-by-partner-category', [PartnerStaffController::class, 'showByPartnerCategory'])->name('partner-staff--show-by-partner-category');
+
 Route::post('/categories/show', [CategoriesController::class, 'show'])->name('categories--show');
 
 Route::get('/homepage/list-categories', [HomepageController::class, 'listCategories'])->name('homepage--list-categories');
@@ -195,7 +197,6 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/partner-wallet/reject-withdraw', [PartnerWalletController::class, 'rejectWithdraw'])->name('partner-wallet--reject-withdraw');
 
     Route::get('/partner-staff/show-all', [PartnerStaffController::class, 'showAll'])->name('partner-staff--show-all');
-    Route::post('/partner-staff/show-by-partner-category', [PartnerStaffController::class, 'showByPartnerCategory'])->name('partner-staff--show-by-partner-category');
     Route::post('/partner-staff/store', [PartnerStaffController::class, 'store'])->name('partner-staff--store');
     Route::post('/partner-staff/update-status', [PartnerStaffController::class, 'updateStatus'])->name('partner-staff--update-status');
     Route::post('/partner-staff/list', [PartnerStaffController::class, 'list'])->name('partner-staff--list');
