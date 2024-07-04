@@ -415,7 +415,29 @@ class BookingController extends Controller
             $end_datetime && $data->end_datetime = $end_datetime;
         }
 
-        !$data->booking_code && $data->booking_code = Str::random(24);
+        if (!$data->booking_code) {
+            $words = explode(" ", $partner->company_name);
+            $acronym = "";
+
+            foreach ($words as $w) {
+                $acronym .= mb_substr($w, 0, 1);
+            }
+
+            $total_digit = 7;
+            $total_booking = Booking::where('id_partner', $partner->id_partner)->count() + 1;
+            $digit_acronym = strlen($acronym);
+            $digit_booking = strlen($total_booking);
+            $digit_booking_needs = $total_digit - $digit_acronym;
+            if ($digit_booking > $digit_booking_needs) {
+                $total_booking = substr($total_booking, $digit_booking - $digit_booking_needs);
+            } else {
+                for ($i = 0; $i < (int)($digit_booking_needs - $digit_booking); $i++) {
+                    $acronym .= "0";
+                }
+            }
+
+            $data->booking_code = $acronym . $total_booking;
+        }
         $data->save();
 
         if ($storeType == 'add') {
