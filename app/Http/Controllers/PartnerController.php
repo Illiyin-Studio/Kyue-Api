@@ -239,7 +239,7 @@ class PartnerController extends Controller
                 $mail->SMTPSecure = env('MAIL_ENCRYPTION');
                 $mail->Port = env('MAIL_PORT');
 
-                $mail->setFrom(env('MAIL_FROM_NAME'));
+                $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
                 $mail->addAddress($data->email);
                 $mail->addCC($data->email);
                 $mail->addBCC($data->email);
@@ -247,7 +247,7 @@ class PartnerController extends Controller
                 $mail->isHTML(true);
 
                 $mail->Subject = 'Verify Your Identity';
-                $mail->Body = '  
+                $mail->Body = '
                     <body
                         style="box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; font-size: 16px; line-height: 1.5em; background: #F8F9FB;">
                         <div style="box-sizing: border-box; width: 100%; border-top: 4px solid #66C1EE; padding: 40px 20px;">
@@ -382,7 +382,7 @@ class PartnerController extends Controller
                 $mail->isHTML(true);
 
                 $mail->Subject = 'Verify Your Identity';
-                $mail->Body = '  
+                $mail->Body = '
                     <body
                         style="box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; font-size: 16px; line-height: 1.5em; background: #F8F9FB;">
                         <div style="box-sizing: border-box; width: 100%; border-top: 4px solid #66C1EE; padding: 40px 20px;">
@@ -950,7 +950,7 @@ class PartnerController extends Controller
                 $mail->SMTPSecure = env('MAIL_ENCRYPTION');
                 $mail->Port = env('MAIL_PORT');
 
-                $mail->setFrom(env('MAIL_FROM_NAME'));
+                $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
                 $mail->addAddress($data->email);
                 $mail->addCC($data->email);
                 $mail->addBCC($data->email);
@@ -958,7 +958,7 @@ class PartnerController extends Controller
                 $mail->isHTML(true);
 
                 $mail->Subject = 'Forgot Password Code';
-                $mail->Body = '  
+                $mail->Body = '
                     <body
                         style="box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; font-size: 16px; line-height: 1.5em; background: #F8F9FB;">
                         <div style="box-sizing: border-box; width: 100%; border-top: 4px solid #66C1EE; padding: 40px 20px;">
