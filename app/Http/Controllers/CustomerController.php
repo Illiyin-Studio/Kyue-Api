@@ -168,9 +168,10 @@ class CustomerController extends Controller
                     $mail->Username = env('MAIL_USERNAME');
                     $mail->Password = env('MAIL_PASSWORD');
                     $mail->SMTPSecure = env('MAIL_ENCRYPTION');
+
                     $mail->Port = env('MAIL_PORT');
 
-                    $mail->setFrom(env('MAIL_FROM_NAME'));
+                    $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
                     $mail->addAddress($data->email);
                     $mail->addCC($data->email);
                     $mail->addBCC($data->email);
@@ -178,7 +179,7 @@ class CustomerController extends Controller
                     $mail->isHTML(true);
 
                     $mail->Subject = 'Verify Your Identity';
-                    $mail->Body = '  
+                    $mail->Body = '
                         <body
                             style="box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; font-size: 16px; line-height: 1.5em; background: #F8F9FB;">
                             <div style="box-sizing: border-box; width: 100%; border-top: 4px solid #66C1EE; padding: 40px 20px;">
@@ -226,6 +227,7 @@ class CustomerController extends Controller
                     }
                 } catch (Exception $e) {
                     return ResultHelpers::errors('Email could not be sent.', 400, false);
+                    // return ResultHelpers::errors('Mailer Error: ' . $mail->ErrorInfo, 400, false);
                 }
             } else {
                 $timeToWaiting = 5 - (int)Carbon::now()->diffInMinutes(Carbon::parse($data->updated_at));
@@ -431,7 +433,7 @@ class CustomerController extends Controller
                 $mail->isHTML(true);
 
                 $mail->Subject = 'Verify Your Identity';
-                $mail->Body = '  
+                $mail->Body = '
                     <body
                         style="box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; font-size: 16px; line-height: 1.5em; background: #F8F9FB;">
                         <div style="box-sizing: border-box; width: 100%; border-top: 4px solid #66C1EE; padding: 40px 20px;">
@@ -577,7 +579,7 @@ class CustomerController extends Controller
             $mail->SMTPSecure = env('MAIL_ENCRYPTION');
             $mail->Port = env('MAIL_PORT');
 
-            $mail->setFrom(env('MAIL_FROM_NAME'));
+            $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
             $mail->addAddress($data->email);
             $mail->addCC($data->email);
             $mail->addBCC($data->email);
@@ -585,7 +587,7 @@ class CustomerController extends Controller
             $mail->isHTML(true);
 
             $mail->Subject = 'Welcome to Kyue';
-            $mail->Body = '  
+            $mail->Body = '
                 <body
                     style="box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; font-size: 16px; line-height: 1.5em; background: #F8F9FB;">
                     <div style="box-sizing: border-box; width: 100%; border-top: 4px solid #66C1EE; padding: 40px 20px;">
@@ -788,7 +790,7 @@ class CustomerController extends Controller
                 $mail->isHTML(true);
 
                 $mail->Subject = 'Forgot Password Code';
-                $mail->Body = '  
+                $mail->Body = '
                     <body
                         style="box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; font-size: 16px; line-height: 1.5em; background: #F8F9FB;">
                         <div style="box-sizing: border-box; width: 100%; border-top: 4px solid #66C1EE; padding: 40px 20px;">
