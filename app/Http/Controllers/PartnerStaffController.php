@@ -106,19 +106,64 @@ class PartnerStaffController extends Controller
         ]);
 
         $id_partner_category = $requestData['id_partner_category'] ?? null;
-        $data = StaffSpecialization::where('staff_specialization.soft_delete', 0)
+
+        // Validate id_partner_category
+        if (!$id_partner_category) {
+          return ResultHelpers::errors('id_partner_category is required.', 400, false);
+        }
+
+        $id_partner_category = is_array($id_partner_category) ? $id_partner_category : [$id_partner_category];
+
+        try {
+          $data = StaffSpecialization::where('staff_specialization.soft_delete', 0)
             ->whereIn('staff_specialization.id_partner_category', $id_partner_category)
-            ->rightJoin('staff', 'staff.id_staff', '=', 'staff_specialization.id_staff')
+            ->join('staff', 'staff.id_staff', '=', 'staff_specialization.id_staff')
             ->where('staff.soft_delete', 0)
-            ->with('StaffDetail')
             ->select([
                 'staff_specialization.id_staff_specialization',
                 'staff_specialization.id_staff',
                 'staff_specialization.id_partner_category',
+                'staff.name',
+                'staff.email',
+                'staff.position',
+                'staff.profile_icon',
             ])
-            ->get();
+            ->get()
+            ->map(function ($staff) {
+                return [
+                    'id_staff_specialization' => $staff->id_staff_specialization,
+                    'id_staff' => $staff->id_staff,
+                    'id_partner_category' => $staff->id_partner_category,
+                    'staff_detail' => [
+                        'id_staff' => $staff->id_staff,
+                        'name' => $staff->name,
+                        'email' => $staff->email,
+                        'position' => $staff->position,
+                        'profile_icon' => $staff->profile_icon,
+                    ],
+                ];
+            });
+
+          if ($data->isEmpty()) {
+            return ResultHelpers::success([], 200, true);
+        }
 
         return ResultHelpers::success($data, 200, true);
+        } catch (\Throwable $th) {
+          return ResultHelpers::errors('Failed to fetch staff data: ' . $th->getMessage(), 500, false);
+        }
+
+        // $data = StaffSpecialization::where('staff_specialization.soft_delete', 0)
+        //     ->whereIn('staff_specialization.id_partner_category', $id_partner_category)
+        //     ->rightJoin('staff', 'staff.id_staff', '=', 'staff_specialization.id_staff')
+        //     ->where('staff.soft_delete', 0)
+        //     ->with('StaffDetail')
+        //     ->select([
+        //         'staff_specialization.id_staff_specialization',
+        //         'staff_specialization.id_staff',
+        //         'staff_specialization.id_partner_category',
+        //     ])
+        //     ->get();
     }
 
 

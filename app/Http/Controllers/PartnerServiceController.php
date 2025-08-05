@@ -249,7 +249,9 @@ class PartnerServiceController extends Controller
 
         if ($id_partner_category) {
             $partner_category = PartnerCategory::find($id_partner_category);
-            if (!$partner_category) return ResultHelpers::errors('Partner Category data not found.', 400, false);
+            if (!$partner_category) {
+              return ResultHelpers::errors('Partner Category data not found.', 400, false);
+            }
         }
 
         if ($id_partner_service) $data = PartnerService::find($id_partner_service);

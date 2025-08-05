@@ -12,11 +12,11 @@ class StaffSpecialization extends Model
     protected $primaryKey = 'id_staff_specialization';
     protected $fillable = ['id_staff_specialization','id_staff','id_partner_category','soft_delete'];
 
-    public function PartnerCategory(): HasOne
+    public function PartnerCategory(): BelongsTo
     {
-        return $this->hasOne(PartnerCategory::class, 'id_partner_category', 'id_partner_category')->select([
+        return $this->belongsTo(PartnerCategory::class, 'id_partner_category', 'id_partner_category')->select([
             'id_partner_category','id_partner','id_category','color'
-        ]);
+        ])->where('soft_delete', 0);
     }
 
     public function StaffDetail(): BelongsTo
