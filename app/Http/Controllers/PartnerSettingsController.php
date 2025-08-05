@@ -335,28 +335,37 @@ class PartnerSettingsController extends Controller
         $email = $requestData['email'] ?? null;
         $slug = $requestData['slug'] ?? null;
 
-        if ($id_partner) $data = Partner::where('soft_delete', 0)
-            ->select([
-                'id_partner',
-                'company_name',
-                'address',
-                'about',
-                'postcode',
-                'country',
-                'slug',
-            ])
-            ->find($id_partner);
-        else $data = Partner::where('email', $email)
-            ->select([
-                'id_partner',
-                'company_name',
-                'address',
-                'about',
-                'postcode',
-                'country',
-                'slug',
-            ])
-            ->first();
+
+        // if ($id_partner) $data = Partner::where('soft_delete', 0)
+        //     ->select([
+        //         'id_partner',
+        //         'company_name',
+        //         'address',
+        //         'about',
+        //         'postcode',
+        //         'country',
+        //         'slug',
+        //     ])
+        //     ->find($id_partner);
+        // else $data = Partner::where('email', $email)
+        //     ->select([
+        //         'id_partner',
+        //         'company_name',
+        //         'address',
+        //         'about',
+        //         'postcode',
+        //         'country',
+        //         'slug',
+        //     ])
+        //     ->first();
+        if (!$id_partner && !$email) {
+        return ResultHelpers::errors('id_partner or email is required.', 400, false);
+    }
+
+    $data = $id_partner
+        ? Partner::where('soft_delete', 0)->find($id_partner)
+        : Partner::where('email', $email)->first();
+
         if (!$data) return ResultHelpers::errors('Partner data not found.', 400, false);
 
         if ($country) {
@@ -403,17 +412,30 @@ class PartnerSettingsController extends Controller
                 $image_path = 'partner_profile/' . $image_name;
                 $image_path = str_replace('svg+xml', 'svg', $image_path);
 
+
                 Storage::disk('public')->put($image_path, base64_decode($image));
 
                 $data->profile_icon = $image_path;
                 $data->save();
             } catch (\Throwable $th) {
                 // throw $th;
+            return ResultHelpers::errors('Failed to save profile icon: ' . $th->getMessage(), 500, false);
             }
         }
 
+        $about && $data->about = $about;
+    $company_name && $data->company_name = $company_name;
+    $address && $data->address = $address;
+    $postcode && $data->postcode = $postcode;
+
+        // $data->save();
+        // return ResultHelpers::success($data, 200, true);
+        try {
         $data->save();
         return ResultHelpers::success($data, 200, true);
+    } catch (\Throwable $th) {
+        return ResultHelpers::errors('Failed to save business data: ' . $th->getMessage(), 500, false);
+    }
     }
 
 
@@ -532,6 +554,7 @@ class PartnerSettingsController extends Controller
             'images',
         ]);
 
+
         $id_partner = $requestData['id_partner'] ?? null;
         $images = $requestData['images'] ?? null;
 
@@ -540,8 +563,9 @@ class PartnerSettingsController extends Controller
         if (!$data) return ResultHelpers::errors('Partner data not found.', 400, false);
 
 
-        if ($images) {
-            // Handle PATH_URL images
+        if ($images && is_array($images)) {
+          try {
+             // Handle PATH_URL images
             $otherImages = [];
             foreach ($images as $key => $value) {
                 if (str_contains($value, "http://") || str_contains($value, "https://")) {
@@ -551,7 +575,7 @@ class PartnerSettingsController extends Controller
                 }
             }
 
-            // Get existing images for the partner
+            // Delete images not in the new list
             $deleteOtherImage = PartnerImages::where('id_partner', $id_partner)
                 ->whereNotIn('icon', $otherImages)
                 ->get();
@@ -588,15 +612,19 @@ class PartnerSettingsController extends Controller
                     $image_name = Carbon::now()->timestamp . '-' . Str::random(10) . '.' . $extension;
                     $image_path = 'partner_images/' . $image_name;
                     $image_path = str_replace('svg+xml', 'svg', $image_path);
+
                     Storage::disk('public')->put($image_path, base64_decode($image));
                     $new_partner_image->icon = $image_path;
                     $new_partner_image->save();
                 }
             }
+            return ResultHelpers::success('Partner Images has been uploaded.', 200, true);
+          } catch (\Throwable $th) {
+            //throw $th;
+            return ResultHelpers::errors('Failed to save images: ' . $th->getMessage(), 500, false);
+          }
         }
-
-
-        return ResultHelpers::success('Partner Images has been uploaded.', 200, true);
+        return ResultHelpers::success('No images to process.', 200, true);
     }
 
 
