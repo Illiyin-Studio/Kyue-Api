@@ -103,7 +103,8 @@ class HomepageController extends Controller
         $limit = $requestData['limit'] ?? 8;
         if (!$lat || !$lng) return ResultHelpers::errors('Lat & Long is required.', 400, false);
 
-        $data = Partner::where('soft_delete', 0)
+        try {
+          $data = Partner::where('soft_delete', 0)
             ->select([
                 'id_partner',
                 'uuid',
@@ -115,9 +116,15 @@ class HomepageController extends Controller
             ->where('company_name', '!=', null)
             ->selectRaw("( 3959 * acos( cos( radians($lat) ) * cos( radians( latitude ) ) * cos( radians( longitude ) - radians($lng) ) + sin( radians($lat) ) * sin( radians( latitude ) ) ) ) AS distance")
             ->orderBy('distance', 'ASC')
+            ->take($limit)
             ->get();
 
         return ResultHelpers::success($data, 200, true);
+        } catch (\Throwable $th) {
+          return ResultHelpers::errors('Failed to fetch popular near you data: ' . $th->getMessage(), 500, false);
+        }
+
+
     }
 
 
