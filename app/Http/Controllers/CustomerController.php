@@ -140,6 +140,23 @@ class CustomerController extends Controller
             $data->uuid = Str::uuid()->toString();
         }
 
+        // Only set passwords for new customers
+        if ($dataType == 'add') {
+            $password = $request->input('password');
+            if (!$password) {
+                return ResultHelpers::errors('Password is required for new customers.', 400, false);
+            }
+            $data->password = Hash::make($password);
+        }
+
+        // Check email uniqueness when updating
+        if ($dataType == 'update' && $email && $email != $data->email) {
+            $existing = Customer::where('email', $email)->first();
+            if ($existing && $existing->id_customer != $data->id_customer) {
+                return ResultHelpers::errors('Email is already in use.', 400, false);
+            }
+        }
+
         $token = Str::random(25);
 
         !$data->uuid && $data->uuid = Str::uuid()->toString();
