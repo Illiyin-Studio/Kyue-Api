@@ -393,7 +393,7 @@ class MyBookingController extends Controller
             $mail->SMTPSecure = env('MAIL_ENCRYPTION');
             $mail->Port = env('MAIL_PORT');
 
-            $mail->setFrom(env('MAIL_FROM_NAME'));
+            $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
             $mail->addAddress($customer->email);
             $mail->addCC($customer->email);
             $mail->addBCC($customer->email);
@@ -401,7 +401,7 @@ class MyBookingController extends Controller
             $mail->isHTML(true);
 
             $mail->Subject = 'Booking Re-scheduled';
-            $mail->Body = '  
+            $mail->Body = '
                 <body
                     style="box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; font-size: 16px; line-height: 1.5em; background: #F8F9FB;">
                     <div style="box-sizing: border-box; width: 100%; border-top: 4px solid #66C1EE; padding: 40px 20px;">
@@ -464,7 +464,7 @@ class MyBookingController extends Controller
             $mail->SMTPSecure = env('MAIL_ENCRYPTION');
             $mail->Port = env('MAIL_PORT');
 
-            $mail->setFrom(env('MAIL_FROM_NAME'));
+            $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
             $mail->addAddress($partner->email);
             $mail->addCC($partner->email);
             $mail->addBCC($partner->email);
@@ -472,7 +472,7 @@ class MyBookingController extends Controller
             $mail->isHTML(true);
 
             $mail->Subject = 'Booking Re-scheduled';
-            $mail->Body = '  
+            $mail->Body = '
                 <body
                     style="box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; font-size: 16px; line-height: 1.5em; background: #F8F9FB;">
                     <div style="box-sizing: border-box; width: 100%; border-top: 4px solid #66C1EE; padding: 40px 20px;">
@@ -602,7 +602,7 @@ class MyBookingController extends Controller
             $mail->SMTPSecure = env('MAIL_ENCRYPTION');
             $mail->Port = env('MAIL_PORT');
 
-            $mail->setFrom(env('MAIL_FROM_NAME'));
+            $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
             $mail->addAddress($customer->email);
             $mail->addCC($customer->email);
             $mail->addBCC($customer->email);
@@ -610,7 +610,7 @@ class MyBookingController extends Controller
             $mail->isHTML(true);
 
             $mail->Subject = 'Booking Cancelled';
-            $mail->Body = '  
+            $mail->Body = '
                 <body
                     style="box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; font-size: 16px; line-height: 1.5em; background: #F8F9FB;">
                     <div style="box-sizing: border-box; width: 100%; border-top: 4px solid #66C1EE; padding: 40px 20px;">
@@ -673,7 +673,7 @@ class MyBookingController extends Controller
             $mail->SMTPSecure = env('MAIL_ENCRYPTION');
             $mail->Port = env('MAIL_PORT');
 
-            $mail->setFrom(env('MAIL_FROM_NAME'));
+            $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
             $mail->addAddress($partner->email);
             $mail->addCC($partner->email);
             $mail->addBCC($partner->email);
@@ -681,7 +681,7 @@ class MyBookingController extends Controller
             $mail->isHTML(true);
 
             $mail->Subject = 'Booking Cancelled';
-            $mail->Body = '  
+            $mail->Body = '
                 <body
                     style="box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; font-size: 16px; line-height: 1.5em; background: #F8F9FB;">
                     <div style="box-sizing: border-box; width: 100%; border-top: 4px solid #66C1EE; padding: 40px 20px;">
