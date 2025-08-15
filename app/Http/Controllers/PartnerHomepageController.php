@@ -360,7 +360,7 @@ class PartnerHomepageController extends Controller
             $mail->SMTPSecure = env('MAIL_ENCRYPTION');
             $mail->Port = env('MAIL_PORT');
 
-            $mail->setFrom(env('MAIL_FROM_NAME'));
+            $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
             $mail->addAddress($customer->email);
             $mail->addCC($customer->email);
             $mail->addBCC($customer->email);
@@ -368,7 +368,7 @@ class PartnerHomepageController extends Controller
             $mail->isHTML(true);
 
             $mail->Subject = 'Booking Re-scheduled';
-            $mail->Body = '  
+            $mail->Body = '
                 <body
                     style="box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; font-size: 16px; line-height: 1.5em; background: #F8F9FB;">
                     <div style="box-sizing: border-box; width: 100%; border-top: 4px solid #66C1EE; padding: 40px 20px;">
@@ -434,7 +434,7 @@ class PartnerHomepageController extends Controller
             $mail->SMTPSecure = env('MAIL_ENCRYPTION');
             $mail->Port = env('MAIL_PORT');
 
-            $mail->setFrom(env('MAIL_FROM_NAME'));
+            $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
             $mail->addAddress($partner->email);
             $mail->addCC($partner->email);
             $mail->addBCC($partner->email);
@@ -442,7 +442,7 @@ class PartnerHomepageController extends Controller
             $mail->isHTML(true);
 
             $mail->Subject = 'Booking Re-scheduled';
-            $mail->Body = '  
+            $mail->Body = '
                 <body
                     style="box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; font-size: 16px; line-height: 1.5em; background: #F8F9FB;">
                     <div style="box-sizing: border-box; width: 100%; border-top: 4px solid #66C1EE; padding: 40px 20px;">
@@ -646,7 +646,7 @@ class PartnerHomepageController extends Controller
             $mail->SMTPSecure = env('MAIL_ENCRYPTION');
             $mail->Port = env('MAIL_PORT');
 
-            $mail->setFrom(env('MAIL_FROM_NAME'));
+            $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
             $mail->addAddress($customer->email);
             $mail->addCC($customer->email);
             $mail->addBCC($customer->email);
@@ -654,7 +654,7 @@ class PartnerHomepageController extends Controller
             $mail->isHTML(true);
 
             $mail->Subject = 'Booking Cancelled';
-            $mail->Body = '  
+            $mail->Body = '
                 <body
                     style="box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; font-size: 16px; line-height: 1.5em; background: #F8F9FB;">
                     <div style="box-sizing: border-box; width: 100%; border-top: 4px solid #66C1EE; padding: 40px 20px;">
@@ -717,7 +717,7 @@ class PartnerHomepageController extends Controller
             $mail->SMTPSecure = env('MAIL_ENCRYPTION');
             $mail->Port = env('MAIL_PORT');
 
-            $mail->setFrom(env('MAIL_FROM_NAME'));
+            $mail->setFrom(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
             $mail->addAddress($partner->email);
             $mail->addCC($partner->email);
             $mail->addBCC($partner->email);
@@ -725,7 +725,7 @@ class PartnerHomepageController extends Controller
             $mail->isHTML(true);
 
             $mail->Subject = 'Booking Cancelled';
-            $mail->Body = '  
+            $mail->Body = '
                 <body
                     style="box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; font-size: 16px; line-height: 1.5em; background: #F8F9FB;">
                     <div style="box-sizing: border-box; width: 100%; border-top: 4px solid #66C1EE; padding: 40px 20px;">
@@ -824,6 +824,7 @@ class PartnerHomepageController extends Controller
         if (!$partner) return ResultHelpers::errors('Partner data not found.', 400, false);
 
         $data = Booking::where('soft_delete', 0)
+            ->where('notification', '!=', 0)
             ->where('id_partner', $id_partner)
             ->select([
                 'id_booking', 'id_customer', 'notification', 'status',
@@ -948,4 +949,60 @@ class PartnerHomepageController extends Controller
 
         return ResultHelpers::success('All booking notification was read successful.', 200, true);
     }
+
+    public function deleteNotification(Request $request)
+    {
+        $requestData = $request->only([
+            'id_booking',
+        ]);
+
+        $id_booking = $requestData['id_booking'] ?? null;
+
+        if (!$id_booking) return ResultHelpers::errors('ID Booking is required.', 400, false);
+
+        $booking = Booking::find($id_booking);
+        if (!$booking) return ResultHelpers::errors('Booking not found.', 400, false);
+
+        // Soft delete the notification by setting soft_delete to 1
+        $booking->notification = 0;
+        $booking->save();
+
+        return ResultHelpers::success('Notification deleted successfully.', 200, true);
+    }
+
+    public function deleteAllNotifications(Request $request)
+    {
+        $requestData = $request->only([
+            'id_partner',
+            'booking_ids',
+        ]);
+
+        $id_partner = $requestData['id_partner'] ?? null;
+        $booking_ids = $requestData['booking_ids'] ?? null;
+
+        $partner = Partner::find($id_partner);
+        if (!$partner) return ResultHelpers::errors('Partner data not found.', 400, false);
+
+        if ($booking_ids && is_array($booking_ids)) {
+        // Delete only specific booking IDs that are not status 1
+        Booking::where('id_partner', $id_partner)
+            ->whereIn('id_booking', $booking_ids)
+            ->where('status', '!=', 1) // Extra safety check
+            ->where('soft_delete', 0)
+            ->update([
+                'notification' => 0
+            ]);
+        } else {
+            // Fallback: delete all notifications except status 1
+            Booking::where('id_partner', $id_partner)
+                ->where('status', '!=', 1) // Don't delete notifications with accept button
+                ->where('soft_delete', 0)
+                ->update([
+                    'notification' => 0
+                ]);
+        }
+
+        return ResultHelpers::success('All notifications deleted successfully.', 200, true);
+    }
 }
+
