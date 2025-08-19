@@ -168,6 +168,7 @@ class PartnerServiceController extends Controller
         $soft_delete != null && $data->soft_delete = $soft_delete;
 
         !$data->color && $data->color = '66c1ee';
+        if ($id_partner_category === null) $data->soft_delete = 0;
         $data->save();
 
         return ResultHelpers::success($data, 200, true);
