@@ -150,6 +150,8 @@ Route::group(['middleware' => 'jwt.authentication'], function () {
     Route::post('/booking/store', [BookingController::class, 'store'])->name('booking--store');
     Route::post('/booking/request-payment', [BookingController::class, 'requestPayment'])->name('booking--request-payment');
     Route::post('/booking/accept-payment', [BookingController::class, 'acceptPayment'])->name('booking--accept-payment');
+    Route::post('/booking/apply-discount', [BookingController::class, 'applyDiscount'])->name('booking--apply-discount');
+
 
     Route::post('/my-booking/show', [MyBookingController::class, 'show'])->name('my-booking--show');
     Route::post('/my-booking/leave-review', [MyBookingController::class, 'leaveReview'])->name('my-booking--leave-review');

@@ -9,6 +9,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Str;
 use Mollie\Laravel\Facades\Mollie;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Cache;
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
@@ -1254,4 +1255,64 @@ class BookingController extends Controller
         $data->BookingService->makeHidden('laravel_through_key');
         return ResultHelpers::success($data, 200, true);
     }
+
+    public function applyDiscount(Request $request)
+  {
+      $requestData = $request->only([
+          'id_booking',
+          'discount_code',
+      ]);
+
+      $id_booking = $requestData['id_booking'] ?? null;
+      $discount_code = $requestData['discount_code'] ?? null;
+
+      if (!$id_booking || !$discount_code) {
+          return ResultHelpers::errors('ID Booking and Discount Code are required.', 400, false);
+      }
+
+      $booking = Booking::find($id_booking);
+      if (!$booking) {
+          return ResultHelpers::errors('Booking not found.', 400, false);
+      }
+
+      $discounts = [
+          'SAVE10' => ['type' => 'percentage', 'value' => 10, 'expiry' => '2025-12-31', 'usage_limit' => null],
+          'FIXED15' => ['type' => 'fixed', 'value' => 15, 'expiry' => '2025-08-31', 'usage_limit' => null],
+      ];
+
+      if (!array_key_exists($discount_code, $discounts)) {
+          return ResultHelpers::errors('Invalid discount code.', 400, false);
+      }
+
+      $discount = $discounts[$discount_code];
+
+      if ($discount['expiry'] && Carbon::parse($discount['expiry'])->isPast()) {
+          return ResultHelpers::errors('Discount code has expired.', 400, false);
+      }
+
+      $used_count = Cache::get('discount_' . $discount_code . '_used', 0);
+      if ($discount['usage_limit'] !== null && $used_count >= $discount['usage_limit']) {
+          return ResultHelpers::errors('Discount code usage limit exceeded.', 400, false);
+      }
+
+      $discount_amount = 0;
+      if ($discount['type'] === 'fixed') {
+          $discount_amount = $discount['value'];
+      } elseif ($discount['type'] === 'percentage') {
+          $discount_amount = ($discount['value'] / 100) * $booking->total_booking;
+      }
+
+      $booking->discount_code = $discount_code;
+      $booking->total_discount = $discount_amount;
+
+      $total_payment = $booking->total_booking - $discount_amount + $booking->tax;
+      $booking->total_payment = round($total_payment, 2);
+      $booking->save();
+
+      if ($discount['usage_limit'] !== null) {
+          Cache::put('discount_' . $discount_code . '_used', $used_count + 1);
+      }
+
+      return ResultHelpers::success(['discount_amount' => $discount_amount], 200, true);
+  }
 }
