@@ -334,6 +334,9 @@ class PartnerSettingsController extends Controller
         $profile_icon = $requestData['profile_icon'] ?? null;
         $email = $requestData['email'] ?? null;
         $slug = $requestData['slug'] ?? null;
+        $city = $requestData['city'] ?? null;
+        $latitude = $requestData['latitude'] ?? null;
+        $longitude = $requestData['longitude'] ?? null;
 
         if ($id_partner) $data = Partner::where('soft_delete', 0)
             ->select([
@@ -371,6 +374,9 @@ class PartnerSettingsController extends Controller
         $company_name && $data->company_name = $company_name;
         $address && $data->address = $address;
         $postcode && $data->postcode = $postcode;
+        $city && $data->city = $city;
+        $latitude && $data->latitude = $latitude;
+        $longitude && $data->longitude = $longitude;
         if ($slug) {
             if (str_contains($slug, ' ')) return ResultHelpers::errors('Slug names cannot contain spaces.', 400, false);
             $slug = strtolower($slug);
