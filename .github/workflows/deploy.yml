@@ -1,0 +1,41 @@
+name: Pack & Deploy Kyue API
+
+on:
+  push:
+    branches:
+      - staging
+      - production
+
+jobs:
+  packndeploy_laravel:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v4
+
+      - name: Execute Pack & Deploy
+        env:
+          KYUE_API_INSTANCE_KEY: ${{ secrets.KYUE_API_INSTANCE_KEY }}
+        run: |
+          # 1. Load environment file sesuai nama branch (.staging.env / .production.env)
+          source .${GITHUB_REF_NAME}.env
+
+          # 2. Setup SSH Agent dan tambahkan Private Key
+          eval $(ssh-agent -s)
+          ssh-add <(echo "$KYUE_API_INSTANCE_KEY")
+
+          # 3. Jalankan alur deployment (Optimized dengan BatchMode & tanpa apt update)
+          echo "Creating ZIP file for $ZIP_FILE..."
+          zip -r $ZIP_FILE *
+          ls -lah
+
+          sftp -o StrictHostKeyChecking=no -o BatchMode=yes $KYUE_API_INSTANCE_USER@$KYUE_API_INSTANCE_HOST <<< $'put '"$ZIP_FILE"
+          ssh -o StrictHostKeyChecking=no -o BatchMode=yes $KYUE_API_INSTANCE_USER@$KYUE_API_INSTANCE_HOST 'unzip '"$ZIP_FILE"' -d '"$KYUE_API_DEPLOY_TEMP"
+          ssh -o StrictHostKeyChecking=no -o BatchMode=yes $KYUE_API_INSTANCE_USER@$KYUE_API_INSTANCE_HOST 'rsync -av '"$KYUE_API_DEPLOY_TEMP $KYUE_API_DEPLOY_DIR"
+          ssh -o StrictHostKeyChecking=no -o BatchMode=yes $KYUE_API_INSTANCE_USER@$KYUE_API_INSTANCE_HOST 'cd '"$KYUE_API_DEPLOY_DIR"' && $(which php8.1) artisan config:clear'
+          ssh -o StrictHostKeyChecking=no -o BatchMode=yes $KYUE_API_INSTANCE_USER@$KYUE_API_INSTANCE_HOST 'chown -R '"$KYUE_API_INSTANCE_OWNED"' '"$KYUE_API_DEPLOY_DIR"
+          ssh -o StrictHostKeyChecking=no -o BatchMode=yes $KYUE_API_INSTANCE_USER@$KYUE_API_INSTANCE_HOST 'chmod -R 755 '"$KYUE_API_DEPLOY_DIR"
+          ssh -o StrictHostKeyChecking=no -o BatchMode=yes $KYUE_API_INSTANCE_USER@$KYUE_API_INSTANCE_HOST 'rm -rf '"$KYUE_API_DEPLOY_TEMP"
+          ssh -o StrictHostKeyChecking=no -o BatchMode=yes $KYUE_API_INSTANCE_USER@$KYUE_API_INSTANCE_HOST 'rm -f '"$ZIP_FILE"
+          rm -f $ZIP_FILE
