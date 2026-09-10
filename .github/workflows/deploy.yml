@@ -25,13 +25,13 @@ jobs:
           eval $(ssh-agent -s)
           ssh-add <(echo "$KYUE_API_INSTANCE_KEY")
 
-          # 3. Jalankan alur deployment (Ditambahkan composer install)
+          # 3. Jalankan alur deployment (-o pada unzip untuk overwrite otomatis)
           echo "Creating ZIP file for $ZIP_FILE..."
           zip -r $ZIP_FILE *
           ls -lah
 
           sftp -o StrictHostKeyChecking=no -o BatchMode=yes $KYUE_API_INSTANCE_USER@$KYUE_API_INSTANCE_HOST <<< $'put '"$ZIP_FILE"
-          ssh -o StrictHostKeyChecking=no -o BatchMode=yes $KYUE_API_INSTANCE_USER@$KYUE_API_INSTANCE_HOST 'unzip '"$ZIP_FILE"' -d '"$KYUE_API_DEPLOY_TEMP"
+          ssh -o StrictHostKeyChecking=no -o BatchMode=yes $KYUE_API_INSTANCE_USER@$KYUE_API_INSTANCE_HOST 'rm -rf '"$KYUE_API_DEPLOY_TEMP"' && unzip -o '"$ZIP_FILE"' -d '"$KYUE_API_DEPLOY_TEMP"
           ssh -o StrictHostKeyChecking=no -o BatchMode=yes $KYUE_API_INSTANCE_USER@$KYUE_API_INSTANCE_HOST 'rsync -av '"$KYUE_API_DEPLOY_TEMP $KYUE_API_DEPLOY_DIR"
           ssh -o StrictHostKeyChecking=no -o BatchMode=yes $KYUE_API_INSTANCE_USER@$KYUE_API_INSTANCE_HOST 'cd '"$KYUE_API_DEPLOY_DIR"' && $(which php8.1) $(which composer) install --no-dev --optimize-autoloader && $(which php8.1) artisan config:clear'
           ssh -o StrictHostKeyChecking=no -o BatchMode=yes $KYUE_API_INSTANCE_USER@$KYUE_API_INSTANCE_HOST 'chown -R '"$KYUE_API_INSTANCE_OWNED"' '"$KYUE_API_DEPLOY_DIR"
